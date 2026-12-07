@@ -15,11 +15,7 @@ import { updateBird } from "./bird";
 import { clamp } from "./geometry";
 
 /**
- * The rules, in the order they run each step. Movement comes first so everything after it sees where
- * the cats ended up; timers tick before the swat so a fresh stun or cooldown lasts its full length; the bird
- * moves once Aragorn has, so it sees whether he just stepped in off the patio;
- * mischief runs after every rule whose events it reads; the round clock runs last so the final step
- * still scores.
+ * The rules, in the order they run each step. See `docs/DESIGN.md#simulation-rule-order`.
  */
 const RULES: readonly Rule[] = [
   applyMovement,

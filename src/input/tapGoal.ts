@@ -22,8 +22,7 @@ function tappedRing(groundAt: GroundAt, points: readonly NapPointPlacement[]): V
 }
 
 /**
- * Turns a tap into a place to walk. A tap on a nap ring goes to the ring's centre, judged at the
- * ring's own height so the rings on the couch and counter work; anything else is a spot on the floor.
+ * Picks a nap ring's centre or a floor position. See `docs/DESIGN.md#tap-to-move`.
  */
 export function pickGoal(groundAt: GroundAt, points: readonly NapPointPlacement[]): Vec2 | null {
   return tappedRing(groundAt, points) ?? groundAt(0);

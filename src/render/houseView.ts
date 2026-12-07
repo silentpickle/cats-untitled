@@ -87,8 +87,7 @@ interface Band {
 }
 
 /**
- * Texture coordinates in metres over the pattern's size, measured from the house's corner, so planks and
- * tiles keep their real size and line up across neighbouring floor areas.
+ * World-space texture coordinates in pattern repeats. See `docs/DESIGN.md#floor-rendering`.
  */
 function worldUvs(geometry: THREE.PlaneGeometry, rect: Rect, tileMetres: number): void {
   const width = rect.maxX - rect.minX;
@@ -102,9 +101,7 @@ function worldUvs(geometry: THREE.PlaneGeometry, rect: Rect, tileMetres: number)
 }
 
 /**
- * Every floor area lies flat at height 0. Overlapping areas are ordered by drawing them first, in
- * layer order, each one painting over the last. Stacking them a few millimetres apart instead lifted the top
- * layers above the rugs and the see-through nap rings, which then flickered in and out of the floor.
+ * A floor patch at height zero, drawn in layer order. See `docs/DESIGN.md#floor-rendering`.
  */
 function groundMesh(rect: Rect, look: FloorLook, drawOrder: number): THREE.Mesh {
   const width = rect.maxX - rect.minX;

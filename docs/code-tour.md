@@ -1,7 +1,7 @@
 # Code tour
 
-How the game is put together, and where to go to change something. For what the game does, see
-`how-to-play.md`; for what is planned, see `plan.md`.
+How the game is put together, and where to go to change something. See [How to play](how-to-play.md)
+for the rules, the [plan](plan.md) for milestones, and [Design rationale](DESIGN.md) for implementation decisions.
 
 ## The shape of it
 
@@ -25,7 +25,7 @@ takes a state and the two cats' inputs and returns the next state. Everything el
 | `src/render/`  | Three.js: the stage, the house, the cats, the rings, the knockable things, the camera. |
 | `src/input/`   | Keyboard, tap-to-move, and the on-screen ability button.                               |
 | `src/ui/`      | The HTML overlay: scoreboard, mischief list, ability pill, select and result screens.  |
-| `src/audio/`   | Sounds synthesized with Web Audio. No audio files.                                     |
+| `src/audio/`   | Recorded cat voices and synthesized sound effects played through Web Audio.            |
 | `src/play/`    | The fixed-step loop (`LocalMatch`) behind the `Match` interface the frame loop uses.   |
 | `src/net/`     | Room codes and host/guest sessions over Trystero. Game-agnostic; reusable as is.       |
 | `src/netplay/` | This game's online glue: wire decoders, host and guest matches, smoothing, the lobby.  |

@@ -59,11 +59,8 @@ function reachable(field: DistanceField, cells: readonly number[]): number[] {
 }
 
 /**
- * The reachable cell to path from when standing at `pos`. Usually the cell underfoot; a cat pressed
- * against furniture stands in a cell too close to it to be walkable, so use the walkable cell nearest
- * it. If that cell is cut off from the target the cat has no way there (NOT_FOUND): jumping to a
- * reachable cell on the far side of a wall would send it into furniture it cannot get past. Only a cat
- * with no walkable cell around it at all (placed inside furniture) searches the whole floor.
+ * The cell to path from when standing at `pos`. Returns NOT_FOUND if the nearest local walkable
+ * cell is cut off from the goal. See `docs/DESIGN.md#house-layout-and-navigation`.
  */
 export function entryCell(grid: WalkGrid, field: DistanceField, pos: Vec2): number {
   const here = cellAt(grid, pos);

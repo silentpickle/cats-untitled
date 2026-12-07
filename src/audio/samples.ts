@@ -1,8 +1,6 @@
 /**
- * Recorded cat voices: two meows, a hiss and a purr loop. They load after the AudioContext exists
- * and replace the synthesized versions once decoded; until then (or if loading fails) the synth
- * recipes play instead, so the game is never silent. Files: `public/assets/sounds/`, credited in
- * `docs/credits.md`.
+ * Recorded cat voices: two meows, a hiss and a purr loop, in `public/assets/sounds/`.
+ * See `docs/DESIGN.md#audio-startup-and-fallback` and `docs/credits.md`.
  */
 import type { SoundName } from "./recipes";
 import { chain } from "./voices";
