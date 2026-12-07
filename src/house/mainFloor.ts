@@ -71,7 +71,7 @@ const OUTSIDE_WALLS: readonly WallDef[] = [
   // side of the fireplace, then the primary bedroom, which juts out 0.7 m past the living room, with
   // its window.
   wall(0, 0, 0.6, 0),
-  // 2 m rather than the plan's 1.9 so a row of nav cells fits through the open half for Aragorn.
+  // Den slider width: see docs/DESIGN.md#house-layout-and-navigation.
   wall(0.6, 0, 2.6, 0, "catDoor"),
   wall(2.6, 0, 3.1, 0),
   wall(3.1, 0, 3.9, 0, "window"),
@@ -168,8 +168,7 @@ const INSIDE_WALLS: readonly WallDef[] = [
   // Kitchen to laundry, with the laundry door left open.
   curb(0, 7, 1.1, 7),
   curb(2.2, 7, 3.1, 7),
-  // Living room to the bedroom wing; the gap is the hall, 1.1 m rather than the plan's 0.95 so
-  // Aragorn fits through it the way the kitchen openings were widened for him.
+  // Bedroom-wing hall clearance: see docs/DESIGN.md#house-layout-and-navigation.
   curb(7, 0, 7, 4.4),
   curb(7, 5.5, 7, 6.3),
   // Primary bedroom's south wall: doors to the hall, the walk-in closet and its bath.
@@ -870,7 +869,7 @@ const BEDROOM_WING: readonly FurnitureDef[] = [
 export const MAIN_FLOOR: HouseFloor = {
   id: "main",
   name: "Main floor",
-  // Reaches past the patio by a whole number of 0.25 m nav cells, so the grid indoors lines up as before.
+  // Patio grid alignment: see docs/DESIGN.md#house-layout-and-navigation.
   bounds: { minX: 0, minZ: -1.95, maxX: 11.4, maxZ: 12.1 },
   floors: [
     { rect: { minX: 0, minZ: 0, maxX: 7, maxZ: 9.4 }, material: "wood" },
