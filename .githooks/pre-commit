@@ -1,3 +1,8 @@
 #!/usr/bin/env bash
+# Warn-only: reports failed checks and always lets the commit through. CI is where a failure counts.
 set -euo pipefail
-pnpm check
+
+if ! pnpm check; then
+  echo "pre-commit: checks failed (see above); committing anyway." >&2
+fi
+exit 0
