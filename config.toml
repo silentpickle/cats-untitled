@@ -72,6 +72,19 @@ follow_lerp = 4.0
 # Two-player online play. No server of ours: Trystero finds the other browser through public Nostr
 # relays, then the two connect directly. app_id keeps our rooms apart from other apps using the same code.
 app_id = "cats-untitled"
+# Encrypts the handshake the relays pass on. It ships in the page, so it is not a secret: it only keeps relay
+# operators from reading the handshake with the app id alone. Host and guest must match.
+room_password = "cats-untitled-house"
+# Nostr relays for matchmaking, all used at once; empty means Trystero's built-in list (many of whose
+# relays were dead on 2026-12-14). Keep only relays that deliver every round (docs/DESIGN.md#matchmaking-relays).
+relay_urls = [
+  "wss://nos.lol",
+  "wss://relay.primal.net",
+  "wss://relay.snort.social",
+  "wss://nostr.mom",
+  "wss://offchain.pub",
+  "wss://relay.agentry.com",
+]
 room_code_length = 4
 # How often the host sends the whole game state, and the guest its input. Higher is smoother but busier.
 snapshots_per_second = 20

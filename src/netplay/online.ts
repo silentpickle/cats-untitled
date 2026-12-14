@@ -48,6 +48,12 @@ const GUEST_STATUS: Partial<Record<SessionStatus, string>> = {
   mismatch: "Your friend has a different version of the game. Both of you reload the page.",
 };
 
+/** Opens rooms: the host listens passively, the guest announces itself (docs/DESIGN.md#matchmaking-relays). */
+export interface Joiners {
+  readonly host: JoinRoom;
+  readonly guest: JoinRoom;
+}
+
 /** Opens or joins a room and turns the session's progress into rounds and messages. */
 export class Online {
   private close: () => void = () => undefined;
@@ -55,7 +61,7 @@ export class Online {
   constructor(
     private readonly net: NetSettings,
     private readonly game: OnlineWorld,
-    private readonly joiner: JoinRoom,
+    private readonly joiners: Joiners,
     private readonly lobby: Lobby,
     private readonly hooks: GameHooks,
     private readonly help: Troubleshooter,
@@ -71,7 +77,7 @@ export class Online {
   host(cat: CatId): void {
     this.leave();
     const code = makeRoomCode(this.net.roomCodeLength);
-    const room = this.joiner(code);
+    const room = this.joiners.host(code);
     const link: CatsHost = new HostSession({
       room,
       protocol: PROTOCOL_VERSION,
@@ -91,7 +97,7 @@ export class Online {
 
   join(code: string): void {
     this.leave();
-    const room = this.joiner(code);
+    const room = this.joiners.guest(code);
     const link: CatsGuest = new GuestSession({
       room,
       protocol: PROTOCOL_VERSION,

@@ -9,7 +9,9 @@ This document covers how it works, how it is built here, and how to lift it into
 
 - **Library:** [Trystero](https://github.com/dmotz/trystero), pinned to `0.27.0`. MIT licence, free.
 - **Matchmaking:** Trystero uses public Nostr relays to introduce the two browsers. We run nothing and need no
-  account. The relays only see a hashed room id and connection details.
+  account. The relays are a fixed list in `config.toml` (`relay_urls`), and the handshake they carry is
+  encrypted with `room_password`. The host listens passively; only the guest announces. See
+  [DESIGN.md](DESIGN.md#matchmaking-relays).
 - **Game traffic:** browser to browser over WebRTC. It never touches the relays once connected.
 - **Model:** host-authoritative. The host runs the game and sends snapshots; the guest sends its input.
 - **Smoothing:** the guest draws the other cat a little in the past, blended between snapshots, and moves
@@ -21,7 +23,7 @@ This document covers how it works, how it is built here, and how to lift it into
 | Issue                                    | What happens                                                              | What to do                                                                                  |
 | ---------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Strict networks (some offices, carriers) | The direct connection fails; the lobby says so and opens its help panel   | Add a TURN relay (see [Adding a TURN relay](#adding-a-turn-relay)). Free tiers exist.       |
-| Public relays have no uptime guarantee   | Rarely, matchmaking is slow or fails                                      | Trystero tries several relays at once. Try again, or pass your own relay list.              |
+| Public relays have no uptime guarantee   | Rarely, matchmaking is slow or fails                                      | Every page uses all of `relay_urls` at once. Re-probe the list when matchmaking gets flaky. |
 | The host's page is the game              | If the host closes the tab or loses Wi-Fi, the round ends for the guest   | The guest sees "Connection lost". If the guest leaves, the computer takes over on the host. |
 | Background tabs are throttled            | A host tab in the background (or a locked phone) nearly stops the game    | The host keeps the game in front. Same for the guest's input.                               |
 | IP addresses                             | Each player's IP address is visible to the other, as with any direct link | Fine between friends. Do not post room codes publicly.                                      |
@@ -111,7 +113,13 @@ servers, and the troubleshooting timings.
    ```ts
    import { HostSession, makeRoomCode, roomLink, trysteroJoiner, SendRate } from "./net";
 
-   const joinRoom = trysteroJoiner({ appId: "my-game" });
+   // The host listens without announcing until a guest turns up (docs/DESIGN.md#matchmaking-relays).
+   const joinRoom = trysteroJoiner({
+     appId: "my-game",
+     password: "my-game-room",
+     relayUrls,
+     passive: true,
+   });
    const code = makeRoomCode(4);
    const host = new HostSession<MyState, MyInput>({
      room: joinRoom(code),
@@ -178,7 +186,13 @@ servers, and the troubleshooting timings.
    import { ConnectionWatch, advise, checkNetwork, formatReport } from "./net";
 
    const stun = [{ urls: "stun:stun.l.google.com:19302" }];
-   const joinRoom = trysteroJoiner({ appId: "my-game", stun });
+   const joinRoom = trysteroJoiner({
+     appId: "my-game",
+     password: "my-game-room",
+     relayUrls,
+     passive: false,
+     stun,
+   });
    const room = joinRoom(code);
    const watch = new ConnectionWatch(room, { slowAfterSeconds: 20 });
    watch.onChange(() => showAdvice(advise(watch.facts())));
@@ -322,6 +336,9 @@ server. `trysteroJoiner` takes them:
 ```ts
 trysteroJoiner({
   appId: "my-game",
+  password: "my-game-room",
+  relayUrls,
+  passive: false,
   turn: [{ urls: "turn:turn.example.com:3478", username: "...", credential: "..." }],
 });
 ```

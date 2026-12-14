@@ -11,6 +11,16 @@ import { troubleFor } from "./trysteroErrors";
 export interface TrysteroOptions {
   /** Namespaces room codes, so another app using the same code never lands in our room. */
   readonly appId: string;
+  /** Encrypts the handshake the relays pass on; every peer in a room must use the same one. */
+  readonly password: string;
+  /** Nostr relays for matchmaking, all used at once. Empty means Trystero's built-in list. */
+  readonly relayUrls: readonly string[];
+  /**
+   * Listen on the relays without announcing until an announcing peer turns up, and fall quiet again once
+   * every peer has gone. The host is passive and the guest announces, so a host waiting for a friend sends
+   * the relays nothing. Why: docs/DESIGN.md#matchmaking-relays
+   */
+  readonly passive: boolean;
   /**
    * Relay servers (TURN) for networks that block direct connections. Empty means direct only, which
    * works on most home networks.
@@ -80,7 +90,7 @@ function wrapChannel(name: string, action: Wire): NetChannel {
 }
 
 /** Every ICE server the game uses: what `checkNetwork` should test. Empty means Trystero's defaults. */
-export function iceServers(options: TrysteroOptions): RTCIceServer[] {
+export function iceServers(options: Pick<TrysteroOptions, "stun" | "turn">): RTCIceServer[] {
   return [...(options.stun ?? []), ...(options.turn ?? [])];
 }
 
@@ -94,6 +104,10 @@ function iceConfig(options: TrysteroOptions): {
     return { rtcConfig: { iceServers: iceServers(options) } };
   }
   return turn.length === 0 ? {} : { turnConfig: [...turn] };
+}
+
+function relayConfig(options: TrysteroOptions): { relayConfig?: { urls: string[] } } {
+  return options.relayUrls.length === 0 ? {} : { relayConfig: { urls: [...options.relayUrls] } };
 }
 
 /** Relay sockets are shared by every room on the page; count the ones open now. */
@@ -128,7 +142,16 @@ function replacing<T>(subscribe: (handler: T) => () => void): (handler: T) => vo
 export function trysteroJoiner(options: TrysteroOptions): JoinRoom {
   return (code) => {
     let troubleHandler: (trouble: NetTrouble) => void = ignoreTrouble;
-    const room = joinRoom({ appId: options.appId, ...iceConfig(options) }, code);
+    const room = joinRoom(
+      {
+        appId: options.appId,
+        password: options.password,
+        passive: options.passive,
+        ...relayConfig(options),
+        ...iceConfig(options),
+      },
+      code,
+    );
     room.onError((error) => {
       console.warn(`net: room error ${error.code}`, error.message);
       const trouble = troubleFor(error);
