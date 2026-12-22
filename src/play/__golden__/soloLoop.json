@@ -276,12 +276,32 @@
     "by": "brother"
    },
    {
-    "kind": "swat_missed",
+    "kind": "treat",
+    "treatId": "treat_foyer",
     "by": "brother"
    },
    {
     "kind": "captured",
     "pointId": "food_bowl",
+    "by": "sister"
+   },
+   {
+    "kind": "swat_missed",
+    "by": "brother"
+   },
+   {
+    "kind": "knocked",
+    "knockableId": "cup",
+    "by": "sister"
+   },
+   {
+    "kind": "treat",
+    "treatId": "treat_table",
+    "by": "sister"
+   },
+   {
+    "kind": "mischief",
+    "mischiefId": "table_treat",
     "by": "sister"
    },
    {
@@ -300,11 +320,12 @@
     "brother": {
      "id": "brother",
      "pos": {
-      "x": 6.634311166856989,
-      "z": 4.696320343559675
+      "x": 7.862321527701413,
+      "z": 7.150004668663773
      },
      "facing": 3.141592653589793,
-     "moving": true,
+     "moving": false,
+     "zoom": 0,
      "napping": false,
      "hidden": false,
      "stunnedFor": 0,
@@ -313,16 +334,17 @@
      "stealthFor": 0,
      "stealthCooldown": 0,
      "chasing": false,
-     "score": 17
+     "score": 22
     },
     "sister": {
      "id": "sister",
      "pos": {
-      "x": 0.6310034630177215,
-      "z": 8.154607684024548
+      "x": 1.5344473707870652,
+      "z": 0.8918111024852875
      },
-     "facing": -0.7580703020605055,
+     "facing": -2.507487783530357,
      "moving": false,
+     "zoom": 0,
      "napping": true,
      "hidden": false,
      "stunnedFor": 0,
@@ -331,15 +353,15 @@
      "stealthFor": 0,
      "stealthCooldown": 1.9833333333333059,
      "chasing": false,
-     "score": 7.9499999999999895
+     "score": 30.54999999999984
     }
    },
    "points": [
     {
      "id": "sunbeam",
      "owner": null,
-     "capturer": null,
-     "progress": 0
+     "capturer": "sister",
+     "progress": 0.8875000000000013
     },
     {
      "id": "fireplace",
@@ -368,8 +390,8 @@
     {
      "id": "dryer",
      "owner": null,
-     "capturer": "sister",
-     "progress": 0.6824999999999996
+     "capturer": null,
+     "progress": 0
     },
     {
      "id": "foyer_rug",
@@ -394,12 +416,12 @@
     {
      "id": "treat_kitchen",
      "available": false,
-     "respawnIn": 13.683333333333445
+     "respawnIn": 13.466666666666768
     },
     {
      "id": "treat_table",
-     "available": true,
-     "respawnIn": 0
+     "available": false,
+     "respawnIn": 17.216666666666825
     },
     {
      "id": "treat_tv",
@@ -408,8 +430,8 @@
     },
     {
      "id": "treat_foyer",
-     "available": true,
-     "respawnIn": 0
+     "available": false,
+     "respawnIn": 16.38333333333354
     },
     {
      "id": "treat_closet",
@@ -430,8 +452,8 @@
    "knockables": [
     {
      "id": "cup",
-     "knockedBy": null,
-     "resetIn": 0
+     "knockedBy": "sister",
+     "resetIn": 21.88333333333351
     },
     {
      "id": "remote",
@@ -484,8 +506,8 @@
     {
      "id": "table_treat",
      "cat": "sister",
-     "done": false,
-     "progress": 0
+     "done": true,
+     "progress": 1
     },
     {
      "id": "knock_remote",
@@ -813,29 +835,31 @@
     "brother": {
      "id": "brother",
      "pos": {
-      "x": 5.064478663080243,
-      "z": 1.252264538008946
+      "x": 5.065556034423597,
+      "z": 1.2481227462393287
      },
-     "facing": -2.6167746374273464,
+     "facing": -2.6087568804493957,
      "moving": false,
+     "zoom": 0,
      "napping": true,
      "hidden": false,
      "stunnedFor": 0,
      "fleeFor": 0,
-     "swatCooldown": 0.9333333333333438,
+     "swatCooldown": 0.016666666666675874,
      "stealthFor": 0,
      "stealthCooldown": 0,
      "chasing": false,
-     "score": 54.69999999999985
+     "score": 55.28333333333315
     },
     "sister": {
      "id": "sister",
      "pos": {
-      "x": 7.9249862166110665,
-      "z": 5.174966919528716
+      "x": 7.924977105683598,
+      "z": 4.888421844850429
      },
      "facing": 3.141592653589793,
      "moving": true,
+     "zoom": 0.40476190476190493,
      "napping": false,
      "hidden": false,
      "stunnedFor": 0,
@@ -858,7 +882,7 @@
      "id": "fireplace",
      "owner": null,
      "capturer": "brother",
-     "progress": 0.5099999999999992
+     "progress": 0.8726666666666686
     },
     {
      "id": "couch",
@@ -917,7 +941,7 @@
     {
      "id": "treat_tv",
      "available": false,
-     "respawnIn": 18.233333333333434
+     "respawnIn": 17.300000000000153
     },
     {
      "id": "treat_foyer",

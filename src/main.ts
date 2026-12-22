@@ -358,10 +358,9 @@ class Game implements GameHooks {
   }
 
   private draw(dt: number): void {
+    const groundAt = (x: number, z: number): number => platformHeightAt(this.floor, x, z);
     for (const id of CAT_IDS) {
-      const cat = this.state.cats[id];
-      const ground = platformHeightAt(this.floor, cat.pos.x, cat.pos.z);
-      this.cats[id].update(cat, ground, dt, this.player === "sister");
+      this.cats[id].update(this.state.cats[id], groundAt, dt, this.player === "sister");
     }
     this.markers.update(this.state, dt);
     this.knockables.update(this.state, dt);

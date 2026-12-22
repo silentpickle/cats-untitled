@@ -11,6 +11,7 @@ function cat(patch: Partial<CatState>): CatState {
     pos: { x: 0, z: 0 },
     facing: 0,
     moving: false,
+    zoom: 0,
     napping: false,
     hidden: false,
     stunnedFor: 0,

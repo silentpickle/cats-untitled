@@ -11,8 +11,8 @@ Every number on this page comes from `config.toml` and can be changed there.
 |               | Aragorn (brother)                                 | Arwen (sister)                                                                     |
 | ------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Look          | Big and round, swaggers, naps flopped on his side | Smaller, a tiny white fleck on her chest, naps in a loaf                           |
-| Speed         | 2.0 metres a second                               | 3.0 metres a second                                                                |
-| Claims a spot | in about 3.1 seconds                              | in about 3.1 seconds                                                               |
+| Speed         | 2.6 metres a second, 4.2 at full tilt             | 3.6 metres a second, 5.8 at full tilt                                              |
+| Claims a spot | in about 2.9 seconds                              | in about 2.8 seconds                                                               |
 | Ability       | **Swat**                                          | **Stealth**                                                                        |
 | Fits under    | nothing                                           | the coffee table, the dining table, the foyer bench, the closet shelf and the desk |
 
@@ -27,6 +27,12 @@ Every number on this page comes from `config.toml` and can be changed there.
 Tapping or clicking a spot sends your cat there by the shortest route around the furniture. Tap a ring
 to go and sit in it. Pressing a movement key cancels the walk. On an iPhone the game works in either
 orientation; landscape shows more of the house. The phone's silent switch also silences the game.
+
+### The zoomies
+
+A cat that keeps running builds up speed for 0.7 seconds until it is flat out, bounding along at 1.6 times its
+usual pace. Stopping, or running into something, loses it all. Cats leap onto and off the furniture by
+themselves.
 
 ## Playing with a friend
 

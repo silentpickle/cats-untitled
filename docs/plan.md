@@ -29,9 +29,8 @@ the walls.
 
 **Newer photos** of the real house dress that layout.
 
-**Cat model:** Quaternius has two CC0 rigged, animated cats on poly.pizza (`/m/qKICY6xla2` and `/m/2f54vbV0In`),
-both in glTF. One model serves both cats: tinted black, scaled up and slowed for the brother, a white chest
-fleck for the sister. Not yet downloaded or inspected, so the animation list is unconfirmed.
+**Cat model:** the cat from Vuena's CC0 "Cute Pets & Wildlife" sample (see `credits.md`), rigged with 13 clips.
+One model serves both cats: repainted black, scaled up for the brother, a white chest fleck for the sister.
 
 **Blender:** 5.0.1 is installed. The Blender MCP is not reachable from this project yet (see "Blender MCP
 status"). The first pass does not need it: headless Blender handles any format conversion.

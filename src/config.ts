@@ -98,6 +98,7 @@ function catSettings(cats: Table, key: string): CatSettings {
 function simSettings(root: Table): Settings {
   const capture = table(root, "capture");
   const cats = table(root, "cats");
+  const zoom = table(root, "zoom");
   const swat = table(root, "swat");
   const hide = table(root, "hide");
   const stealth = table(root, "stealth");
@@ -112,6 +113,7 @@ function simSettings(root: Table): Settings {
       radius: num(capture, "radius"),
     },
     cats: { brother: catSettings(cats, "brother"), sister: catSettings(cats, "sister") },
+    zoom: { windupSeconds: num(zoom, "windup_seconds"), boost: num(zoom, "boost") },
     swat: {
       range: num(swat, "range"),
       stunSeconds: num(swat, "stun_seconds"),
