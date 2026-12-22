@@ -87,9 +87,10 @@ mistakes.
 
 ## The cats on screen
 
-Both cats are the same stock model (`public/assets/cat.glb`). `catTexture.ts` repaints its colour swatches
-black with yellow eyes at load time; `catView.ts` scales each cat, adds Arwen's chest fleck, picks the
-animation for what the cat is doing, and handles the swat lunge and the stealth fade.
+Both cats are the same stock model (`public/assets/cat.glb`). `catTexture.ts` repaints it black with yellow
+eyes at load time and adds Arwen's chest fleck. `catClips.ts` picks the animation for each pose. `leap.ts`
+works out how high a cat is: leaps onto and off furniture, and the bounds of a cat with the zoomies.
+`catView.ts` puts it together: size, stretch, lean, the swat lunge, the crouch while hiding and the stealth fade.
 
 ## Checks
 

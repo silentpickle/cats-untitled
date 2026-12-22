@@ -1,4 +1,13 @@
-import type { CatId, CatState, GameState, Rect, Settings, Vec2, WorldDef } from "./types";
+import type {
+  CatId,
+  CatState,
+  GameState,
+  Rect,
+  Settings,
+  Vec2,
+  WorldDef,
+  ZoomSettings,
+} from "./types";
 import type { StepContext } from "./context";
 import {
   add,
@@ -80,9 +89,20 @@ export function moveCircle(pos: Vec2, delta: Vec2, body: Body): Vec2 {
   return at;
 }
 
+/** Speed multiplier for a cat this far into the zoomies. */
+function pace(zoom: number, settings: ZoomSettings): number {
+  return 1 + (settings.boost - 1) * zoom;
+}
+
+/** Zoom after `dt` more seconds: it builds while the cat gets anywhere and is gone once it stops. */
+function nextZoom(zoom: number, moving: boolean, dt: number, settings: ZoomSettings): number {
+  return moving ? Math.min(1, zoom + dt / settings.windupSeconds) : 0;
+}
+
 /**
- * Moves one cat by `move` (a direction, length clamped to 1) for `dt` seconds at its own speed, with the
- * same collision as every step. The host's rules and the guest's prediction of its own cat both use this.
+ * Moves one cat by `move` (a direction, length clamped to 1) for `dt` seconds at its own speed plus
+ * whatever zoom it has built up, with the same collision as every step. The host's rules and the guest's
+ * prediction of its own cat both use this.
  */
 export function moveOneCat(
   cat: CatState,
@@ -93,12 +113,13 @@ export function moveOneCat(
 ): CatState {
   const catSettings = settings.cats[cat.id];
   const wanted = clampLength(move, 1);
-  const delta = scale(wanted, catSettings.speed * dt);
+  const delta = scale(wanted, catSettings.speed * pace(cat.zoom, settings.zoom) * dt);
   const body = bodyAt(world, cat.id, catSettings.radius, cat.pos);
   const pos = moveCircle(cat.pos, delta, body);
   const displacement = sub(pos, cat.pos);
   const moving = length(displacement) > 0;
-  return { ...cat, pos, moving, facing: moving ? headingOf(displacement) : cat.facing };
+  const zoom = nextZoom(cat.zoom, moving, dt, settings.zoom);
+  return { ...cat, pos, moving, zoom, facing: moving ? headingOf(displacement) : cat.facing };
 }
 
 /** Rule: each cat moves by its effective input. */

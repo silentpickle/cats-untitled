@@ -107,6 +107,7 @@ const catState: Decoder<CatState> = object({
   pos: vec2,
   facing: finite,
   moving: bool,
+  zoom: finite,
   napping: bool,
   hidden: bool,
   stunnedFor: finite,

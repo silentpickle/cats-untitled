@@ -230,8 +230,8 @@ snapshot arrives {time, ack, state}
   the buffer adds up to 0.25 s more when arrivals are uneven, and speeds its clock up or slows it down by at
   most 10% to stay on target, so the picture never jumps back.
 - **Why a dead zone.** A snapshot that acks input `n` was taken after the host had used input `n` for up to
-  one snapshot interval, so even a perfect prediction is off by up to speed × (1/20 + 1/30) s, about 0.25 m
-  for Arwen. Smaller gaps are not real disagreements.
+  one snapshot interval, so even a perfect prediction is off by up to speed × (1/20 + 1/30) s, about 0.5 m
+  for Arwen at full tilt. Smaller gaps are not real disagreements.
 - **The cost.** The other cat is shown about 0.3 s late at 200 ms latency (lag plus the delay), so a swat
   lands on where Arwen was, not where she looks. Fine for a casual game; competitive games add lag
   compensation on the host.

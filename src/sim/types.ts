@@ -103,6 +103,14 @@ export interface CatSettings {
   readonly radius: number;
 }
 
+/** The zoomies: a cat that keeps running speeds up. */
+export interface ZoomSettings {
+  /** Seconds of unbroken running to reach full tilt. */
+  readonly windupSeconds: number;
+  /** Speed at full tilt, as a multiple of the cat's own speed. */
+  readonly boost: number;
+}
+
 /** Mirrors config.toml; see that file for what each value means. */
 export interface Settings {
   readonly round: { readonly durationSeconds: number };
@@ -112,6 +120,7 @@ export interface Settings {
     readonly radius: number;
   };
   readonly cats: Readonly<Record<CatId, CatSettings>>;
+  readonly zoom: ZoomSettings;
   readonly swat: {
     readonly range: number;
     readonly stunSeconds: number;
@@ -151,6 +160,8 @@ export interface CatState {
   /** Radians, 0 faces +z, increasing toward +x. */
   readonly facing: number;
   readonly moving: boolean;
+  /** How far into the zoomies, 0 (standing or just off the mark) to 1 (full tilt). */
+  readonly zoom: number;
   /** Sitting still on a nap point. */
   readonly napping: boolean;
   /** Sister only: inside a hide spot. */
