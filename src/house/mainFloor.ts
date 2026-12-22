@@ -202,7 +202,7 @@ function scenery(
 
 /** What the photos add around the living room: throws, pillows, pictures, the rocker, a box. */
 const LIVING_DRESSING: readonly FurnitureDef[] = [
-  picture("painting_tree", 7.65, 0.1, { w: 0.95, d: 0.03, h: 0.63 }, 1.25, "treePainting"),
+  picture("painting_tree", 7.65, -0.6, { w: 0.95, d: 0.03, h: 0.63 }, 1.25, "treePainting"),
   picture("painting_cat", 2.75, 0.1, { w: 0.32, d: 0.03, h: 0.4 }, 1.25, "catPainting"),
 
   {
