@@ -17,13 +17,13 @@ interface CatLook {
 const LOOKS: Record<CatId, CatLook> = {
   brother: {
     model: "aragorn.glb",
-    height: 0.6,
-    fur: { length: 0.038, density: 190, root: 0x131216, tip: 0x3a3742 },
+    height: 0.54,
+    fur: { length: 0.011, density: 1100, root: 0x050405, tip: 0x3c3635 },
   },
   sister: {
     model: "arwen.glb",
-    height: 0.62,
-    fur: { length: 0.02, density: 250, root: 0x151419, tip: 0x423e48 },
+    height: 0.6,
+    fur: { length: 0.008, density: 1250, root: 0x050405, tip: 0x3c3635 },
   },
 };
 
@@ -37,7 +37,7 @@ const TUNING = {
   /** Floor height is read this far ahead of the cat, and further at full tilt, to time a leap. */
   lookAhead: 0.22,
   lookAheadZoom: 0.3,
-  swaggerRoll: 0.09,
+  swaggerRoll: 0.035,
   swaggerRate: 7,
   runPace: 1.15,
   /** Legs go this much faster again at full tilt. */
@@ -55,9 +55,9 @@ const TUNING = {
 
 /** Squash and stretch: how the body gives with each leap, landing and sprint. */
 const STRETCH = {
-  leap: 0.16,
-  zoom: 0.08,
-  landing: 0.26,
+  leap: 0.06,
+  zoom: 0.04,
+  landing: 0.12,
   /** Share of a stretch that comes off the height and width, so he keeps his bulk. */
   thin: 0.5,
   landingSeconds: 0.16,

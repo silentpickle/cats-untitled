@@ -71,12 +71,17 @@ unbroken from one counter to the next. See [props](../src/render/props.ts).
 
 ## Cats and fur
 
-Both cats come from one Blender script, so they share a skeleton and clip names and differ in build. The bodies
-are smooth; fur is drawn by the game as shells: the body repeated a little further out each time and cut into
-tapering tufts. That gives a soft outline that bends with the skeleton, which fur cards or a texture would not.
-The length at each spot is painted into the model's vertex colours. Black cats vanish on a dark floor, so the hair
-tips are lighter than the roots and the edges catch a faint rim of light. Shells are hidden while a cat fades in
-stealth, because stacked see-through layers would add up to a solid cat.
+Both cats start from one hand-modelled, anatomically true house cat, reshaped by a single Blender script into a big
+tomcat and a small slim sister, so they share a skeleton and clip names and differ in build. Cats invented by
+script from round shapes kept coming out as toys; a real cat's skull, shoulders and hocks do not. Bones never
+stretch, and correcting shapes fill out the skin where a leg folds, so the game's own squash and stretch stays small.
+
+Fur is drawn by the game as shells: the body repeated a little further out each time and cut into fine hairs that
+lie along the coat. That gives a soft outline that bends with the skeleton, which fur cards or a texture would not.
+Hair length is painted into the model's vertex colours and its direction into `_FLOW`. A black cat is seen by its
+gloss, so the light runs across the combed hair rather than off the body, plus a faint rim that lifts it off a dark
+floor. Hairs thinner than a pixel would flicker, so with distance they gather and close into a smooth coat. Shells
+are hidden while a cat fades in stealth, because stacked see-through layers would add up to a solid cat.
 See [fur](../src/render/fur.ts) and [the cat view](../src/render/catView.ts).
 
 ## Picture quality

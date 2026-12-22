@@ -1,16 +1,16 @@
 # Asset credits
 
-Everything here is our own, made for the game or generated; no attribution is required, but it is recorded so we know where
-each file came from.
+Everything here is our own, made for the game or generated, except the two cats, which are adapted from a licensed model.
+No attribution is required, but it is recorded so we know where each file came from.
 
-| File                                     | Source                                                                                               | Author          | Licence                                                    |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------- |
-| `public/assets/aragorn.glb`, `arwen.glb` | Modelled, rigged and animated in Blender by script (Codex, gpt-6.3-astra); sight-sommelier warehouse | generated, ours | own                                                        |
-| `public/assets/house/*.glb`              | One Blender script each (sight-sommelier `blender_agent`, Codex gpt-6.3-astra); same warehouse       | generated, ours | own                                                        |
-| `public/assets/sounds/*.wav`             | sound-sommelier library, generated with MOSS-SoundEffect v2.0 (see below)                            | generated       | generated-moss (commercial use and redistribution allowed) |
+| File                                     | Source                                                                                                                                                                                      | Author                          | Licence                                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------- |
+| `public/assets/aragorn.glb`, `arwen.glb` | [Domestic cat, rigged](https://www.blendkit.com/asset-gallery-detail/6b3bbcc7-db99-4424-9436-8e6678ee9354/) (BlenderKit), reshaped, re-rigged and animated by script (Codex, gpt-6.3-astra) | Paweł Wałasiewicz; changes ours | BlenderKit Royalty Free: commercial use in a finished work, no reselling the model |
+| `public/assets/house/*.glb`              | One Blender script each (sight-sommelier `blender_agent`, Codex gpt-6.3-astra); same warehouse                                                                                              | generated, ours                 | own                                                                                |
+| `public/assets/sounds/*.wav`             | sound-sommelier library, generated with MOSS-SoundEffect v2.0 (see below)                                                                                                                   | generated                       | generated-moss (commercial use and redistribution allowed)                         |
 
-The models were shrunk with `gltf-transform optimize`: textures to WebP, and the house pieces to meshopt. The cats are
-left unpacked because the fur shader measures in the model's own metres.
+The house pieces were shrunk with `gltf-transform optimize`: textures to WebP, shapes to meshopt. The cats are packed
+with meshopt too, but without rounding any numbers, because the fur shader measures in the model's own metres.
 
 ## Cat sounds
 
