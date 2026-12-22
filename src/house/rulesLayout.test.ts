@@ -4,6 +4,7 @@ import { platformHeightAt, toWorld } from "./toWorld";
 
 /** Finer than the narrowest perch, so moving any one of them shows. */
 const PROBE_METRES = 0.1;
+const CENTIMETRES = 2;
 
 function steps(from: number, to: number): number[] {
   const count = Math.floor((to - from) / PROBE_METRES);
@@ -16,7 +17,7 @@ function heightMap(): string[] {
   return steps(bounds.minZ, bounds.maxZ).map((z) =>
     steps(bounds.minX, bounds.maxX)
       .map((x) => platformHeightAt(MAIN_FLOOR, x, z))
-      .map((height) => (height === 0 ? "." : height.toFixed(2)))
+      .map((height) => (height === 0 ? "." : height.toFixed(CENTIMETRES)))
       .join(" "),
   );
 }

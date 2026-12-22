@@ -2,15 +2,7 @@ import * as THREE from "three";
 import type { SurfaceName } from "../house/types";
 import { newSheet, type Sheet } from "./canvasKit";
 import { catPainting, treePainting } from "./paintings";
-import {
-  floralCurtain,
-  orangeThrow,
-  peacockThrow,
-  plaid,
-  quilt,
-  runner,
-  vintageRug,
-} from "./surfaceFabrics";
+import { diamondRug, floralCurtain, shagRug, starRug, vintageRug } from "./surfaceFabrics";
 import { carpet, concrete, deck, granite, grass, hardwood, tile } from "./surfaceFloors";
 
 /** Which faces of a box carry the pattern; the rest take the edge colour. */
@@ -27,6 +19,7 @@ export interface SurfaceDef {
 }
 
 const PX = {
+  huge: 1024,
   large: 512,
   medium: 256,
   rugHeight: 400,
@@ -36,17 +29,17 @@ const PX = {
 
 export const SURFACES: Record<SurfaceName, SurfaceDef> = {
   hardwood: {
-    width: PX.large,
-    height: PX.large,
-    tileMetres: 1.6,
+    width: PX.huge,
+    height: PX.huge,
+    tileMetres: 2,
     faces: "all",
     edge: 0x4c2116,
     draw: hardwood,
   },
   tile: {
-    width: PX.large,
-    height: PX.large,
-    tileMetres: 0.9,
+    width: PX.huge,
+    height: PX.huge,
+    tileMetres: 1.3,
     faces: "all",
     edge: 0xcdc3b0,
     draw: tile,
@@ -84,8 +77,8 @@ export const SURFACES: Record<SurfaceName, SurfaceDef> = {
     draw: deck,
   },
   granite: {
-    width: PX.medium,
-    height: PX.medium,
+    width: PX.large,
+    height: PX.large,
     tileMetres: 0.6,
     faces: "all",
     edge: 0x8e8a84,
@@ -99,13 +92,29 @@ export const SURFACES: Record<SurfaceName, SurfaceDef> = {
     edge: 0x2f3d63,
     draw: vintageRug,
   },
-  plaid: {
-    width: PX.medium,
-    height: PX.medium,
-    tileMetres: 0.45,
-    faces: "all",
-    edge: 0xb5363a,
-    draw: plaid,
+  diamondRug: {
+    width: PX.large,
+    height: PX.large,
+    tileMetres: null,
+    faces: "top",
+    edge: 0x33343a,
+    draw: diamondRug,
+  },
+  shagRug: {
+    width: PX.large,
+    height: PX.large,
+    tileMetres: null,
+    faces: "top",
+    edge: 0xcfc6b6,
+    draw: shagRug,
+  },
+  starRug: {
+    width: PX.large,
+    height: PX.rugHeight,
+    tileMetres: null,
+    faces: "top",
+    edge: 0xf2e6c4,
+    draw: starRug,
   },
   floralCurtain: {
     width: PX.medium,
@@ -114,38 +123,6 @@ export const SURFACES: Record<SurfaceName, SurfaceDef> = {
     faces: "all",
     edge: 0xf3efe5,
     draw: floralCurtain,
-  },
-  runner: {
-    width: PX.medium,
-    height: PX.medium,
-    tileMetres: null,
-    faces: "top",
-    edge: 0xb49a76,
-    draw: runner,
-  },
-  quilt: {
-    width: PX.medium,
-    height: PX.medium,
-    tileMetres: null,
-    faces: "all",
-    edge: 0x25305a,
-    draw: quilt,
-  },
-  peacockThrow: {
-    width: PX.medium,
-    height: PX.medium,
-    tileMetres: 0.6,
-    faces: "all",
-    edge: 0x262a5a,
-    draw: peacockThrow,
-  },
-  orangeThrow: {
-    width: PX.medium,
-    height: PX.medium,
-    tileMetres: null,
-    faces: "all",
-    edge: 0xf05a1a,
-    draw: orangeThrow,
   },
   treePainting: {
     width: PX.large,

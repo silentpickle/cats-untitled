@@ -1,88 +1,120 @@
 import * as THREE from "three";
 import type { Rect } from "../sim/types";
+import { createEffects, type Effects } from "./effects";
+import { lightScene } from "./lighting";
+import { FrameWatch, type GraphicsSettings, type Quality } from "./quality";
 
 const LOOK = {
   background: 0x2b2a33,
-  skyLight: 0xfff4e0,
-  groundLight: 0x6b5a4a,
-  hemisphereIntensity: 1.1,
-  sunColor: 0xfff0d0,
-  sunIntensity: 2.2,
-  sunHeight: 12,
-  sunOffsetX: -4,
-  sunOffsetZ: 5,
-  shadowMapSize: 2048,
-  shadowMargin: 2,
-  shadowFar: 40,
-  shadowBias: -0.0005,
+  exposure: 0.95,
   fieldOfView: 38,
-  near: 0.1,
-  far: 100,
+  near: 1,
+  far: 60,
   maxPixelRatio: 2,
+  shadowMapSize: 4096,
 } as const;
-
-const HALF = 0.5;
 
 export interface Stage {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene: THREE.Scene;
   readonly camera: THREE.PerspectiveCamera;
   resize(): void;
-  render(): void;
+  /** Draws a frame. `dt` is the real time since the last one, used to notice a struggling machine. */
+  render(dt: number): void;
+  /** Called now with the current quality, and again if it drops. */
+  onQuality(listener: (quality: Quality) => void): void;
 }
 
-function makeSun(bounds: Rect): THREE.DirectionalLight {
-  const centerX = (bounds.minX + bounds.maxX) * HALF;
-  const centerZ = (bounds.minZ + bounds.maxZ) * HALF;
-  const reach = Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) * HALF;
-  const sun = new THREE.DirectionalLight(LOOK.sunColor, LOOK.sunIntensity);
-  sun.position.set(centerX + LOOK.sunOffsetX, LOOK.sunHeight, centerZ + LOOK.sunOffsetZ);
-  sun.target.position.set(centerX, 0, centerZ);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(LOOK.shadowMapSize, LOOK.shadowMapSize);
-  sun.shadow.bias = LOOK.shadowBias;
-  const cam = sun.shadow.camera;
-  cam.left = -reach - LOOK.shadowMargin;
-  cam.right = reach + LOOK.shadowMargin;
-  cam.top = reach + LOOK.shadowMargin;
-  cam.bottom = -reach - LOOK.shadowMargin;
-  cam.far = LOOK.shadowFar;
-  return sun;
+/** A phone or tablet: worked by touch, with no mouse. */
+function touchOnly(): boolean {
+  return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 }
 
-export function createStage(canvas: HTMLCanvasElement, bounds: Rect): Stage {
+function startingQuality(settings: GraphicsSettings): Quality {
+  if (settings.quality !== "auto") {
+    return settings.quality;
+  }
+  return touchOnly() ? "low" : "high";
+}
+
+function makeRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = LOOK.exposure;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, LOOK.maxPixelRatio));
+  return renderer;
+}
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(LOOK.background);
-  scene.add(new THREE.HemisphereLight(LOOK.skyLight, LOOK.groundLight, LOOK.hemisphereIntensity));
-  const sun = makeSun(bounds);
-  scene.add(sun, sun.target);
+class HouseStage implements Stage {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly scene = new THREE.Scene();
+  readonly camera = new THREE.PerspectiveCamera(LOOK.fieldOfView, 1, LOOK.near, LOOK.far);
+  private quality: Quality;
+  private effects: Effects | null = null;
+  private readonly watch: FrameWatch;
+  private readonly listeners: ((quality: Quality) => void)[] = [];
 
-  const camera = new THREE.PerspectiveCamera(LOOK.fieldOfView, 1, LOOK.near, LOOK.far);
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    bounds: Rect,
+    private readonly settings: GraphicsSettings,
+  ) {
+    this.renderer = makeRenderer(canvas);
+    this.quality = startingQuality(settings);
+    this.watch = new FrameWatch(settings);
+    this.scene.background = new THREE.Color(LOOK.background);
+    lightScene(this.scene, this.renderer, bounds, LOOK.shadowMapSize);
+    if (this.quality === "high") {
+      this.effects = createEffects(this.renderer, this.scene, this.camera);
+    }
+    this.resize();
+  }
 
-  function resize(): void {
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
+  onQuality(listener: (quality: Quality) => void): void {
+    this.listeners.push(listener);
+    listener(this.quality);
+  }
+
+  resize(): void {
+    const width = this.canvas.clientWidth;
+    const height = this.canvas.clientHeight;
     if (width === 0 || height === 0) {
       return;
     }
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height, false);
+    this.effects?.resize(width, height, this.renderer.getPixelRatio());
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
   }
 
-  resize();
-  return {
-    renderer,
-    scene,
-    camera,
-    resize,
-    render: () => {
-      renderer.render(scene, camera);
-    },
-  };
+  render(dt: number): void {
+    if (this.effects === null) {
+      this.renderer.render(this.scene, this.camera);
+      return;
+    }
+    this.effects.render();
+    if (this.settings.quality === "auto" && this.watch.tooSlow(dt)) {
+      this.dropQuality();
+    }
+  }
+
+  /** One way only: going back up would bring the slowness back, and the picture would flicker between. */
+  private dropQuality(): void {
+    this.quality = "low";
+    this.effects?.dispose();
+    this.effects = null;
+    this.listeners.forEach((listener) => {
+      listener(this.quality);
+    });
+  }
+}
+
+export function createStage(
+  canvas: HTMLCanvasElement,
+  bounds: Rect,
+  settings: GraphicsSettings,
+): Stage {
+  return new HouseStage(canvas, bounds, settings);
 }

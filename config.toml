@@ -74,6 +74,16 @@ height = 9.0
 distance = 7.0
 follow_lerp = 5.5
 
+[graphics]
+# quality: "high", "low", or "auto": high on computers, low on phones and tablets, and a drop to low when the
+# picture averages under min_fps over watch_seconds. fur_shells: layers of fur on each cat; more is softer
+# but slower.
+quality = "auto"
+min_fps = 40
+watch_seconds = 2.5
+fur_shells_high = 20
+fur_shells_low = 8
+
 [net]
 # Two-player online play. No server of ours: Trystero finds the other browser through public Nostr
 # relays, then the two connect directly. app_id keeps our rooms apart from other apps using the same code.

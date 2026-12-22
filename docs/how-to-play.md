@@ -75,7 +75,7 @@ food bowl, the warm dryer, the shag rug, the big bed and the kid's bed.
 
 ### Treats
 
-Seven gold treats sit around the house: in the kitchen, under the dining table, in front of the TV, in the
+Seven golden fish biscuits sit around the house: in the kitchen, under the dining table, in front of the TV, in the
 foyer, in the walk-in closet, in the kid's bedroom, and out on the patio. Walk over one to eat it; it comes back 20 seconds
 later. The one under the dining table is where only Arwen can reach.
 

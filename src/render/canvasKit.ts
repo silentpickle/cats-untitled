@@ -84,6 +84,24 @@ export function speckle(sheet: Sheet, spec: Speckles): void {
   ctx.globalAlpha = 1;
 }
 
+/** Scatters soft-edged round clouds, wrapped over the edges: the drift of colour in stone and pile. */
+export function soften(sheet: Sheet, spec: Speckles): void {
+  const { ctx, rand } = sheet;
+  ctx.globalAlpha = spec.alpha;
+  for (let i = 0; i < spec.count; i += 1) {
+    const color = pick(rand, spec.colors);
+    const radius = between(rand, spec.maxRadius * HALF, spec.maxRadius);
+    wrapped(sheet, rand() * sheet.width, rand() * sheet.height, (x, y) => {
+      const cloud = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      cloud.addColorStop(0, color);
+      cloud.addColorStop(1, "transparent");
+      ctx.fillStyle = cloud;
+      ctx.fillRect(x - radius, y - radius, radius + radius, radius + radius);
+    });
+  }
+  ctx.globalAlpha = 1;
+}
+
 const HALF = 0.5;
 export const FULL_TURN = Math.PI + Math.PI;
 

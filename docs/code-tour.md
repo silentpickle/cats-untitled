@@ -58,7 +58,9 @@ its own file.
 | What a sound is                               | Its recipe in `src/audio/recipes.ts`                                     |
 | What is said or played when something happens | `src/feedback.ts`                                                        |
 | The cats' names                               | `CAT_NAMES` in `src/ui/screens.ts`, and the labels in `index.html`       |
-| Colours of the couch, rugs, counters          | `COLORS` in `src/house/mainFloor.ts`                                     |
+| How a rug, floor or curtain looks             | Its pattern in `src/render/surfaceFloors.ts` or `surfaceFabrics.ts`      |
+| Light and shadow                              | `src/render/lighting.ts`                                                 |
+| Picture quality, fur depth                    | `[graphics]` in `config.toml`                                            |
 | Online send rates, room code length           | `[net]` in `config.toml`                                                 |
 | How smooth or snappy online play feels        | `interpolation_delay_seconds` and `prediction_*` in `config.toml`        |
 | What crosses the wire                         | `src/netplay/wire.ts`, then bump `PROTOCOL_VERSION` in `protocol.ts`     |
@@ -75,8 +77,11 @@ its own file.
   Inside walls and the south outside wall are cutaway; only the pillar wall behind the island is full height.
 - **Floors** are rectangles with a material: `wood`, `carpet`, `tile`, `concrete` (the garage),
   `stairwell` (the stairs down) or `sunbeam`.
-- **Furniture** has a position, a size, and which way it faces. A piece is either a Kenney kit model (by
-  name) stretched to fit that size, or a plain coloured box.
+- **Furniture** has a position, a size, and which way it faces. `prop` names its model in
+  `public/assets/house/`, drawn at the size it was made; without one it is a box, a round rug (`round`) or a
+  curtain (`pleated`) of the given size. The size is what the rules use
+  (see [house props](DESIGN.md#house-props)).
+  - `unseen: true` is for the rules only: another model draws it.
   - `blocks: "both"` stops both cats; `blocks: "brother"` lets Arwen under it.
   - `hide: true` makes that footprint a hiding place.
   - `platformHeight` lets cats stand on it (a couch seat, the counter).
@@ -87,10 +92,10 @@ mistakes.
 
 ## The cats on screen
 
-Both cats are the same stock model (`public/assets/cat.glb`). `catTexture.ts` repaints it black with yellow
-eyes at load time and adds Arwen's chest fleck. `catClips.ts` picks the animation for each pose. `leap.ts`
-works out how high a cat is: leaps onto and off furniture, and the bounds of a cat with the zoomies.
-`catView.ts` puts it together: size, stretch, lean, the swat lunge, the crouch while hiding and the stealth fade.
+Aragorn (`public/assets/aragorn.glb`) and Arwen (`arwen.glb`) are two builds of one rig with the same ten clips.
+`fur.ts` grows their coats (see [cats and fur](DESIGN.md#cats-and-fur)). `catClips.ts` names the clips and
+decides when a cat left alone sits down and washes. `leap.ts` works out how high a cat is: leaps onto and off
+furniture, and the bounds of a cat with the zoomies. `catView.ts` puts it together: size, stretch, lean, the swat lunge, the crouch while hiding and the stealth fade.
 
 ## Checks
 

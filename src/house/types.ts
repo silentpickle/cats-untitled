@@ -22,8 +22,13 @@ export interface Size3 {
 
 export interface FurnitureDef {
   readonly id: string;
-  /** Kenney furniture kit model name, or null for a plain box. */
-  readonly model: string | null;
+  /**
+   * Model drawn for it (`public/assets/house/<prop>.glb`), at the size it was made. `size` is only the
+   * footprint and height the rules use. Without one it is drawn as a box of `size`.
+   */
+  readonly prop?: string;
+  /** Rules only: something else draws it (one perch of the cat tree, one wing of the island). */
+  readonly unseen?: true;
   readonly pos: Vec2;
   readonly size: Size3;
   readonly turns: Turns;
@@ -37,14 +42,12 @@ export interface FurnitureDef {
   readonly hide?: boolean;
   /** Box colour when there is no model. */
   readonly color?: number;
-  /** Replaces the kit's pink upholstery and rug colour on this piece. */
-  readonly tint?: number;
-  /** Recolours the kit model's parts by material name (wood, woodDark, metal, lamp, carpet...). */
-  readonly paint?: Readonly<Record<string, number>>;
+  /** An oval filling the footprint rather than a box (the round rugs). */
+  readonly round?: true;
+  /** Hangs in pleats rather than flat (curtains). */
+  readonly pleated?: true;
   /** A drawn pattern on a plain box (a rug, a throw, a painting) in place of its flat colour. */
   readonly surface?: SurfaceName;
-  /** Lit from within (the fire). */
-  readonly glow?: boolean;
 }
 
 /** Patterns drawn from the house photos (render/surfaces.ts). */
@@ -57,12 +60,10 @@ export type SurfaceName =
   | "deck"
   | "granite"
   | "vintageRug"
-  | "plaid"
+  | "diamondRug"
+  | "shagRug"
+  | "starRug"
   | "floralCurtain"
-  | "runner"
-  | "quilt"
-  | "peacockThrow"
-  | "orangeThrow"
   | "treePainting"
   | "catPainting";
 
@@ -119,6 +120,8 @@ export interface HouseFloor {
   readonly floors: readonly FloorAreaDef[];
   readonly walls: readonly WallDef[];
   readonly furniture: readonly FurnitureDef[];
+  /** Where the flames burn: the middle of the grate. */
+  readonly fire: { readonly x: number; readonly y: number; readonly z: number };
   readonly napPoints: readonly NapPointPlacement[];
   readonly treatSpawns: readonly TreatSpawnDef[];
   readonly knockables: readonly KnockablePlacement[];

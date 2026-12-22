@@ -1,4 +1,4 @@
-import { between, fill, pick, shade, speckle, type Sheet } from "./canvasKit";
+import { between, fill, pick, shade, soften, speckle, type Sheet } from "./canvasKit";
 
 /**
  * Hard surfaces from the photos: dark Brazilian cherry planks in the living room, beige porcelain tile in
@@ -6,16 +6,16 @@ import { between, fill, pick, shade, speckle, type Sheet } from "./canvasKit";
  */
 
 const HARDWOOD = {
-  plankPx: 40,
+  plankPx: 64,
   seamPx: 2,
-  minLengthPx: 110,
-  maxLengthPx: 360,
-  colors: ["#3e1a11", "#4c2116", "#5a291b", "#6a3220", "#7a3c26", "#87452b", "#33150e"],
-  seam: "#170905",
-  spread: 0.025,
-  grainLines: 6,
-  grainAlpha: 0.22,
-  grainStepPx: 12,
+  minLengthPx: 340,
+  maxLengthPx: 760,
+  colors: ["#5b2f20", "#633423", "#6b3926", "#74402a", "#7d472f", "#533027", "#6f3b2a"],
+  seam: "#2a130c",
+  spread: 0.012,
+  grainLines: 16,
+  grainAlpha: 0.13,
+  grainStepPx: 14,
   grainWobblePx: 1.5,
   grainDark: "#1d0b06",
   sheenAlpha: 0.08,
@@ -66,31 +66,41 @@ export function hardwood(sheet: Sheet): void {
 }
 
 const TILE = {
+  /** A running bond: each row of long tiles starts half a tile along from the last. */
   across: 2,
-  groutPx: 5,
-  base: "#cdc3b0",
-  spread: 0.025,
-  grout: "#968d80",
-  mottle: { colors: ["#b8ad99", "#ddd4c3", "#a89c88"], count: 2500, maxRadius: 5, alpha: 0.18 },
+  down: 4,
+  groutPx: 7,
+  colors: ["#b3a899", "#aba193", "#bbb0a0", "#a79c8d", "#b0a69a"],
+  spread: 0.012,
+  grout: "#857b6e",
+  clouds: { colors: ["#c8bdac", "#968b7d", "#bcae9b"], count: 260, maxRadius: 34, alpha: 0.07 },
+  mottle: { colors: ["#9c9182", "#cfc5b5", "#8f8476"], count: 5200, maxRadius: 5, alpha: 0.13 },
 } as const;
 
 const HALF = 0.5;
 
+function tileRow(sheet: Sheet, row: number): void {
+  const wide = sheet.width / TILE.across;
+  const tall = sheet.height / TILE.down;
+  const shift = row % TILE.across === 0 ? 0 : -wide * HALF;
+  const colors = Array.from({ length: TILE.across }, () =>
+    shade(sheet.rand, pick(sheet.rand, TILE.colors), TILE.spread),
+  );
+  for (let col = 0; col <= TILE.across; col += 1) {
+    // The tile cut by the right edge is the same one that starts the row, so the pattern repeats.
+    sheet.ctx.fillStyle = colors[col % TILE.across] ?? TILE.grout;
+    sheet.ctx.fillRect(shift + col * wide, row * tall, wide - TILE.groutPx, tall - TILE.groutPx);
+  }
+}
+
+/** Stone-look porcelain: warm grey rectangles, clouded and lightly pitted. */
 export function tile(sheet: Sheet): void {
-  const size = sheet.width / TILE.across;
-  for (let col = 0; col < TILE.across; col += 1) {
-    for (let row = 0; row < TILE.across; row += 1) {
-      sheet.ctx.fillStyle = shade(sheet.rand, TILE.base, TILE.spread);
-      sheet.ctx.fillRect(col * size, row * size, size, size);
-    }
+  fill(sheet, TILE.grout);
+  for (let row = 0; row < TILE.down; row += 1) {
+    tileRow(sheet, row);
   }
+  soften(sheet, TILE.clouds);
   speckle(sheet, TILE.mottle);
-  sheet.ctx.fillStyle = TILE.grout;
-  for (let k = 0; k <= TILE.across; k += 1) {
-    const at = k * size - TILE.groutPx * HALF;
-    sheet.ctx.fillRect(at, 0, TILE.groutPx, sheet.height);
-    sheet.ctx.fillRect(0, at, sheet.width, TILE.groutPx);
-  }
 }
 
 const CARPET = {
@@ -114,19 +124,24 @@ export function concrete(sheet: Sheet): void {
 }
 
 const GRANITE = {
-  base: "#8e8a84",
-  cloud: { colors: ["#a7a39c", "#77736d"], count: 400, maxRadius: 14, alpha: 0.25 },
+  base: "#a9a7a3",
+  cloud: {
+    colors: ["#d8d6d1", "#7d7b79", "#c6c1b8", "#5d5c5d"],
+    count: 340,
+    maxRadius: 30,
+    alpha: 0.2,
+  },
   flecks: {
-    colors: ["#1e1c1b", "#2c2a28", "#ecebe6", "#d9d5cd", "#6b5848"],
-    count: 4500,
-    maxRadius: 3,
-    alpha: 0.85,
+    colors: ["#232223", "#3a3838", "#f1efe9", "#dcd8cf", "#7a6a5a"],
+    count: 3200,
+    maxRadius: 5,
+    alpha: 0.6,
   },
 } as const;
 
 export function granite(sheet: Sheet): void {
   fill(sheet, GRANITE.base);
-  speckle(sheet, GRANITE.cloud);
+  soften(sheet, GRANITE.cloud);
   speckle(sheet, GRANITE.flecks);
 }
 

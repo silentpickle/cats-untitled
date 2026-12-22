@@ -29,8 +29,8 @@ the walls.
 
 **Newer photos** of the real house dress that layout.
 
-**Cat model:** the cat from Vuena's CC0 "Cute Pets & Wildlife" sample (see `credits.md`), rigged with 13 clips.
-One model serves both cats: repainted black, scaled up for the brother, a white chest fleck for the sister.
+**Cat models:** Aragorn and Arwen, made for this game in Blender (see `credits.md`): two builds of one rig with ten
+clips each, and fur drawn by the game.
 
 **Blender:** 5.0.1 is installed. The Blender MCP is not reachable from this project yet (see "Blender MCP
 status"). The first pass does not need it: headless Blender handles any format conversion.
@@ -43,7 +43,7 @@ status"). The first pass does not need it: headless Blender handles any format c
 | Camera    | Fixed high angle that follows the cat, no ceilings, near walls fade | Reads like a dollhouse, avoids third-person camera clipping in small rooms      |
 | Movement  | 2D collision on a floor plan, no physics engine                     | Cats walk and hop onto furniture via marked "perch" spots; far less to go wrong |
 | House     | Described as data (rooms, walls, furniture, points), not code       | New photos or a sketch change one data file                                     |
-| Furniture | Kenney Furniture Kit (CC0), boxes where the kit has no match        | One consistent style, quick to place                                            |
+| Furniture | Our own models, made to the photos at real size                     | The house looks like the real one, in one consistent style                      |
 | Opponent  | AI sibling, or a friend by room code                                | Online play is peer-to-peer with no server of ours; see `multiplayer.md`        |
 | Floors    | Main floor from the floor plan; the basement comes later            | Stairs are a trigger that swaps floors                                          |
 | Hosting   | GitHub Pages, deployed from `main` by `.github/workflows/pages.yml` | Free, one link, no account needed to play; deploys itself on every merge        |
@@ -136,32 +136,26 @@ It becomes worth fixing at M4 if the stock cat needs reshaping (long fur for the
 
 Textures and colours were matched by eye to three photos of the living room and kitchen, kept out of git in
 `cats_untitled_house/2026-11-25_textures/`. Drawn patterns live in `src/render/surfaces.ts` and the files beside
-it; furniture colours are the `COLORS` table in `src/house/mainFloor.ts`. To revisit:
+it. To revisit:
 
-- The cherry floor may read too red and too contrasty; tone the plank palette in `surfaceFloors.ts`.
 - The two paintings hang on the north wall, which the camera looks down on, so they barely show. Move them
   somewhere visible (the cat painting leans low against a wall in the photos).
-- The kitchen tile is plain beige squares; the photo's tile is more mottled.
-- The sectional, quilt and peacock throw are all dark and blend together from above.
-- The rocker is the kit's rounded chair recoloured wicker; it reads chunky.
-- Pillows are plain boxes; the butterfly and floral pillows could get drawn patterns.
 - Rooms not in these photos (bedrooms, baths, laundry, foyer) keep their earlier guessed colours. The hall's
   dark navy walls are not painted yet.
 
 ## Status (2026-11-17)
 
 Built for the main floor, now laid out from the real floor plan with the bedroom wing: both cats (Aragorn
-the brother, Arwen the sister), the computer sibling, nap points, treats, swat, hiding, scoring, the round clock, cat select and score screens, kit furniture tinted
+the brother, Arwen the sister), the computer sibling, nap points, treats, swat, hiding, scoring, the round clock, cat select and score screens, furniture modelled
 to match the photos, keyboard and touch controls, a mischief list per cat, knockable things (cup, remote,
 toy mouse), synthesized sound, and two-player online play by room code (`multiplayer.md`). Published at <https://silentpickle.github.io/cats-untitled/>, redeployed on every push to `main`. Not
 started: the basement, people, the bedtime ending.
 
 Known rough edges:
 
-- Cats walk through couch backs and pop onto seats and the counter; there is no jump animation yet.
+- Cats walk through couch backs.
 - The stairs go down to a basement that is not built yet.
 - The garage is bare concrete outside the walls, with no garage around it.
-- The brother's "long hair" is only a wider body; the stock model has no fur.
 - Balance between the two computer cats swings a lot with small setting changes (`src/balance.test.ts`
   only guards against a shutout).
 - Arwen's stealth (Space) lasts 3 seconds with a 9 second cooldown; Aragorn's swat hits anywhere in range

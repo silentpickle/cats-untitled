@@ -1,47 +1,40 @@
-import * as THREE from "three";
+import type * as THREE from "three";
 
-export type Pose = "idle" | "walk" | "run" | "sprawl" | "loaf" | "startled" | "swat" | "leap";
+/** What a cat can be seen doing. Each is a clip of the same name in both cat models. */
+export const POSES = [
+  "idle",
+  "sit",
+  "groom",
+  "walk",
+  "run",
+  "leap",
+  "swat",
+  "startled",
+  "sprawl",
+  "loaf",
+] as const;
 
-const CLIP_NAME: Record<Pose, string> = {
-  idle: "idle",
-  walk: "walk",
-  run: "run",
-  sprawl: "sleep",
-  loaf: "sleep",
-  startled: "hit",
-  swat: "attack",
-  leap: "jump",
-};
+export type Pose = (typeof POSES)[number];
 
-/** The part of the jump clip with the cat stretched out in the air, in frames. */
-const AIRBORNE = { first: 11, last: 26, fps: 30 } as const;
-/** The jump clip lifts the hips itself; the leap arc does that here, so this track is dropped. */
-const HIP_LIFT = "Hips.position";
-
-/** A loaf is the sleeping clip with the head left upright, so her shut eyes show from above. */
-const HEAD_DOWN: readonly string[] = ["Neck.quaternion", "Head.quaternion"];
-
-function headUp(sleep: THREE.AnimationClip): THREE.AnimationClip {
-  const tracks = sleep.tracks.filter((track) => !HEAD_DOWN.includes(track.name));
-  return new THREE.AnimationClip("loaf", sleep.duration, tracks);
-}
-
-function airborneOnly(jump: THREE.AnimationClip): THREE.AnimationClip {
-  const { first, last, fps } = AIRBORNE;
-  const air = THREE.AnimationUtils.subclip(jump, "leap", first, last, fps);
-  air.tracks = air.tracks.filter((track) => track.name !== HIP_LIFT);
-  return air;
-}
-
-const ADAPTED: Partial<Record<Pose, (clip: THREE.AnimationClip) => THREE.AnimationClip>> = {
-  leap: airborneOnly,
-  loaf: headUp,
-};
+/** Clips that play through and hold their last frame; the rest loop. */
+export const PLAYED_ONCE: readonly Pose[] = ["leap", "swat"];
 
 export function clipFor(clips: readonly THREE.AnimationClip[], pose: Pose): THREE.AnimationClip {
-  const clip = clips.find((candidate) => candidate.name === CLIP_NAME[pose]);
+  const clip = clips.find((candidate) => candidate.name === pose);
   if (clip === undefined) {
-    throw new Error(`cat model has no ${CLIP_NAME[pose]} animation`);
+    throw new Error(`cat model has no ${pose} animation`);
   }
-  return ADAPTED[pose]?.(clip) ?? clip;
+  return clip;
+}
+
+/** Seconds a cat with nothing to do stands before it sits, and sits before it starts to wash. */
+const BOREDOM = { sit: 2.5, groom: 7, groomFor: 6 } as const;
+
+/** What an unoccupied cat does after this long: stands, sits, washes, then sits and washes by turns. */
+export function restingPose(idleSeconds: number): Pose {
+  if (idleSeconds < BOREDOM.sit) {
+    return "idle";
+  }
+  const cycle = BOREDOM.groom + BOREDOM.groomFor;
+  return (idleSeconds - BOREDOM.sit) % cycle < BOREDOM.groom ? "sit" : "groom";
 }
