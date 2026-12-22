@@ -22,6 +22,7 @@ const ROUGHNESS_STEP = 0.1;
 const METAL_CUTOFF = 0.5;
 const POSITION_SIZE = 3;
 const UV_SIZE = 2;
+const WHITE = new THREE.Color(1, 1, 1);
 
 interface Bucket {
   readonly material: THREE.MeshStandardMaterial;
@@ -80,10 +81,23 @@ function unpacked(
   return new THREE.BufferAttribute(values, size);
 }
 
-function evenColor(count: number, color: THREE.Color): THREE.BufferAttribute {
+/** The material's colour at every corner, times whatever the model has painted on that corner. */
+export function cornerColors(
+  source: THREE.BufferGeometry,
+  color: THREE.Color,
+): THREE.BufferAttribute {
+  const { count } = source.getAttribute("position");
+  const painted = source.hasAttribute("color") ? source.getAttribute("color") : null;
   const values = new Float32Array(count * POSITION_SIZE);
+  const corner = new THREE.Color();
   for (let i = 0; i < count; i += 1) {
-    color.toArray(values, i * POSITION_SIZE);
+    corner.copy(color);
+    if (painted !== null) {
+      corner.r *= painted.getX(i);
+      corner.g *= painted.getY(i);
+      corner.b *= painted.getZ(i);
+    }
+    corner.toArray(values, i * POSITION_SIZE);
   }
   return new THREE.BufferAttribute(values, POSITION_SIZE);
 }
@@ -113,6 +127,16 @@ function uvsFor(
     : unpacked(own, UV_SIZE);
 }
 
+/** Parts the game paints itself keep only the pattern's own colours. */
+function colorsFor(
+  source: THREE.BufferGeometry,
+  material: THREE.MeshStandardMaterial,
+): THREE.BufferAttribute {
+  return patternOf(material) === undefined
+    ? cornerColors(source, material.color)
+    : cornerColors(new THREE.BufferGeometry().copy(source).deleteAttribute("color"), WHITE);
+}
+
 /** One part of a model, moved into the house and ready to join others of its finish. */
 function placedPart(
   mesh: THREE.Mesh,
@@ -126,8 +150,7 @@ function placedPart(
   part.setAttribute("normal", unpacked(source.getAttribute("normal"), POSITION_SIZE));
   part.setIndex(source.index ?? Array.from({ length: positions.count }, (_, i) => i));
   part.applyMatrix4(new THREE.Matrix4().multiplyMatrices(at, mesh.matrixWorld));
-  const plain = patternOf(material) === undefined ? material.color : new THREE.Color(1, 1, 1);
-  part.setAttribute("color", evenColor(positions.count, plain));
+  part.setAttribute("color", colorsFor(source, material));
   part.setAttribute("uv", uvsFor(source, positions, material));
   return part;
 }
