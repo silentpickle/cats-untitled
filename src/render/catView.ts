@@ -3,6 +3,7 @@ import { headingVector } from "../sim/geometry";
 import type { CatId, CatSettings, CatState } from "../sim/types";
 import { PLAYED_ONCE, POSES, clipFor, restingPose, type Pose } from "./catClips";
 import { Fur, type FurLook } from "./fur";
+import { NO_CONTACT_SHADOW } from "./effects";
 import { Leap } from "./leap";
 import { loadGltf } from "./models";
 
@@ -306,6 +307,7 @@ export class CatView {
     this.opacity += (goal - this.opacity) * ease(TUNING.ghostEase, dt);
     const seeThrough = this.opacity < TUNING.solid;
     this.fur.visible = !seeThrough;
+    this.object.userData[NO_CONTACT_SHADOW] = seeThrough;
     for (const material of this.materials) {
       // Three.js only notices a change to `transparent` when the material is flagged for rebuild.
       material.needsUpdate = material.transparent !== seeThrough;
