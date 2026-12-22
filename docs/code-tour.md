@@ -99,7 +99,7 @@ pnpm check
 ```
 
 This runs the type checker, ESLint, shellcheck, Prettier and the tests. The pre-commit hook runs the same
-thing, so a commit that fails any of them is refused.
+thing and warns about failures, but never blocks a commit; CI is where a failure counts.
 
 - **Lint is strict on purpose:** functions stay under complexity 15, nesting stays within two levels, and
   numbers get names. The house layout file is the one exception for numbers, because it is a table of
