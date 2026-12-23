@@ -9,7 +9,11 @@ import type {
   WallDef,
   WallKind,
 } from "../house/types";
-import { loadModelCopy } from "./models";
+import { ovalRug, pleatedSheet } from "./cloth";
+import { NO_CONTACT_SHADOW } from "./effects";
+import { Fire } from "./fire";
+import { buildProps, type Placement } from "./props";
+import { SunDust } from "./sunDust";
 import { SURFACES, repeatsFor, surfaceMaterial, surfaceTexture } from "./surfaces";
 
 const HALF = 0.5;
@@ -20,7 +24,12 @@ const WALLS = {
   curbHeight: 0.4,
   sillHeight: 0.9,
   headerStart: 2.05,
-  railHeight: 0.08,
+  railHeight: 0.07,
+  railProud: 0.02,
+  baseHeight: 0.11,
+  baseProud: 0.015,
+  capHeight: 0.035,
+  capProud: 0.02,
   // Pale blue-white paint above, the slate blue of the island and pillar below.
   upperColor: 0xdfe3ea,
   lowerColor: 0x5d667a,
@@ -41,6 +50,7 @@ const GLASS = {
   pane: 0.02,
   frame: 0.05,
   frameDepth: 0.07,
+  muntin: 0.03,
   /** How far outside the wall's centre line the slid-open panel runs. */
   outsideTrack: 0.07,
   trackHeight: 0.015,
@@ -53,19 +63,26 @@ interface FloorLook {
   readonly color: number;
   /** Light the floor gives off on its own (the sunbeam). */
   readonly glow: number;
+  /** Varnished boards and glazed tile shine; carpet and concrete do not. */
+  readonly roughness: number;
 }
+
+const MATTE = 1;
+const WEATHERED = 0.8;
+const GLAZED = 0.42;
+const VARNISH = 0.36;
 
 const PLAIN = 0xffffff;
 const NO_GLOW = 0x000000;
 
 const FLOORS: Record<FloorMaterial, FloorLook> = {
-  carpet: { surface: "carpet", color: PLAIN, glow: NO_GLOW },
-  tile: { surface: "tile", color: PLAIN, glow: NO_GLOW },
-  wood: { surface: "hardwood", color: PLAIN, glow: NO_GLOW },
-  concrete: { surface: "concrete", color: PLAIN, glow: NO_GLOW },
-  stairwell: { surface: "hardwood", color: 0x4a403c, glow: NO_GLOW },
-  sunbeam: { surface: "hardwood", color: 0xffe7b0, glow: 0x5a3a12 },
-  deck: { surface: "deck", color: PLAIN, glow: NO_GLOW },
+  carpet: { surface: "carpet", color: PLAIN, glow: NO_GLOW, roughness: MATTE },
+  tile: { surface: "tile", color: PLAIN, glow: NO_GLOW, roughness: GLAZED },
+  wood: { surface: "hardwood", color: PLAIN, glow: NO_GLOW, roughness: VARNISH },
+  concrete: { surface: "concrete", color: PLAIN, glow: NO_GLOW, roughness: MATTE },
+  stairwell: { surface: "hardwood", color: 0x4a403c, glow: NO_GLOW, roughness: VARNISH },
+  sunbeam: { surface: "hardwood", color: 0xffe7b0, glow: 0x5a3a12, roughness: VARNISH },
+  deck: { surface: "deck", color: PLAIN, glow: NO_GLOW, roughness: WEATHERED },
 };
 
 /** The lawn reaches this far past the house on every side, well past anything the camera sees. */
@@ -73,10 +90,10 @@ const YARD_MARGIN = 20;
 /** Floors draw before everything else, later areas on top of earlier ones. */
 const FLOOR_DRAW_ORDER = -1000;
 const OPENING_GAP = 0.02;
-const FLOOR_ROUGHNESS = 0.85;
+/** How deep the seams between boards and tiles look: dark parts of the pattern sit lower. */
+const FLOOR_RELIEF = 1.2;
 
 const DEFAULT_BOX_COLOR = 0xb0a090;
-const GLOW = { intensity: 6, distance: 4.5, emissive: 2 } as const;
 
 /** A slice of a wall between two heights: solid paint, or a glazed opening. */
 interface Band {
@@ -84,6 +101,8 @@ interface Band {
   readonly to: number;
   readonly material: THREE.Material;
   readonly glazed?: boolean;
+  /** Metres it stands out past the wall on each side (baseboard, rail, cap). */
+  readonly proud?: number;
 }
 
 /**
@@ -108,15 +127,18 @@ function groundMesh(rect: Rect, look: FloorLook, drawOrder: number): THREE.Mesh 
   const depth = rect.maxZ - rect.minZ;
   const geometry = new THREE.PlaneGeometry(width, depth);
   worldUvs(geometry, rect, SURFACES[look.surface].tileMetres ?? 1);
+  const map = surfaceTexture(look.surface);
   const mesh = new THREE.Mesh(
     geometry,
     // Always passing (rather than switching the test off) still writes depth, so nothing under the
     // floor shows through it.
     new THREE.MeshStandardMaterial({
-      map: surfaceTexture(look.surface),
+      map,
+      bumpMap: map,
+      bumpScale: FLOOR_RELIEF,
       color: look.color,
       emissive: look.glow,
-      roughness: FLOOR_ROUGHNESS,
+      roughness: look.roughness,
       depthFunc: THREE.AlwaysDepth,
     }),
   );
@@ -139,7 +161,15 @@ function yardMesh(bounds: Rect): THREE.Mesh {
     maxX: bounds.maxX + YARD_MARGIN,
     maxZ: bounds.maxZ + YARD_MARGIN,
   };
-  return groundMesh(yard, { surface: "grass", color: PLAIN, glow: NO_GLOW }, FLOOR_DRAW_ORDER - 1);
+  return groundMesh(
+    yard,
+    { surface: "grass", color: PLAIN, glow: NO_GLOW, roughness: MATTE },
+    FLOOR_DRAW_ORDER - 1,
+  );
+}
+
+function baseboard(mats: WallMaterials): Band {
+  return { from: 0, to: WALLS.baseHeight, material: mats.rail, proud: WALLS.baseProud };
 }
 
 function wallBands(kind: WallKind, mats: WallMaterials): Band[] {
@@ -148,12 +178,14 @@ function wallBands(kind: WallKind, mats: WallMaterials): Band[] {
   const table: Record<WallKind, Band[]> = {
     // Two-tone paint with a white chair rail, as in the photos of the dining nook.
     wall: [
-      { from: 0, to: WALLS.sillHeight, material: mats.lower },
-      { from: WALLS.sillHeight, to: railTop, material: mats.rail },
+      baseboard(mats),
+      { from: WALLS.baseHeight, to: WALLS.sillHeight, material: mats.lower },
+      { from: WALLS.sillHeight, to: railTop, material: mats.rail, proud: WALLS.railProud },
       { from: railTop, to: WALLS.height, material: mats.wall },
     ],
     window: [
-      { from: 0, to: WALLS.sillHeight, material: mats.lower },
+      baseboard(mats),
+      { from: WALLS.baseHeight, to: WALLS.sillHeight, material: mats.lower },
       { from: WALLS.sillHeight, to: WALLS.headerStart, material: mats.glass, glazed: true },
       header,
     ],
@@ -164,9 +196,15 @@ function wallBands(kind: WallKind, mats: WallMaterials): Band[] {
   return table[kind];
 }
 
+/** A wall cut low so the camera sees over it, finished with a white cap like the half walls by the stairs. */
 function curbBands(kind: WallKind, mats: WallMaterials): Band[] {
-  const material = kind === "door" ? mats.door : mats.lower;
-  return [{ from: 0, to: WALLS.curbHeight, material }];
+  const capFrom = WALLS.curbHeight - WALLS.capHeight;
+  const body = { from: WALLS.baseHeight, to: capFrom };
+  return [
+    baseboard(mats),
+    { ...body, material: kind === "door" ? mats.door : mats.lower },
+    { from: capFrom, to: WALLS.curbHeight, material: mats.rail, proud: WALLS.capProud },
+  ];
 }
 
 interface WallMaterials {
@@ -239,6 +277,28 @@ function block(
   return mesh;
 }
 
+/** The thin white bars that divide a window into panes; a sliding door has none. */
+function muntins(
+  width: number,
+  band: Band,
+  at: { readonly x: number; readonly z: number },
+  mats: WallMaterials,
+): THREE.Mesh[] {
+  if (band.from === 0) {
+    return [];
+  }
+  const height = band.to - band.from;
+  const bar = GLASS.muntin;
+  return [
+    block({ w: bar, h: height, d: bar }, { x: at.x, from: band.from, z: at.z }, mats.frame),
+    block(
+      { w: width, h: bar, d: bar },
+      { x: at.x, from: band.from + height * HALF, z: at.z },
+      mats.frame,
+    ),
+  ];
+}
+
 /** One sheet of glass in a white frame, `width` wide, centred `x` along the wall and `z` across it. */
 function glazedPanel(
   width: number,
@@ -257,6 +317,7 @@ function glazedPanel(
   );
   pane.renderOrder = GLASS.drawOrder;
   pane.receiveShadow = false;
+  pane.userData[NO_CONTACT_SHADOW] = true;
   const rails = [band.from, band.to - GLASS.frame].map((from) =>
     block({ w: width, h: GLASS.frame, d: depth }, { x: at.x, from, z: at.z }, mats.frame),
   );
@@ -267,7 +328,7 @@ function glazedPanel(
       mats.frame,
     ),
   );
-  return [pane, ...rails, ...stiles];
+  return [pane, ...rails, ...stiles, ...muntins(width, band, at, mats)];
 }
 
 /**
@@ -294,7 +355,8 @@ function catDoorPanels(wall: WallDef, frame: WallFrame, mats: WallMaterials): TH
 
 function bandMeshes(frame: WallFrame, band: Band, mats: WallMaterials): THREE.Mesh[] {
   if (band.glazed === true) return glazedPanel(frame.length, band, { x: 0, z: 0 }, mats);
-  const size = { w: frame.length, h: band.to - band.from, d: frame.thickness };
+  const out = (band.proud ?? 0) + (band.proud ?? 0);
+  const size = { w: frame.length + out, h: band.to - band.from, d: frame.thickness + out };
   return [block(size, { x: 0, from: band.from, z: 0 }, band.material)];
 }
 
@@ -308,59 +370,12 @@ function wallObject(wall: WallDef, mats: WallMaterials): THREE.Group {
   return frame.group;
 }
 
-/** The kit's fabric is a pink-red; anything redder than this ratio over green counts as fabric. */
-const FABRIC_RED_OVER_GREEN = 1.25;
-
-function isFabric(color: THREE.Color): boolean {
-  return color.r > color.g * FABRIC_RED_OVER_GREEN && color.r > color.b * FABRIC_RED_OVER_GREEN;
-}
-
-type Recolor = (material: THREE.MeshStandardMaterial) => number | undefined;
-
-function recolorOne(material: THREE.Material, pickColor: Recolor): THREE.Material {
-  if (!(material instanceof THREE.MeshStandardMaterial)) {
-    return material;
-  }
-  const color = pickColor(material);
-  if (color === undefined) {
-    return material;
-  }
-  const copy = material.clone();
-  copy.color.setHex(color);
-  return copy;
-}
-
-/** Swaps in a copy of each material the rule gives a new colour, leaving the shared originals alone. */
-function recolor(object: THREE.Object3D, pickColor: Recolor): void {
-  object.traverse((child) => {
-    if (!(child instanceof THREE.Mesh)) {
-      return;
-    }
-    const current = child.material as THREE.Material | THREE.Material[];
-    child.material = Array.isArray(current)
-      ? current.map((material) => recolorOne(material, pickColor))
-      : recolorOne(current, pickColor);
-  });
-}
-
-function tintFabric(object: THREE.Object3D, tint: number): void {
-  recolor(object, (material) => (isFabric(material.color) ? tint : undefined));
-}
-
-function paintParts(object: THREE.Object3D, paint: Readonly<Record<string, number>>): void {
-  recolor(object, (material) => paint[material.name]);
-}
-
-function enableShadows(object: THREE.Object3D): void {
-  object.traverse((child) => {
-    child.castShadow = true;
-    child.receiveShadow = true;
-  });
-}
-
 const BOX_FACES = 6;
 const FACE_TOP = 2;
 const FACE_FRONT = 4;
+/** A round rug's faces, in Three.js's order: the rim, the top, the underside. */
+const RUG_FACES = 3;
+const RUG_TOP = 1;
 
 /** The pattern on the faces its surface names, the edge colour on the rest. */
 function surfaceMaterials(
@@ -375,89 +390,93 @@ function surfaceMaterials(
     return pattern;
   }
   const edge = new THREE.MeshStandardMaterial({ color: def.edge, roughness: 0.9 });
+  if (item.round === true) {
+    return Array.from({ length: RUG_FACES }, (_, face) => (face === RUG_TOP ? pattern : edge));
+  }
   const patterned = front ? FACE_FRONT : FACE_TOP;
   return Array.from({ length: BOX_FACES }, (_, face) => (face === patterned ? pattern : edge));
 }
 
-function plainMaterial(item: FurnitureDef): THREE.Material {
-  const color = item.color ?? DEFAULT_BOX_COLOR;
-  const glows = item.glow === true;
-  return new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.9,
-    emissive: glows ? color : 0,
-    emissiveIntensity: glows ? GLOW.emissive : 0,
-  });
+function boxMaterial(item: FurnitureDef): THREE.Material | THREE.Material[] {
+  if (item.surface !== undefined) {
+    return surfaceMaterials(item, item.surface);
+  }
+  return new THREE.MeshStandardMaterial({ color: item.color ?? DEFAULT_BOX_COLOR, roughness: 0.9 });
 }
 
-function boxFurniture(item: FurnitureDef): THREE.Object3D {
-  const material =
-    item.surface === undefined ? plainMaterial(item) : surfaceMaterials(item, item.surface);
-  const { w, d, h } = item.size;
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-  mesh.position.set(item.pos.x, (item.lift ?? 0) + h * HALF, item.pos.z);
-  if (item.glow !== true) {
-    enableShadows(mesh);
-    return mesh;
+/** Everything drawn in code rather than modelled: it stands on y = 0, centred on x and z. */
+function drawnGeometry(item: FurnitureDef): THREE.BufferGeometry {
+  if (item.pleated === true) {
+    return pleatedSheet(item.size);
   }
-  const light = new THREE.PointLight(
-    item.color ?? DEFAULT_BOX_COLOR,
-    GLOW.intensity,
-    GLOW.distance,
-  );
-  mesh.add(light);
+  if (item.round === true) {
+    return ovalRug(item.size);
+  }
+  const { w, d, h } = item.size;
+  return new THREE.BoxGeometry(w, h, d).translate(0, h * HALF, 0);
+}
+
+function drawnFurniture(item: FurnitureDef): THREE.Mesh {
+  const mesh = new THREE.Mesh(drawnGeometry(item), boxMaterial(item));
+  if (item.pleated === true) {
+    (mesh.material as THREE.Material).side = THREE.DoubleSide;
+  }
+  mesh.position.set(item.pos.x, item.lift ?? 0, item.pos.z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
   return mesh;
 }
 
-/** Turns the model to face the right way, then stretches it to fill the footprint it was given. */
-function fitModel(model: THREE.Object3D, item: FurnitureDef): THREE.Object3D {
-  const pivot = new THREE.Group();
-  pivot.add(model);
-  pivot.rotation.y = -item.turns * QUARTER_TURN;
-  pivot.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(pivot);
-  const size = box.getSize(new THREE.Vector3());
-  const center = box.getCenter(new THREE.Vector3());
-
-  const outer = new THREE.Group();
-  outer.add(pivot);
-  const scale = new THREE.Vector3(item.size.w / size.x, item.size.h / size.y, item.size.d / size.z);
-  outer.scale.copy(scale);
-  outer.position.set(
-    item.pos.x - center.x * scale.x,
-    (item.lift ?? 0) - box.min.y * scale.y,
-    item.pos.z - center.z * scale.z,
-  );
-  enableShadows(outer);
-  return outer;
+function placement(item: FurnitureDef, prop: string): Placement {
+  const at = new THREE.Matrix4().makeRotationY(-item.turns * QUARTER_TURN);
+  at.setPosition(item.pos.x, item.lift ?? 0, item.pos.z);
+  return { prop, at };
 }
 
-async function furnitureObject(item: FurnitureDef): Promise<THREE.Object3D> {
-  if (item.model === null) {
-    return boxFurniture(item);
-  }
-  const model = await loadModelCopy(`furniture/${item.model}.glb`);
-  if (item.tint !== undefined) {
-    tintFabric(model, item.tint);
-  }
-  if (item.paint !== undefined) {
-    paintParts(model, item.paint);
-  }
-  return fitModel(model, item);
+function modelled(furniture: readonly FurnitureDef[]): Placement[] {
+  return furniture.flatMap((item) => (item.prop === undefined ? [] : [placement(item, item.prop)]));
 }
 
-/** Builds everything that does not move: floors, walls and furniture. */
-export async function buildHouse(floor: HouseFloor): Promise<THREE.Group> {
-  const group = new THREE.Group();
-  group.add(yardMesh(floor.bounds));
+function drawn(furniture: readonly FurnitureDef[]): THREE.Mesh[] {
+  return furniture
+    .filter((item) => item.prop === undefined && item.unseen !== true)
+    .map(drawnFurniture);
+}
+
+export interface House {
+  readonly object: THREE.Group;
+  /** Moves the little that moves: the fire and the dust in the sunbeam. */
+  update(dt: number): void;
+}
+
+/** Builds the house itself: floors, walls, furniture and the fire. */
+export async function buildHouse(floor: HouseFloor): Promise<House> {
+  const object = new THREE.Group();
+  object.add(yardMesh(floor.bounds));
   floor.floors.forEach((area, layer) => {
-    group.add(floorMesh(area.rect, area.material, layer));
+    object.add(floorMesh(area.rect, area.material, layer));
   });
   const mats = wallMaterials();
   for (const wall of floor.walls) {
-    group.add(wallObject(wall, mats));
+    object.add(wallObject(wall, mats));
   }
-  const furniture = await Promise.all(floor.furniture.map(furnitureObject));
-  group.add(...furniture);
-  return group;
+  const fire = new Fire(floor.fire);
+  const dust = floor.floors
+    .filter((area) => area.material === "sunbeam")
+    .map((area) => new SunDust(area.rect));
+  object.add(
+    ...drawn(floor.furniture),
+    await buildProps(modelled(floor.furniture)),
+    fire.object,
+    ...dust.map((specks) => specks.object),
+  );
+  return {
+    object,
+    update: (dt) => {
+      fire.update(dt);
+      dust.forEach((specks) => {
+        specks.update(dt);
+      });
+    },
+  };
 }

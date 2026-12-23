@@ -1,0 +1,1148 @@
+{
+ "bounds": {
+  "minX": 0,
+  "minZ": -1.95,
+  "maxX": 11.4,
+  "maxZ": 12.1
+ },
+ "obstacles": [
+  {
+   "rect": {
+    "minX": -0.075,
+    "maxX": 0.6749999999999999,
+    "minZ": -0.075,
+    "maxZ": 0.075
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 0.525,
+    "maxX": 1.675,
+    "minZ": -0.075,
+    "maxZ": 0.075
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 2.525,
+    "maxX": 3.1750000000000003,
+    "minZ": -0.075,
+    "maxZ": 0.075
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.025,
+    "maxX": 3.975,
+    "minZ": -0.075,
+    "maxZ": 0.075
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.8249999999999997,
+    "maxX": 5.9750000000000005,
+    "minZ": -0.075,
+    "maxZ": 0.075
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 5.825,
+    "maxX": 6.775,
+    "minZ": -0.075,
+    "maxZ": 0.075
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 6.625,
+    "maxX": 7.075,
+    "minZ": -0.075,
+    "maxZ": 0.075
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 6.925,
+    "maxX": 7.075,
+    "minZ": -0.7749999999999999,
+    "maxZ": 0.075
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 6.925,
+    "maxX": 8.475,
+    "minZ": -0.7749999999999999,
+    "maxZ": -0.625
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 8.325000000000001,
+    "maxX": 10.274999999999999,
+    "minZ": -0.7749999999999999,
+    "maxZ": -0.625
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 10.125,
+    "maxX": 11.475,
+    "minZ": -0.7749999999999999,
+    "maxZ": -0.625
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 11.325000000000001,
+    "maxX": 11.475,
+    "minZ": -0.7749999999999999,
+    "maxZ": 12.174999999999999
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": -0.075,
+    "maxX": 0.075,
+    "minZ": -0.075,
+    "maxZ": 4.275
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": -0.075,
+    "maxX": 0.075,
+    "minZ": 4.125,
+    "maxZ": 5.375
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": -0.075,
+    "maxX": 0.075,
+    "minZ": 5.225,
+    "maxZ": 9.475
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": -0.075,
+    "maxX": 1.275,
+    "minZ": 9.325000000000001,
+    "maxZ": 9.475
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 1.125,
+    "maxX": 2.1750000000000003,
+    "minZ": 9.325000000000001,
+    "maxZ": 9.475
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 2.025,
+    "maxX": 6.375,
+    "minZ": 9.325000000000001,
+    "maxZ": 9.475
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 6.225,
+    "maxX": 7.375,
+    "minZ": 9.325000000000001,
+    "maxZ": 9.475
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 7.225,
+    "maxX": 8.025,
+    "minZ": 9.325000000000001,
+    "maxZ": 9.475
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 7.875,
+    "maxX": 8.025,
+    "minZ": 9.325000000000001,
+    "maxZ": 12.174999999999999
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 7.875,
+    "maxX": 11.475,
+    "minZ": 12.025,
+    "maxZ": 12.174999999999999
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.025,
+    "maxX": 3.1750000000000003,
+    "minZ": 3.3249999999999997,
+    "maxZ": 4.575
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.025,
+    "maxX": 3.1750000000000003,
+    "minZ": 5.625,
+    "maxZ": 9.475
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": -0.075,
+    "maxX": 1.175,
+    "minZ": 6.925,
+    "maxZ": 7.075
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 2.125,
+    "maxX": 3.1750000000000003,
+    "minZ": 6.925,
+    "maxZ": 7.075
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 6.925,
+    "maxX": 7.075,
+    "minZ": -0.075,
+    "maxZ": 4.4750000000000005
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 6.925,
+    "maxX": 7.075,
+    "minZ": 5.425,
+    "maxZ": 6.375
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 6.925,
+    "maxX": 7.2250000000000005,
+    "minZ": 3.025,
+    "maxZ": 3.1750000000000003
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 7.9750000000000005,
+    "maxX": 8.524999999999999,
+    "minZ": 3.025,
+    "maxZ": 3.1750000000000003
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 9.275,
+    "maxX": 10.174999999999999,
+    "minZ": 3.025,
+    "maxZ": 3.1750000000000003
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 10.925,
+    "maxX": 11.475,
+    "minZ": 3.025,
+    "maxZ": 3.1750000000000003
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 8.125,
+    "maxX": 8.274999999999999,
+    "minZ": 3.025,
+    "maxZ": 6.375
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 9.725000000000001,
+    "maxX": 9.875,
+    "minZ": 3.025,
+    "maxZ": 6.375
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 6.925,
+    "maxX": 11.475,
+    "minZ": 6.225,
+    "maxZ": 6.375
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 8.725000000000001,
+    "maxX": 8.875,
+    "minZ": 6.225,
+    "maxZ": 7.075
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 8.725000000000001,
+    "maxX": 8.875,
+    "minZ": 7.825,
+    "maxZ": 8.375
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 8.725000000000001,
+    "maxX": 11.475,
+    "minZ": 8.225000000000001,
+    "maxZ": 8.375
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 0.46,
+    "maxX": 0.54,
+    "minZ": -1.84,
+    "maxZ": 0.040000000000000036
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 0.45999999999999996,
+    "maxX": 2.94,
+    "minZ": -1.84,
+    "maxZ": -1.76
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 2.86,
+    "maxX": 2.94,
+    "minZ": -1.84,
+    "maxZ": 0.040000000000000036
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 4.1,
+    "maxX": 5.6,
+    "minZ": 0.07499999999999998,
+    "maxZ": 0.525
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.25,
+    "maxX": 3.75,
+    "minZ": 0.2,
+    "maxZ": 0.7
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 4.75,
+    "maxX": 5.949999999999999,
+    "minZ": 2.05,
+    "maxZ": 2.75
+   },
+   "blocks": "brother"
+  },
+  {
+   "rect": {
+    "minX": 6.375,
+    "maxX": 6.824999999999999,
+    "minZ": 0.775,
+    "maxZ": 1.225
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 6.525,
+    "maxX": 6.875,
+    "minZ": 0.22500000000000003,
+    "maxZ": 0.575
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 6.4750000000000005,
+    "maxX": 6.925,
+    "minZ": 5.6000000000000005,
+    "maxZ": 6.2
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 0.8500000000000001,
+    "maxX": 2.35,
+    "minZ": 1.55,
+    "maxZ": 2.45
+   },
+   "blocks": "brother"
+  },
+  {
+   "rect": {
+    "minX": 0.8900000000000001,
+    "maxX": 1.31,
+    "minZ": 1.04,
+    "maxZ": 1.46
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 1.8900000000000001,
+    "maxX": 2.31,
+    "minZ": 1.04,
+    "maxZ": 1.46
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 0.8900000000000001,
+    "maxX": 1.31,
+    "minZ": 2.54,
+    "maxZ": 2.96
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 1.8900000000000001,
+    "maxX": 2.31,
+    "minZ": 2.54,
+    "maxZ": 2.96
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 2.5,
+    "maxX": 3.0199999999999996,
+    "minZ": 4.1,
+    "maxZ": 4.6
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 0.08000000000000002,
+    "maxX": 0.6799999999999999,
+    "minZ": 3.605,
+    "maxZ": 4.355
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 0.08000000000000002,
+    "maxX": 0.6799999999999999,
+    "minZ": 4.355,
+    "maxZ": 5.105
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 0.08000000000000002,
+    "maxX": 0.6799999999999999,
+    "minZ": 5.105,
+    "maxZ": 5.855
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 0.08000000000000002,
+    "maxX": 0.6799999999999999,
+    "minZ": 5.855,
+    "maxZ": 6.605
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 2.4200000000000004,
+    "maxX": 3.02,
+    "minZ": 5.645,
+    "maxZ": 6.395
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 2.3000000000000003,
+    "maxX": 3.02,
+    "minZ": 6.23,
+    "maxZ": 6.93
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 2.5549999999999997,
+    "maxX": 3.005,
+    "minZ": 7.35,
+    "maxZ": 8.85
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.0999999999999996,
+    "maxX": 4.1,
+    "minZ": 6.5,
+    "maxZ": 6.742857142857144
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.0999999999999996,
+    "maxX": 4.1,
+    "minZ": 6.742857142857142,
+    "maxZ": 6.985714285714286
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.0999999999999996,
+    "maxX": 4.1,
+    "minZ": 6.985714285714286,
+    "maxZ": 7.228571428571428
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.0999999999999996,
+    "maxX": 4.1,
+    "minZ": 7.228571428571428,
+    "maxZ": 7.4714285714285715
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.0999999999999996,
+    "maxX": 4.1,
+    "minZ": 7.47142857142857,
+    "maxZ": 7.7142857142857135
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.0999999999999996,
+    "maxX": 4.1,
+    "minZ": 7.7142857142857135,
+    "maxZ": 7.957142857142857
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.0999999999999996,
+    "maxX": 4.1,
+    "minZ": 7.9571428571428555,
+    "maxZ": 8.2
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 3.0999999999999996,
+    "maxX": 4.1,
+    "minZ": 8.2,
+    "maxZ": 9.400000000000002
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 4.1,
+    "maxX": 4.35,
+    "minZ": 8.2,
+    "maxZ": 9.400000000000002
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 4.35,
+    "maxX": 4.6,
+    "minZ": 8.2,
+    "maxZ": 9.400000000000002
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 4.6,
+    "maxX": 4.85,
+    "minZ": 8.2,
+    "maxZ": 9.400000000000002
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 4.85,
+    "maxX": 5.1,
+    "minZ": 8.2,
+    "maxZ": 9.400000000000002
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 4.1,
+    "maxX": 4.219999999999999,
+    "minZ": 6.5,
+    "maxZ": 8.2
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 4.1,
+    "maxX": 5.1,
+    "minZ": 8.079999999999998,
+    "maxZ": 8.2
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 5.1,
+    "maxX": 5.9,
+    "minZ": 8.200000000000001,
+    "maxZ": 9.4
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 7.2,
+    "maxX": 8.4,
+    "minZ": 6.37,
+    "maxZ": 6.87
+   },
+   "blocks": "brother"
+  },
+  {
+   "rect": {
+    "minX": 7.975,
+    "maxX": 8.424999999999999,
+    "minZ": -0.525,
+    "maxZ": -0.07499999999999998
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 10.375,
+    "maxX": 10.825,
+    "minZ": -0.525,
+    "maxZ": -0.07499999999999998
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 10.875,
+    "maxX": 11.325,
+    "minZ": 1.6,
+    "maxZ": 2.8000000000000003
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 8.3,
+    "maxX": 9.5,
+    "minZ": 5.7,
+    "maxZ": 6.2
+   },
+   "blocks": "brother"
+  },
+  {
+   "rect": {
+    "minX": 9.075000000000001,
+    "maxX": 9.525,
+    "minZ": 3.775,
+    "maxZ": 4.225
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 9.7,
+    "maxX": 11.3,
+    "minZ": 5.550000000000001,
+    "maxZ": 6.25
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 9.925,
+    "maxX": 10.375,
+    "minZ": 4.5,
+    "maxZ": 5.1
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 10.895,
+    "maxX": 11.344999999999999,
+    "minZ": 4.3500000000000005,
+    "maxZ": 5.05
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 9.5,
+    "maxX": 11.100000000000001,
+    "minZ": 6.37,
+    "maxZ": 7.069999999999999
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 10.75,
+    "maxX": 11.350000000000001,
+    "minZ": 7.4750000000000005,
+    "maxZ": 7.925
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 9.15,
+    "maxX": 9.85,
+    "minZ": 7.775,
+    "maxZ": 8.225
+   },
+   "blocks": "both"
+  },
+  {
+   "rect": {
+    "minX": 8.1,
+    "maxX": 9.299999999999999,
+    "minZ": 11.399999999999999,
+    "maxZ": 12
+   },
+   "blocks": "brother"
+  },
+  {
+   "rect": {
+    "minX": 9.700000000000001,
+    "maxX": 10.9,
+    "minZ": 8.42,
+    "maxZ": 8.819999999999999
+   },
+   "blocks": "both"
+  }
+ ],
+ "napPoints": [
+  {
+   "id": "sunbeam",
+   "name": "Sunbeam",
+   "pos": {
+    "x": 1.5,
+    "z": 0.6
+   }
+  },
+  {
+   "id": "fireplace",
+   "name": "Fireplace",
+   "pos": {
+    "x": 4.85,
+    "z": 1.05
+   }
+  },
+  {
+   "id": "couch",
+   "name": "Couch",
+   "pos": {
+    "x": 6.45,
+    "z": 2.4
+   }
+  },
+  {
+   "id": "counter_bed",
+   "name": "Counter bed",
+   "pos": {
+    "x": 2.4,
+    "z": 3.87
+   }
+  },
+  {
+   "id": "food_bowl",
+   "name": "Food bowl",
+   "pos": {
+    "x": 1.6,
+    "z": 6.3
+   }
+  },
+  {
+   "id": "dryer",
+   "name": "Warm dryer",
+   "pos": {
+    "x": 0.45,
+    "z": 8.35
+   }
+  },
+  {
+   "id": "foyer_rug",
+   "name": "Shag rug",
+   "pos": {
+    "x": 7,
+    "z": 8.1
+   }
+  },
+  {
+   "id": "big_bed",
+   "name": "Big bed",
+   "pos": {
+    "x": 9.4,
+    "z": 0.7
+   }
+  },
+  {
+   "id": "kid_bed",
+   "name": "Kid's bed",
+   "pos": {
+    "x": 10.8,
+    "z": 10.8
+   }
+  }
+ ],
+ "hideSpots": [
+  {
+   "id": "coffee_table",
+   "rect": {
+    "minX": 4.75,
+    "maxX": 5.949999999999999,
+    "minZ": 2.05,
+    "maxZ": 2.75
+   }
+  },
+  {
+   "id": "dining_table",
+   "rect": {
+    "minX": 0.8500000000000001,
+    "maxX": 2.35,
+    "minZ": 1.55,
+    "maxZ": 2.45
+   }
+  },
+  {
+   "id": "bench",
+   "rect": {
+    "minX": 7.2,
+    "maxX": 8.4,
+    "minZ": 6.37,
+    "maxZ": 6.87
+   }
+  },
+  {
+   "id": "closet_shelf",
+   "rect": {
+    "minX": 8.3,
+    "maxX": 9.5,
+    "minZ": 5.7,
+    "maxZ": 6.2
+   }
+  },
+  {
+   "id": "desk",
+   "rect": {
+    "minX": 8.1,
+    "maxX": 9.299999999999999,
+    "minZ": 11.399999999999999,
+    "maxZ": 12
+   }
+  }
+ ],
+ "treatSpawns": [
+  {
+   "id": "treat_kitchen",
+   "pos": {
+    "x": 1.4,
+    "z": 5.3
+   }
+  },
+  {
+   "id": "treat_table",
+   "pos": {
+    "x": 1.6,
+    "z": 2
+   }
+  },
+  {
+   "id": "treat_tv",
+   "pos": {
+    "x": 4.85,
+    "z": 1.7
+   }
+  },
+  {
+   "id": "treat_foyer",
+   "pos": {
+    "x": 6.3,
+    "z": 7
+   }
+  },
+  {
+   "id": "treat_closet",
+   "pos": {
+    "x": 8.9,
+    "z": 4.6
+   }
+  },
+  {
+   "id": "treat_bedroom",
+   "pos": {
+    "x": 9.3,
+    "z": 10.4
+   }
+  },
+  {
+   "id": "treat_patio",
+   "pos": {
+    "x": 1.7,
+    "z": -1
+   }
+  }
+ ],
+ "knockables": [
+  {
+   "id": "cup",
+   "name": "coffee cup",
+   "pos": {
+    "x": 1.75,
+    "z": 3.87
+   }
+  },
+  {
+   "id": "remote",
+   "name": "TV remote",
+   "pos": {
+    "x": 3.55,
+    "z": 1.5
+   }
+  },
+  {
+   "id": "toy_mouse",
+   "name": "toy mouse",
+   "pos": {
+    "x": 5.6,
+    "z": 5.4
+   }
+  }
+ ],
+ "mischief": [
+  {
+   "id": "swat_arwen",
+   "label": "Swat Arwen",
+   "cat": "brother",
+   "goal": {
+    "kind": "swat"
+   }
+  },
+  {
+   "id": "knock_cup",
+   "label": "Knock the cup off the counter",
+   "cat": "brother",
+   "goal": {
+    "kind": "knock",
+    "knockableId": "cup"
+   }
+  },
+  {
+   "id": "claim_couch",
+   "label": "Claim the couch",
+   "cat": "brother",
+   "goal": {
+    "kind": "claim",
+    "pointId": "couch"
+   }
+  },
+  {
+   "id": "bat_mouse",
+   "label": "Bat the toy mouse",
+   "cat": "brother",
+   "goal": {
+    "kind": "knock",
+    "knockableId": "toy_mouse"
+   }
+  },
+  {
+   "id": "own_four",
+   "label": "Hold 4 spots at once",
+   "cat": "brother",
+   "goal": {
+    "kind": "own_count",
+    "count": 4
+   }
+  },
+  {
+   "id": "tease_aragorn",
+   "label": "Hide near Aragorn for 5 seconds",
+   "cat": "sister",
+   "goal": {
+    "kind": "tease",
+    "seconds": 5
+   }
+  },
+  {
+   "id": "table_treat",
+   "label": "Sneak the treat under the table",
+   "cat": "sister",
+   "goal": {
+    "kind": "treat",
+    "treatId": "treat_table"
+   }
+  },
+  {
+   "id": "knock_remote",
+   "label": "Knock the remote off the covered table",
+   "cat": "sister",
+   "goal": {
+    "kind": "knock",
+    "knockableId": "remote"
+   }
+  },
+  {
+   "id": "claim_sunbeam",
+   "label": "Nap in the sunbeam",
+   "cat": "sister",
+   "goal": {
+    "kind": "claim",
+    "pointId": "sunbeam"
+   }
+  },
+  {
+   "id": "claim_counter_bed",
+   "label": "Take the bed on the counter",
+   "cat": "sister",
+   "goal": {
+    "kind": "claim",
+    "pointId": "counter_bed"
+   }
+  }
+ ],
+ "spawn": {
+  "brother": {
+   "x": 5.2,
+   "z": 5.2
+  },
+  "sister": {
+   "x": 4,
+   "z": 5
+  }
+ },
+ "bird": {
+  "patio": {
+   "minX": 0.5,
+   "minZ": -1.8,
+   "maxX": 2.9,
+   "maxZ": 0
+  },
+  "door": {
+   "x": 2.1,
+   "z": 0.35
+  },
+  "outside": {
+   "x": 1.7,
+   "z": -1.4
+  },
+  "perches": [
+   {
+    "x": 2.86,
+    "z": 0.44
+   },
+   {
+    "x": 4.85,
+    "z": 0.3
+   },
+   {
+    "x": 6.9,
+    "z": 2.4
+   },
+   {
+    "x": 5.35,
+    "z": 2.4
+   },
+   {
+    "x": 1.6,
+    "z": 2
+   }
+  ]
+ }
+}

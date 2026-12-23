@@ -1,15 +1,16 @@
 # Asset credits
 
-Everything here is CC0 (public domain) or our own generated audio; no attribution is required, but it is recorded so we know where
-each file came from.
+Everything here is our own, made for the game or generated, except the two cats, which are adapted from a licensed model.
+No attribution is required, but it is recorded so we know where each file came from.
 
-| File                            | Source                                                                                        | Author    | Licence                                                    |
-| ------------------------------- | --------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------- |
-| `public/assets/cat.glb`         | vuena.itch.io/blocky-pets-free, Cute Pets & Wildlife v4.0.1 free sample, `GLB/animal_cat.glb` | Vuena     | CC0                                                        |
-| `public/assets/furniture/*.glb` | kenney.nl, Furniture Kit 2.0                                                                  | Kenney    | CC0 (`public/assets/furniture/License.txt`)                |
-| `public/assets/sounds/*.wav`    | sound-sommelier library, generated with MOSS-SoundEffect v2.0 (see below)                     | generated | generated-moss (commercial use and redistribution allowed) |
+| File                                     | Source                                                                                                                                                                                      | Author                          | Licence                                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------- |
+| `public/assets/aragorn.glb`, `arwen.glb` | [Domestic cat, rigged](https://www.blendkit.com/asset-gallery-detail/6b3bbcc7-db99-4424-9436-8e6678ee9354/) (BlenderKit), reshaped, re-rigged and animated by script (Codex, gpt-6.3-astra) | Paweł Wałasiewicz; changes ours | BlenderKit Royalty Free: commercial use in a finished work, no reselling the model |
+| `public/assets/house/*.glb`              | One Blender script each (sight-sommelier `blender_agent`, Codex gpt-6.3-astra); same warehouse                                                                                              | generated, ours                 | own                                                                                |
+| `public/assets/sounds/*.wav`             | sound-sommelier library, generated with MOSS-SoundEffect v2.0 (see below)                                                                                                                   | generated                       | generated-moss (commercial use and redistribution allowed)                         |
 
-The cat is recoloured to black at load time in `src/render/catTexture.ts`; the file itself is unmodified.
+The house pieces were shrunk with `gltf-transform optimize`: textures to WebP, shapes to meshopt. The cats are packed
+with meshopt too, but without rounding any numbers, because the fur shader measures in the model's own metres.
 
 ## Cat sounds
 

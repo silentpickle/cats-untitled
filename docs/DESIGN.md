@@ -56,6 +56,42 @@ material uses an always-passing depth test with depth writes enabled to keep geo
 floor hidden. Texture coordinates use house-space metres so planks and tiles line up across
 adjacent patches. See [the house renderer](../src/render/houseView.ts).
 
+## House props
+
+Furniture has two halves that never mix. `size`, `pos`, `blocks` and `platformHeight` are what the rules read;
+`prop` names the model that is drawn, at the size it was made. The first house stretched a stock kit to fill
+each footprint, which bent proportions and tied looks to collisions. Where one model covers several footprints
+(the island, the cat tree) the footprints are marked `unseen`. A recorded copy of the rules' view of the house
+([test](../src/house/rulesLayout.test.ts)) proves that restyling a room leaves the game alone.
+
+Nothing in the house moves, so the models are joined at load into one mesh per finish (roughness, metal, glow,
+texture), with each part's colour carried on its corners. Drawing sixty pieces one by one would cost hundreds of
+draw calls, repeated for shadows. Parts named `granite` take the game's own pattern, laid in house metres so it runs
+unbroken from one counter to the next. See [props](../src/render/props.ts).
+
+## Cats and fur
+
+Both cats start from one hand-modelled, anatomically true house cat, reshaped by a single Blender script into a big
+tomcat and a small slim sister, so they share a skeleton and clip names and differ in build. Cats invented by
+script from round shapes kept coming out as toys; a real cat's skull, shoulders and hocks do not. Bones never
+stretch, and correcting shapes fill out the skin where a leg folds, so the game's own squash and stretch stays small.
+
+Fur is drawn by the game as shells: the body repeated a little further out each time and cut into fine hairs that
+lie along the coat. That gives a soft outline that bends with the skeleton, which fur cards or a texture would not.
+Hair length is painted into the model's vertex colours and its direction into `_FLOW`. A black cat is seen by its
+gloss, so the light runs across the combed hair rather than off the body, plus a faint rim that lifts it off a dark
+floor. Hairs thinner than a pixel would flicker, so with distance they gather and close into a smooth coat. Shells
+are hidden while a cat fades in stealth, because stacked see-through layers would add up to a solid cat.
+See [fur](../src/render/fur.ts) and [the cat view](../src/render/catView.ts).
+
+## Picture quality
+
+Contact shadows, glow and deep fur cost more than a phone can spare. `[graphics] quality = "auto"` starts phones
+and tablets on `low`, and drops a computer to `low` if it averages under `min_fps`. It never climbs back: that
+would bring the slowness back and the picture would flicker between the two. Tone mapping is the neutral curve,
+because a filmic one crushes blacks and the cats lose their faces.
+See [quality](../src/render/quality.ts) and [effects](../src/render/effects.ts).
+
 ## Audio startup and fallback
 
 Audio starts from a user gesture. The sound board creates or resumes the audio context, then

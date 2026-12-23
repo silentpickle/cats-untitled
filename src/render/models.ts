@@ -1,7 +1,7 @@
-import type * as THREE from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 
-const loader = new GLTFLoader();
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map<string, Promise<GLTF>>();
 
 export function assetUrl(path: string): string {
@@ -17,9 +17,4 @@ export function loadGltf(path: string): Promise<GLTF> {
   const pending = loader.loadAsync(assetUrl(path));
   cache.set(path, pending);
   return pending;
-}
-
-export async function loadModelCopy(path: string): Promise<THREE.Object3D> {
-  const gltf = await loadGltf(path);
-  return gltf.scene.clone(true);
 }

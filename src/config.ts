@@ -1,5 +1,6 @@
 import { parse } from "smol-toml";
 import configText from "../config.toml?raw";
+import type { GraphicsSettings } from "./render/quality";
 import type { CatSettings, Settings } from "./sim/types";
 
 export interface CameraSettings {
@@ -25,6 +26,7 @@ export interface NetSettings {
 export interface AppSettings {
   readonly sim: Settings;
   readonly camera: CameraSettings;
+  readonly graphics: GraphicsSettings;
   readonly net: NetSettings;
 }
 
@@ -66,6 +68,24 @@ function textList(parent: Table, key: string): string[] {
     throw new Error(`config.toml: ${key} must be a list of non-empty strings`);
   }
   return strings;
+}
+
+const QUALITIES: readonly GraphicsSettings["quality"][] = ["auto", "high", "low"];
+
+function graphicsSettings(root: Table): GraphicsSettings {
+  const graphics = table(root, "graphics");
+  const wanted = text(graphics, "quality");
+  const quality = QUALITIES.find((name) => name === wanted);
+  if (quality === undefined) {
+    throw new Error(`config.toml: quality must be one of ${QUALITIES.join(", ")}`);
+  }
+  return {
+    quality,
+    minFps: num(graphics, "min_fps"),
+    watchSeconds: num(graphics, "watch_seconds"),
+    furShellsHigh: num(graphics, "fur_shells_high"),
+    furShellsLow: num(graphics, "fur_shells_low"),
+  };
 }
 
 function netSettings(root: Table): NetSettings {
@@ -159,6 +179,7 @@ export function parseSettings(text: string): AppSettings {
       distance: num(camera, "distance"),
       followLerp: num(camera, "follow_lerp"),
     },
+    graphics: graphicsSettings(root),
     net: netSettings(root),
   };
 }

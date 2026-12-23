@@ -11,7 +11,7 @@ import { loadCatViews, type CatView } from "./render/catView";
 import { FollowCamera } from "./render/followCamera";
 import { sightLine } from "./render/groundPicker";
 import { BirdView } from "./render/birdView";
-import { buildHouse } from "./render/houseView";
+import { buildHouse, type House } from "./render/houseView";
 import { KnockableViews } from "./render/knockableViews";
 import { Markers } from "./render/markers";
 import { createStage, type Stage } from "./render/stage";
@@ -85,6 +85,7 @@ class Game implements GameHooks {
     private readonly world: WorldDef,
     private readonly navs: Readonly<Record<CatId, NavGrid>>,
     private readonly stage: Stage,
+    private readonly house: House,
     private readonly cats: Record<CatId, CatView>,
     private readonly markers: Markers,
     private readonly knockables: KnockableViews,
@@ -365,6 +366,7 @@ class Game implements GameHooks {
     this.markers.update(this.state, dt);
     this.knockables.update(this.state, dt);
     this.bird.update(this.state.bird, dt);
+    this.house.update(dt);
     this.hud.update(this.state);
     this.mischiefList.update(this.state);
     if (this.player !== null) {
@@ -374,7 +376,7 @@ class Game implements GameHooks {
     this.sounds.setPurring(me !== null && me.napping && this.state.phase === "playing");
     const focus = this.player === null ? this.center : this.state.cats[this.player].pos;
     this.followCamera.update(focus, dt);
-    this.stage.render();
+    this.stage.render(dt);
   }
 }
 
@@ -440,13 +442,23 @@ async function boot(): Promise<Game> {
   const settings = loadSettings();
   const floor = MAIN_FLOOR;
   const world = toWorld(floor);
-  const stage = createStage(element("stage", HTMLCanvasElement), world.bounds);
-  const [house, cats] = await Promise.all([buildHouse(floor), loadCatViews(settings.sim.cats)]);
-  const markers = new Markers(floor.napPoints, floor.treatSpawns);
-  const knockables = new KnockableViews(floor.knockables);
+  const stage = createStage(element("stage", HTMLCanvasElement), world.bounds, settings.graphics);
+  const [house, cats, markers, knockables] = await Promise.all([
+    buildHouse(floor),
+    loadCatViews(settings.sim.cats),
+    Markers.load(floor.napPoints, floor.treatSpawns),
+    KnockableViews.load(floor.knockables),
+  ]);
+  const { furShellsHigh, furShellsLow } = settings.graphics;
+  stage.onQuality((quality) => {
+    const shells = quality === "high" ? furShellsHigh : furShellsLow;
+    CAT_IDS.forEach((id) => {
+      cats[id].setFurShells(shells);
+    });
+  });
   const bird = new BirdView(floor.bird);
   stage.scene.add(
-    house,
+    house.object,
     markers.object,
     knockables.object,
     bird.object,
@@ -458,10 +470,22 @@ async function boot(): Promise<Game> {
     brother: buildNavGrid(world, "brother", settings.sim),
     sister: buildNavGrid(world, "sister", settings.sim),
   };
-  const game = new Game(settings, floor, world, navs, stage, cats, markers, knockables, bird, {
-    keyboard: new Keyboard(window),
-    ability: new AbilityButton(element("swat-button", HTMLElement)),
-  });
+  const game = new Game(
+    settings,
+    floor,
+    world,
+    navs,
+    stage,
+    house,
+    cats,
+    markers,
+    knockables,
+    bird,
+    {
+      keyboard: new Keyboard(window),
+      ability: new AbilityButton(element("swat-button", HTMLElement)),
+    },
+  );
   wireOnline(game, settings, { world, sim: settings.sim, navs });
   new TapInput(stage.renderer.domElement, (x, y) => {
     game.tap(x, y);

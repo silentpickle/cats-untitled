@@ -1,5 +1,13 @@
 import type { Vec2 } from "../sim/types";
-import type { FurnitureDef, HouseFloor, Size3, Turns, WallDef, WallKind } from "./types";
+import type {
+  FurnitureDef,
+  HouseFloor,
+  Size3,
+  SurfaceName,
+  Turns,
+  WallDef,
+  WallKind,
+} from "./types";
 
 /**
  * Main floor, laid out from the floor plan of the twin house (docs/plan.md) and dressed from
@@ -24,37 +32,8 @@ const HALF = 0.5;
 
 /** Colours picked off the photos of the house. */
 const COLORS = {
-  mantel: 0xf4f1ea,
-  firebox: 0x1c1a1a,
-  fire: 0xff8a2a,
-  oak: 0xb4743a,
-  oakDark: 0x8e5526,
-  espresso: 0x45291c,
-  cherryTable: 0xa8492b,
-  maple: 0xd29a58,
-  wicker: 0xb39a6e,
-  rockerGreen: 0x2f5a46,
-  blackMetal: 0x1d1d1f,
-  lampShade: 0xe3d3b0,
-  stainless: 0xb9bdc0,
-  whiteEnamel: 0xf1f0ec,
-  stoolSeat: 0xcfd3d6,
-  mustardThrow: 0xd9a21f,
-  butterflyPillow: 0xd8cdb5,
-  floralPillow: 0x8c8a5c,
-  catTree: 0x2f55c8,
-  sisal: 0xc9b48a,
-  diningRug: 0x55565c,
-  petBed: 0xc8553d,
-  bowl: 0x3f7fc4,
-  cushion: 0x9aa64a,
-  sofa: 0x3c3f3b,
-  foyerRug: 0x9c978c,
   halfWall: 0x5d667a,
   trim: 0xf7f5f0,
-  bigBed: 0x8e3b3b,
-  kidBed: 0x3f8f6b,
-  kidRug: 0x4a79b8,
   patioRail: 0x7a2f22,
 } as const;
 
@@ -113,7 +92,6 @@ const RAIL = {
 function railBar(id: string, from: Vec2, to: Vec2, lift: number, h: number): FurnitureDef {
   return {
     id,
-    model: null,
     pos: { x: (from.x + to.x) * HALF, z: (from.z + to.z) * HALF },
     size: {
       w: Math.abs(to.x - from.x) + RAIL.thick,
@@ -131,7 +109,6 @@ function railPosts(id: string, from: Vec2, to: Vec2): FurnitureDef[] {
   const gaps = Math.max(1, Math.round(span / RAIL.postSpacing));
   return Array.from({ length: gaps + 1 }, (_, i) => ({
     id: `${id}_post_${String(i)}`,
-    model: null,
     pos: { x: from.x + ((to.x - from.x) * i) / gaps, z: from.z + ((to.z - from.z) * i) / gaps },
     size: { w: RAIL.postSize, d: RAIL.postSize, h: RAIL.topLift },
     turns: FACES_SOUTH,
@@ -189,132 +166,96 @@ const INSIDE_WALLS: readonly WallDef[] = [
 function curtain(id: string, x: number): FurnitureDef {
   return {
     id,
-    model: null,
     pos: { x, z: 0.14 },
     size: { w: 0.35, d: 0.08, h: 2.2 },
     turns: FACES_SOUTH,
     surface: "floralCurtain",
+    pleated: true,
   };
 }
 
-/** A thin thing laid on or hung over furniture: throws, pillows, pictures. Cats pass through it. */
-function dressing(
+/** A framed picture on the north wall. */
+function picture(
   id: string,
   x: number,
   z: number,
   size: Size3,
   lift: number,
-  look: Pick<FurnitureDef, "color" | "surface">,
+  surface: SurfaceName,
 ): FurnitureDef {
-  return { id, model: null, pos: { x, z }, size, turns: FACES_SOUTH, lift, ...look };
+  return { id, pos: { x, z }, size, turns: FACES_SOUTH, lift, surface };
+}
+
+const NO_FOOTPRINT: Size3 = { w: 0, d: 0, h: 0 };
+
+/** A model that is only for looking at: the rules never see it. */
+function scenery(
+  id: string,
+  prop: string,
+  x: number,
+  z: number,
+  turns: Turns,
+  lift = 0,
+): FurnitureDef {
+  return { id, prop, pos: { x, z }, size: NO_FOOTPRINT, turns, lift };
 }
 
 /** What the photos add around the living room: throws, pillows, pictures, the rocker, a box. */
 const LIVING_DRESSING: readonly FurnitureDef[] = [
-  dressing("coffee_runner", 5.35, 2.4, { w: 1, d: 0.32, h: 0.01 }, 0.45, { surface: "runner" }),
-  dressing("throw_mustard", 6.32, 2.05, { w: 0.5, d: 0.8, h: 0.03 }, 0.42, {
-    color: COLORS.mustardThrow,
-  }),
-  dressing("throw_peacock", 6.86, 2.3, { w: 0.18, d: 1.3, h: 0.4 }, 0.45, {
-    surface: "peacockThrow",
-  }),
-  dressing("quilt_back", 6.22, 4.26, { w: 1.2, d: 0.16, h: 0.4 }, 0.45, { surface: "quilt" }),
-  dressing("pillow_butterfly", 6.78, 1.75, { w: 0.14, d: 0.42, h: 0.32 }, 0.42, {
-    color: COLORS.butterflyPillow,
-  }),
-  dressing("pillow_floral_a", 6.75, 3.1, { w: 0.14, d: 0.36, h: 0.3 }, 0.42, {
-    color: COLORS.floralPillow,
-  }),
-  dressing("pillow_floral_b", 5.75, 4.18, { w: 0.36, d: 0.14, h: 0.3 }, 0.42, {
-    color: COLORS.floralPillow,
-  }),
-  dressing("painting_tree", 7.65, 0.1, { w: 0.95, d: 0.03, h: 0.63 }, 1.25, {
-    surface: "treePainting",
-  }),
-  dressing("painting_cat", 2.75, 0.1, { w: 0.32, d: 0.03, h: 0.4 }, 1.25, {
-    surface: "catPainting",
-  }),
-  // The table in front of the fireplace, covered in a plaid cloth that hangs down its sides.
-  dressing("console_plaid", 3.55, 1.5, { w: 0.42, d: 1.12, h: 0.32 }, 0.33, { surface: "plaid" }),
-  dressing("rocker_throw", 5, 4.52, { w: 0.5, d: 0.1, h: 0.55 }, 0.45, {
-    surface: "orangeThrow",
-  }),
-  dressing("rocker_runner_left", 4.75, 4.25, { w: 0.05, d: 0.75, h: 0.04 }, 0, {
-    color: COLORS.rockerGreen,
-  }),
-  dressing("rocker_runner_right", 5.25, 4.25, { w: 0.05, d: 0.75, h: 0.04 }, 0, {
-    color: COLORS.rockerGreen,
-  }),
+  picture("painting_tree", 7.65, -0.6, { w: 0.95, d: 0.03, h: 0.63 }, 1.25, "treePainting"),
+  picture("painting_cat", 2.75, 0.1, { w: 0.32, d: 0.03, h: 0.4 }, 1.25, "catPainting"),
+
   {
     id: "rocker",
-    model: "chairRounded",
+    prop: "rocker",
     pos: { x: 5, z: 4.25 },
     size: { w: 0.55, d: 0.6, h: 0.95 },
     turns: FACES_NORTH,
     lift: 0.04,
     platformHeight: 0.45,
-    paint: { wood: COLORS.wicker },
   },
   {
     id: "console_bench",
-    model: "table",
+    prop: "console",
     pos: { x: 3.55, z: 1.5 },
     size: { w: 0.38, d: 1.05, h: 0.62 },
     turns: FACES_EAST,
     platformHeight: 0.65,
-    paint: { wood: COLORS.espresso },
   },
   {
     id: "cardboard_box",
-    model: "cardboardBoxOpen",
+    prop: "cardboard_box",
     pos: { x: 6.2, z: 0.55 },
     size: { w: 0.45, d: 0.4, h: 0.3 },
     turns: FACES_SOUTH,
   },
   ...["stool_west", "stool_east"].map((id, i): FurnitureDef => ({
     id,
-    model: "stoolBar",
+    prop: "bar_stool",
     pos: { x: i === 0 ? 1.55 : 2.95, z: 3.17 },
     size: { w: 0.36, d: 0.36, h: 0.75 },
     turns: FACES_NORTH,
-    paint: { wood: COLORS.blackMetal, carpet: COLORS.stoolSeat },
   })),
 ];
 
 const LIVING: readonly FurnitureDef[] = [
+  scenery("mantel_decor", "mantel_decor", 4.85, 0.36, FACES_SOUTH, 1.25),
+  scenery("wall_sun", "wall_sun", 3.2, 3.95, FACES_EAST, 1.55),
   curtain("curtain_a", 3.05),
   curtain("curtain_b", 3.9),
   curtain("curtain_c", 5.85),
   curtain("curtain_d", 6.75),
   {
     id: "fireplace",
-    model: null,
+    prop: "fireplace",
     pos: { x: 4.85, z: 0.3 },
     size: { w: 1.5, d: 0.45, h: 1.25 },
     turns: FACES_SOUTH,
     blocks: "both",
-    color: COLORS.mantel,
-  },
-  {
-    id: "firebox",
-    model: null,
-    pos: { x: 4.85, z: 0.5 },
-    size: { w: 0.85, d: 0.1, h: 0.75 },
-    turns: FACES_SOUTH,
-    color: COLORS.firebox,
-  },
-  {
-    id: "fire",
-    model: null,
-    pos: { x: 4.85, z: 0.54 },
-    size: { w: 0.4, d: 0.06, h: 0.3 },
-    turns: FACES_SOUTH,
-    color: COLORS.fire,
-    glow: true,
   },
   {
     id: "tv",
-    model: "televisionModern",
+    prop: "tv",
     pos: { x: 4.85, z: 0.22 },
     size: { w: 1.4, d: 0.1, h: 0.8 },
     turns: FACES_SOUTH,
@@ -322,7 +263,7 @@ const LIVING: readonly FurnitureDef[] = [
   },
   {
     id: "plant",
-    model: "pottedPlant",
+    prop: "house_plant",
     pos: { x: 3.5, z: 0.45 },
     size: { w: 0.5, d: 0.5, h: 1.1 },
     turns: FACES_SOUTH,
@@ -332,25 +273,22 @@ const LIVING: readonly FurnitureDef[] = [
   // (LIVING_DRESSING) sits past that, leaving the floor between them and the kitchen bar open.
   {
     id: "sofa_east",
-    model: "loungeSofaLong",
+    prop: "sofa_long",
     pos: { x: 6.5, z: 2.4 },
     size: { w: 0.95, d: 2.2, h: 0.85 },
     turns: FACES_WEST,
-    tint: COLORS.sofa,
     platformHeight: 0.42,
   },
   {
     id: "sofa_return",
-    model: "loungeSofa",
+    prop: "sofa_short",
     pos: { x: 6.22, z: 3.95 },
     size: { w: 1.5, d: 0.9, h: 0.85 },
     turns: FACES_NORTH,
-    tint: COLORS.sofa,
     platformHeight: 0.42,
   },
   {
     id: "rug_living",
-    model: null,
     pos: { x: 5.3, z: 2.45 },
     size: { w: 2.4, d: 2, h: 0.02 },
     turns: FACES_SOUTH,
@@ -358,8 +296,7 @@ const LIVING: readonly FurnitureDef[] = [
   },
   {
     id: "coffee_table",
-    model: "tableCoffee",
-    paint: { wood: COLORS.espresso },
+    prop: "coffee_table",
     pos: { x: 5.35, z: 2.4 },
     size: { w: 1.2, d: 0.7, h: 0.45 },
     turns: FACES_SOUTH,
@@ -368,26 +305,15 @@ const LIVING: readonly FurnitureDef[] = [
   },
   {
     id: "side_table",
-    model: "sideTable",
-    paint: { wood: COLORS.espresso },
+    prop: "side_table",
     pos: { x: 6.6, z: 1 },
     size: { w: 0.45, d: 0.45, h: 0.5 },
     turns: FACES_WEST,
     blocks: "both",
   },
   {
-    id: "table_lamp",
-    model: "lampRoundTable",
-    paint: { metal: COLORS.blackMetal, lamp: COLORS.lampShade },
-    pos: { x: 6.6, z: 1 },
-    size: { w: 0.3, d: 0.3, h: 0.55 },
-    turns: FACES_SOUTH,
-    lift: 0.5,
-  },
-  {
     id: "floor_lamp",
-    model: "lampRoundFloor",
-    paint: { metal: COLORS.blackMetal, lamp: COLORS.lampShade },
+    prop: "floor_lamp",
     pos: { x: 6.7, z: 0.4 },
     size: { w: 0.35, d: 0.35, h: 1.5 },
     turns: FACES_SOUTH,
@@ -395,17 +321,15 @@ const LIVING: readonly FurnitureDef[] = [
   },
   {
     id: "floor_cushions",
-    model: null,
+    prop: "floor_cushion",
     pos: { x: 3.8, z: 5.9 },
     size: { w: 0.6, d: 0.6, h: 0.22 },
     turns: FACES_SOUTH,
     platformHeight: 0.22,
-    color: COLORS.cushion,
   },
   {
     id: "hall_cabinet",
-    model: "sideTableDrawers",
-    paint: { wood: COLORS.espresso },
+    prop: "hall_cabinet",
     pos: { x: 6.7, z: 5.9 },
     size: { w: 0.45, d: 0.6, h: 0.8 },
     turns: FACES_WEST,
@@ -417,53 +341,56 @@ const LIVING: readonly FurnitureDef[] = [
 function chair(id: string, x: number, z: number, turns: Turns): FurnitureDef {
   return {
     id,
-    model: "chair",
+    prop: "dining_chair",
     pos: { x, z },
     size: { w: 0.42, d: 0.42, h: 0.9 },
     turns,
     blocks: "both",
-    paint: { wood: COLORS.maple },
   };
 }
 
-/** One plain box of the blue carpeted cat tree that stands beside the sliding door. */
-function treePart(id: string, x: number, z: number, size: Size3, lift: number): FurnitureDef {
-  const carpeted = size.w > 0.2;
-  const base: FurnitureDef = {
+/** One perch of the cat tree, for the rules; the tree itself is one model. */
+function perch(id: string, x: number, z: number, side: number, top: number): FurnitureDef {
+  return {
     id,
-    model: null,
+    unseen: true,
     pos: { x, z },
-    size,
+    size: { w: side, d: side, h: top },
     turns: FACES_SOUTH,
-    lift,
-    color: carpeted ? COLORS.catTree : COLORS.sisal,
+    platformHeight: top,
   };
-  // Only the two perches are for standing on; the base and posts are just scenery.
-  return carpeted && lift > 0 ? { ...base, platformHeight: lift + size.h } : base;
 }
 
 const CAT_TREE: readonly FurnitureDef[] = [
-  treePart("cat_tree_base", 2.72, 0.58, { w: 0.7, d: 0.6, h: 0.06 }, 0),
-  treePart("cat_tree_post_low", 2.56, 0.72, { w: 0.12, d: 0.12, h: 0.3 }, 0.06),
-  treePart("cat_tree_perch_low", 2.56, 0.72, { w: 0.36, d: 0.36, h: 0.08 }, 0.36),
-  treePart("cat_tree_post_high", 2.86, 0.44, { w: 0.12, d: 0.12, h: 0.66 }, 0.06),
-  treePart("cat_tree_perch_high", 2.86, 0.44, { w: 0.38, d: 0.38, h: 0.08 }, 0.72),
+  scenery("cat_tree", "cat_tree", 2.72, 0.58, FACES_SOUTH),
+  perch("cat_tree_perch_low", 2.56, 0.72, 0.36, 0.44),
+  perch("cat_tree_perch_high", 2.86, 0.44, 0.38, 0.8),
 ];
 
+/** The slider's vertical blinds, drawn back over the panel that stays shut. */
+const BLINDS: FurnitureDef = {
+  id: "slider_blinds",
+  pos: { x: 0.9, z: 0.14 },
+  size: { w: 0.6, d: 0.1, h: 2.1 },
+  turns: FACES_SOUTH,
+  color: COLORS.trim,
+  pleated: true,
+};
+
 const DEN: readonly FurnitureDef[] = [
+  BLINDS,
   ...CAT_TREE,
   {
     id: "rug_dining",
-    model: "rugRound",
     pos: { x: 1.6, z: 2 },
     size: { w: 2.6, d: 2.4, h: 0.02 },
     turns: FACES_SOUTH,
-    tint: COLORS.diningRug,
+    surface: "diamondRug",
+    round: true,
   },
   {
     id: "dining_table",
-    model: "tableRound",
-    paint: { wood: COLORS.cherryTable },
+    prop: "dining_table",
     pos: { x: 1.6, z: 2 },
     size: { w: 1.5, d: 0.9, h: 0.75 },
     turns: FACES_SOUTH,
@@ -476,108 +403,70 @@ const DEN: readonly FurnitureDef[] = [
   chair("chair_se", 2.1, 2.75, FACES_NORTH),
 ];
 
-/** A granite top a little wider than the cabinet or half wall it sits on. */
-function granite(
-  id: string,
-  x: number,
-  z: number,
-  w: number,
-  d: number,
-  lift: number,
-): FurnitureDef {
-  return {
-    id,
-    model: null,
-    pos: { x, z },
-    size: { w, d, h: 0.05 },
-    turns: FACES_SOUTH,
-    lift,
-    surface: "granite",
-  };
-}
-
 /**
  * The island: a counter on the kitchen side backed by a taller half wall on the den side, which
  * turns the corner into the full-height pillar wall (INSIDE_WALLS) with more counter in front.
  */
 const ISLAND: readonly FurnitureDef[] = [
+  scenery("island", "island", 2.3, 3.98, FACES_SOUTH),
   {
     id: "island_bar",
-    model: null,
+    unseen: true,
     pos: { x: 2.3, z: 3.5 },
     size: { w: 1.6, d: 0.2, h: 1.1 },
     turns: FACES_SOUTH,
     platformHeight: 1.15,
-    color: COLORS.halfWall,
   },
-  granite("island_bar_top", 2.3, 3.5, 1.66, 0.3, 1.1),
   {
     id: "island_counter",
-    model: null,
+    unseen: true,
     pos: { x: 2.3, z: 3.85 },
     size: { w: 1.6, d: 0.5, h: 0.9 },
     turns: FACES_SOUTH,
     platformHeight: 0.95,
-    color: COLORS.oak,
   },
-  granite("island_counter_top", 2.3, 3.87, 1.6, 0.54, 0.9),
   {
     id: "island_return",
-    model: null,
+    unseen: true,
     pos: { x: 2.76, z: 4.35 },
     size: { w: 0.52, d: 0.5, h: 0.9 },
     turns: FACES_SOUTH,
     blocks: "both",
-    color: COLORS.oak,
   },
-  granite("island_return_top", 2.75, 4.35, 0.56, 0.52, 0.9),
   {
     id: "pet_bed",
-    model: null,
+    prop: "pet_bed",
     pos: { x: 2.4, z: 3.87 },
     size: { w: 0.5, d: 0.38, h: 0.1 },
     turns: FACES_SOUTH,
     lift: 0.95,
-    color: COLORS.petBed,
   },
 ];
 
-/** Honey oak cabinets, white enamel stove and dishwasher. */
-const KITCHEN_PAINT = {
-  wood: COLORS.oak,
-  woodDark: COLORS.oakDark,
-  metal: COLORS.whiteEnamel,
-} as const;
-
-function counter(id: string, model: string, x: number, z: number, turns: Turns): FurnitureDef {
+function counter(id: string, prop: string, x: number, z: number, turns: Turns): FurnitureDef {
   const alongWall = 0.75;
   const deep = 0.6;
   const facesSideways = turns === FACES_EAST || turns === FACES_WEST;
   return {
     id,
-    model,
+    prop,
     pos: { x, z },
     size: { w: facesSideways ? deep : alongWall, d: facesSideways ? alongWall : deep, h: 0.95 },
     turns,
     blocks: "both",
-    paint: KITCHEN_PAINT,
   };
 }
 
 const KITCHEN: readonly FurnitureDef[] = [
   ...ISLAND,
-  counter("counter_west_a", "kitchenCabinet", 0.38, 3.98, FACES_EAST),
-  counter("sink", "kitchenSink", 0.38, 4.73, FACES_EAST),
-  counter("counter_west_b", "kitchenCabinetDrawer", 0.38, 5.48, FACES_EAST),
-  counter("stove", "kitchenStoveElectric", 0.38, 6.23, FACES_EAST),
-  counter("counter_fridge", "kitchenCabinet", 2.72, 6.02, FACES_WEST),
-  granite("counter_west_a_top", 0.36, 3.98, 0.66, 0.75, 0.93),
-  granite("counter_west_b_top", 0.36, 5.48, 0.66, 0.75, 0.93),
-  granite("counter_fridge_top", 2.74, 6.02, 0.66, 0.75, 0.93),
+  counter("counter_west_a", "cabinet_doors", 0.38, 3.98, FACES_EAST),
+  counter("sink", "sink", 0.38, 4.73, FACES_EAST),
+  counter("counter_west_b", "cabinet_drawers", 0.38, 5.48, FACES_EAST),
+  counter("stove", "stove", 0.38, 6.23, FACES_EAST),
+  counter("counter_fridge", "cabinet_doors", 2.72, 6.02, FACES_WEST),
   {
     id: "fridge",
-    model: "kitchenFridge",
-    paint: { metalLight: COLORS.stainless },
+    prop: "fridge",
     pos: { x: 2.66, z: 6.58 },
     size: { w: 0.72, d: 0.7, h: 1.8 },
     turns: FACES_WEST,
@@ -585,19 +474,18 @@ const KITCHEN: readonly FurnitureDef[] = [
   },
   {
     id: "food_bowl",
-    model: null,
+    prop: "food_bowls",
     pos: { x: 1.6, z: 6.75 },
     size: { w: 0.3, d: 0.2, h: 0.08 },
     turns: FACES_SOUTH,
-    color: COLORS.bowl,
   },
 ];
 
 /** Washer or dryer: cats can sit on top, where it is warm. */
-function machine(id: string, model: string, z: number): FurnitureDef {
+function machine(id: string, prop: string, z: number): FurnitureDef {
   return {
     id,
-    model,
+    prop,
     pos: { x: 0.45, z },
     size: { w: 0.7, d: 0.68, h: 0.95 },
     turns: FACES_EAST,
@@ -610,8 +498,7 @@ const LAUNDRY: readonly FurnitureDef[] = [
   machine("dryer", "dryer", 8.35),
   {
     id: "pantry",
-    model: "bookcaseClosedDoors",
-    paint: { wood: COLORS.oak },
+    prop: "pantry",
     pos: { x: 2.78, z: 8.1 },
     size: { w: 0.45, d: 1.5, h: 1.7 },
     turns: FACES_WEST,
@@ -659,7 +546,6 @@ function stepColor(step: number): number {
 function tread(id: string, from: Vec2, to: Vec2, step: number): FurnitureDef {
   return {
     id,
-    model: null,
     pos: { x: (from.x + to.x) * HALF, z: (from.z + to.z) * HALF },
     size: { w: to.x - from.x, d: to.z - from.z, h: STAIRS.treadHeight },
     turns: FACES_SOUTH,
@@ -699,7 +585,6 @@ function halfWall(id: string, x: number, z: number, w: number, d: number): Furni
   return [
     {
       id,
-      model: null,
       pos: { x, z },
       size: { w, d, h: HALF_WALL.height },
       turns: FACES_SOUTH,
@@ -708,7 +593,6 @@ function halfWall(id: string, x: number, z: number, w: number, d: number): Furni
     },
     {
       id: `${id}_cap`,
-      model: null,
       pos: { x, z },
       size: { w: w + over, d: d + over, h: HALF_WALL.capHeight },
       turns: FACES_SOUTH,
@@ -748,29 +632,26 @@ const FOYER: readonly FurnitureDef[] = [
   ...STAIRWELL,
   {
     id: "coat_closet",
-    model: null,
+    prop: "coat_closet",
     pos: { x: 5.5, z: 8.8 },
     size: { w: 0.8, d: 1.2, h: 1.3 },
     turns: FACES_SOUTH,
     blocks: "both",
-    color: COLORS.trim,
   },
   {
     id: "rug_foyer",
-    model: "rugRound",
     pos: { x: 7, z: 8.1 },
     size: { w: 1.6, d: 1.6, h: 0.02 },
     turns: FACES_SOUTH,
-    tint: COLORS.foyerRug,
+    surface: "shagRug",
+    round: true,
   },
   {
     id: "bench",
-    model: "benchCushion",
+    prop: "bench",
     pos: { x: 7.8, z: 6.62 },
     size: { w: 1.2, d: 0.5, h: 0.5 },
     turns: FACES_SOUTH,
-    tint: COLORS.wicker,
-    paint: { wood: COLORS.espresso },
     blocks: "brother",
     hide: true,
   },
@@ -778,92 +659,93 @@ const FOYER: readonly FurnitureDef[] = [
 
 function bathPiece(
   id: string,
-  model: string,
+  prop: string,
   x: number,
   z: number,
   size: Size3,
   turns: Turns,
 ): FurnitureDef {
-  return { id, model, pos: { x, z }, size, turns, blocks: "both" };
+  return { id, prop, pos: { x, z }, size, turns, blocks: "both" };
 }
 
 const BEDROOM_WING: readonly FurnitureDef[] = [
   // Primary bedroom.
   {
     id: "big_bed",
-    model: "bedDouble",
+    prop: "double_bed",
     pos: { x: 9.4, z: 0.45 },
     size: { w: 1.7, d: 2.1, h: 0.6 },
     turns: FACES_SOUTH,
-    tint: COLORS.bigBed,
-    paint: { wood: COLORS.blackMetal },
     platformHeight: 0.5,
   },
-  bathPiece("nightstand_west", "cabinetBed", 8.2, -0.3, { w: 0.45, d: 0.45, h: 0.5 }, FACES_SOUTH),
-  bathPiece("nightstand_east", "cabinetBed", 10.6, -0.3, { w: 0.45, d: 0.45, h: 0.5 }, FACES_SOUTH),
-  bathPiece("dresser", "bookcaseClosedWide", 11.1, 2.2, { w: 0.45, d: 1.2, h: 0.9 }, FACES_WEST),
+  bathPiece("nightstand_west", "nightstand", 8.2, -0.3, { w: 0.45, d: 0.45, h: 0.5 }, FACES_SOUTH),
+  bathPiece("nightstand_east", "nightstand", 10.6, -0.3, { w: 0.45, d: 0.45, h: 0.5 }, FACES_SOUTH),
+  bathPiece("dresser", "dresser", 11.1, 2.2, { w: 0.45, d: 1.2, h: 0.9 }, FACES_WEST),
   // Walk-in closet.
   {
     id: "closet_shelf",
-    model: "bench",
+    prop: "closet_shelf",
     pos: { x: 8.9, z: 5.95 },
     size: { w: 1.2, d: 0.5, h: 0.5 },
     turns: FACES_NORTH,
     blocks: "brother",
     hide: true,
   },
-  bathPiece("closet_box", "cardboardBoxClosed", 9.3, 4, { w: 0.45, d: 0.45, h: 0.4 }, FACES_SOUTH),
+  bathPiece("closet_box", "closet_box", 9.3, 4, { w: 0.45, d: 0.45, h: 0.4 }, FACES_SOUTH),
   // Primary bath.
   bathPiece("tub_primary", "bathtub", 10.5, 5.9, { w: 1.6, d: 0.7, h: 0.55 }, FACES_NORTH),
   bathPiece("toilet_primary", "toilet", 10.15, 4.8, { w: 0.45, d: 0.6, h: 0.75 }, FACES_EAST),
-  bathPiece(
-    "sink_primary",
-    "bathroomCabinet",
-    11.12,
-    4.7,
-    { w: 0.45, d: 0.7, h: 0.85 },
-    FACES_WEST,
-  ),
+  bathPiece("sink_primary", "vanity", 11.12, 4.7, { w: 0.45, d: 0.7, h: 0.85 }, FACES_WEST),
   // Second bath.
   bathPiece("tub_hall", "bathtub", 10.3, 6.72, { w: 1.6, d: 0.7, h: 0.55 }, FACES_SOUTH),
   bathPiece("toilet_hall", "toilet", 11.05, 7.7, { w: 0.6, d: 0.45, h: 0.75 }, FACES_WEST),
-  bathPiece("sink_hall", "bathroomSink", 9.5, 8, { w: 0.7, d: 0.45, h: 0.85 }, FACES_NORTH),
+  bathPiece("sink_hall", "vanity", 9.5, 8, { w: 0.7, d: 0.45, h: 0.85 }, FACES_NORTH),
   // Second bedroom.
   {
     id: "kid_bed",
-    model: "bedSingle",
+    prop: "kid_bed",
     pos: { x: 10.8, z: 10.5 },
     size: { w: 1, d: 2.1, h: 0.55 },
     turns: FACES_SOUTH,
-    tint: COLORS.kidBed,
     platformHeight: 0.45,
   },
   {
     id: "rug_kid",
-    model: "rugRounded",
     pos: { x: 9.3, z: 10.4 },
     size: { w: 1.6, d: 1.3, h: 0.02 },
     turns: FACES_SOUTH,
-    tint: COLORS.kidRug,
+    surface: "starRug",
   },
   {
     id: "desk",
-    model: "desk",
+    prop: "desk",
     pos: { x: 8.7, z: 11.7 },
     size: { w: 1.2, d: 0.6, h: 0.75 },
     turns: FACES_NORTH,
     blocks: "brother",
     hide: true,
   },
-  bathPiece("bookcase_kid", "bookcaseOpenLow", 10.3, 8.62, { w: 1.2, d: 0.4, h: 0.9 }, FACES_SOUTH),
+  bathPiece("bookcase_kid", "bookcase", 10.3, 8.62, { w: 1.2, d: 0.4, h: 0.9 }, FACES_SOUTH),
   {
     id: "teddy",
-    model: "bear",
+    prop: "teddy",
     pos: { x: 10.8, z: 9.75 },
     size: { w: 0.3, d: 0.25, h: 0.35 },
     turns: FACES_SOUTH,
     lift: 0.45,
   },
+];
+
+/** Shrubs along the side walls and flowers on the patio rail, all outside where cats can reach. */
+const GARDEN: readonly FurnitureDef[] = [
+  ...[1.2, 2.9, 6.4, 8.3].map((z, i) =>
+    scenery(`bush_west_${String(i)}`, "garden_bush", -0.85, z, FACES_EAST),
+  ),
+  ...[0.4, 2.2, 5, 7.4, 10.6].map((z, i) =>
+    scenery(`bush_east_${String(i)}`, "garden_bush", 12.25, z, FACES_WEST),
+  ),
+  scenery("planter_west", "rail_planter", 1.2, -1.97, FACES_NORTH, 0.42),
+  scenery("planter_east", "rail_planter", 2.2, -1.97, FACES_NORTH, 0.42),
 ];
 
 export const MAIN_FLOOR: HouseFloor = {
@@ -889,7 +771,17 @@ export const MAIN_FLOOR: HouseFloor = {
     { rect: PATIO, material: "deck" },
   ],
   walls: [...OUTSIDE_WALLS, ...INSIDE_WALLS],
-  furniture: [...PATIO_RAILS, ...LIVING, ...DEN, ...KITCHEN, ...LAUNDRY, ...FOYER, ...BEDROOM_WING],
+  furniture: [
+    ...PATIO_RAILS,
+    ...LIVING,
+    ...DEN,
+    ...KITCHEN,
+    ...LAUNDRY,
+    ...FOYER,
+    ...BEDROOM_WING,
+    ...GARDEN,
+  ],
+  fire: { x: 4.85, y: 0.12, z: 0.36 },
   napPoints: [
     { id: "sunbeam", name: "Sunbeam", pos: { x: 1.5, z: 0.6 }, height: 0 },
     { id: "fireplace", name: "Fireplace", pos: { x: 4.85, z: 1.05 }, height: 0 },

@@ -1,18 +1,34 @@
 import * as THREE from "three";
-import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { headingVector } from "../sim/geometry";
 import type { CatId, CatSettings, CatState } from "../sim/types";
-import { clipFor, type Pose } from "./catClips";
-import { blackCatTexture } from "./catTexture";
+import { PLAYED_ONCE, POSES, clipFor, restingPose, type Pose } from "./catClips";
+import { Fur, type FurLook } from "./fur";
+import { NO_CONTACT_SHADOW } from "./effects";
 import { Leap } from "./leap";
 import { loadGltf } from "./models";
 
-const CAT_MODEL = "cat.glb";
-/** The model carries a second, coarser mesh for phones; drawing both would double the cat. */
-const SPARE_MESH = "cat_LOD1";
+interface CatLook {
+  readonly model: string;
+  /** Metres to the ear tips, before the cat's own scale. Larger than life, to read from up there. */
+  readonly height: number;
+  readonly fur: FurLook;
+}
 
-/** Height of the sister in metres, ears and all, before each cat's own scale. Larger than life. */
-const BASE_HEIGHT = 0.72;
+const LOOKS: Record<CatId, CatLook> = {
+  brother: {
+    model: "aragorn.glb",
+    height: 0.54,
+    fur: { length: 0.011, density: 1100, root: 0x050405, tip: 0x3c3635 },
+  },
+  sister: {
+    model: "arwen.glb",
+    height: 0.6,
+    fur: { length: 0.008, density: 1250, root: 0x050405, tip: 0x3c3635 },
+  },
+};
+
+/** The body mesh's material name in both models: the part that grows fur. */
+const FUR_MATERIAL = "fur";
 
 const TUNING = {
   fade: 0.16,
@@ -21,22 +37,14 @@ const TUNING = {
   /** Floor height is read this far ahead of the cat, and further at full tilt, to time a leap. */
   lookAhead: 0.22,
   lookAheadZoom: 0.3,
-  brotherWidth: 1.16,
-  swaggerRoll: 0.09,
+  swaggerRoll: 0.035,
   swaggerRate: 7,
-  sprawlRoll: 1.3,
-  sprawlEase: 4,
-  /** How far his side and his middle sit from his feet, as fractions of his height. */
-  sprawlLift: 0.26,
-  sprawlShift: 0.34,
-  brotherWalkPace: 1.1,
   runPace: 1.15,
   /** Legs go this much faster again at full tilt. */
   zoomPace: 0.7,
   /** The brother breaks from a walk into a run past this much zoom. */
   brotherRunZoom: 0.25,
-  swatPace: 2.2,
-  roughness: 0.62,
+  swatPace: 1.1,
   lungeSeconds: 0.28,
   lungeReach: 0.45,
   ownGhost: 0.38,
@@ -47,9 +55,9 @@ const TUNING = {
 
 /** Squash and stretch: how the body gives with each leap, landing and sprint. */
 const STRETCH = {
-  leap: 0.16,
-  zoom: 0.08,
-  landing: 0.26,
+  leap: 0.06,
+  zoom: 0.04,
+  landing: 0.12,
   /** Share of a stretch that comes off the height and width, so he keeps his bulk. */
   thin: 0.5,
   landingSeconds: 0.16,
@@ -70,39 +78,50 @@ const FULL_TURN = Math.PI + Math.PI;
 /** Height of whatever a cat would stand on at a spot in the house. */
 export type GroundAt = (x: number, z: number) => number;
 
-function paintBlack(model: THREE.Object3D, id: CatId): THREE.MeshStandardMaterial[] {
-  const materials: THREE.MeshStandardMaterial[] = [];
+/** Every material on the cat, each its own copy so one cat can fade without the other. */
+function ownMaterials(model: THREE.Object3D): THREE.MeshStandardMaterial[] {
+  const copies = new Map<THREE.Material, THREE.MeshStandardMaterial>();
   model.traverse((child) => {
     if (!(child instanceof THREE.Mesh)) {
       return;
     }
     const original = child.material as THREE.MeshStandardMaterial;
-    if (original.map === null) {
-      return;
-    }
-    const black = new THREE.MeshStandardMaterial({
-      map: blackCatTexture(original.map, id === "sister"),
-      roughness: TUNING.roughness,
-      side: original.side,
-    });
-    materials.push(black);
-    child.material = black;
+    const copy = copies.get(original) ?? original.clone();
+    copy.vertexColors = false;
+    copies.set(original, copy);
+    child.material = copy;
     child.castShadow = true;
     child.frustumCulled = false;
   });
-  return materials;
+  return [...copies.values()];
 }
 
-function gait(state: CatState, id: CatId): Pose {
+function furryBody(model: THREE.Object3D): THREE.SkinnedMesh {
+  let body: THREE.SkinnedMesh | undefined;
+  model.traverse((child) => {
+    if (
+      child instanceof THREE.SkinnedMesh &&
+      (child.material as THREE.Material).name === FUR_MATERIAL
+    ) {
+      body = child as THREE.SkinnedMesh;
+    }
+  });
+  if (body === undefined) {
+    throw new Error("cat model has no fur");
+  }
+  return body;
+}
+
+function gait(state: CatState, id: CatId, idleSeconds: number): Pose {
   if (!state.moving) {
-    return "idle";
+    return restingPose(idleSeconds);
   }
   return id === "sister" || state.zoom > TUNING.brotherRunZoom ? "run" : "walk";
 }
 
 const NAP: Record<CatId, Pose> = { brother: "sprawl", sister: "loaf" };
 
-function poseFor(state: CatState, id: CatId, airborne: boolean): Pose {
+function poseFor(state: CatState, id: CatId, airborne: boolean, idleSeconds: number): Pose {
   if (state.stunnedFor > 0) {
     return "startled";
   }
@@ -112,7 +131,7 @@ function poseFor(state: CatState, id: CatId, airborne: boolean): Pose {
   if (state.fleeFor > 0) {
     return "run";
   }
-  return state.napping ? NAP[id] : gait(state, id);
+  return state.napping ? NAP[id] : gait(state, id, idleSeconds);
 }
 
 function shortestTurn(from: number, to: number): number {
@@ -133,7 +152,7 @@ function ease(rate: number, dt: number): number {
 /** One cat on screen: the model, its animations, and how it follows the game state. */
 export class CatView {
   readonly object = new THREE.Group();
-  /** Tips and stretches with a leap; `body` inside it rolls for a swagger, a lean or a sprawl. */
+  /** Tips and stretches with a leap; `body` inside it rolls for a swagger. */
   private readonly spring = new THREE.Group();
   private readonly body = new THREE.Group();
   private readonly mixer: THREE.AnimationMixer;
@@ -148,9 +167,9 @@ export class CatView {
   private bank = 0;
   private crouch = 1;
   private opacity = 1;
+  private idleSeconds = 0;
   private readonly materials: THREE.MeshStandardMaterial[];
-  private readonly halfWidth: number;
-  private readonly halfHeight: number;
+  private readonly fur: Fur;
 
   constructor(
     private readonly id: CatId,
@@ -158,16 +177,12 @@ export class CatView {
     clips: readonly THREE.AnimationClip[],
     settings: CatSettings,
   ) {
-    model.getObjectByName(SPARE_MESH)?.removeFromParent();
-    this.materials = paintBlack(model, id);
+    this.materials = ownMaterials(model);
     model.updateMatrixWorld(true);
     const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
-    const height = BASE_HEIGHT * settings.scale;
-    const unit = height / size.y;
-    const width = id === "brother" ? TUNING.brotherWidth : 1;
-    this.halfWidth = height * TUNING.sprawlLift * width;
-    this.halfHeight = height * TUNING.sprawlShift;
-    this.body.scale.set(unit * width, unit, unit);
+    const look = LOOKS[id];
+    this.body.scale.setScalar((look.height * settings.scale) / size.y);
+    this.fur = new Fur(furryBody(model), look.fur);
     this.body.add(model);
     this.spring.add(this.body);
     this.object.add(this.spring);
@@ -181,25 +196,20 @@ export class CatView {
   }
 
   private buildActions(clips: readonly THREE.AnimationClip[]): Record<Pose, THREE.AnimationAction> {
-    const action = (pose: Pose): THREE.AnimationAction =>
-      this.mixer.clipAction(clipFor(clips, pose));
-    const actions = {
-      idle: action("idle"),
-      walk: action("walk"),
-      run: action("run"),
-      sprawl: action("sprawl"),
-      loaf: action("loaf"),
-      startled: action("startled"),
-      swat: action("swat"),
-      leap: action("leap"),
-    };
-    for (const once of [actions.swat, actions.leap]) {
-      once.setLoop(THREE.LoopOnce, 1);
-      once.clampWhenFinished = true;
+    const actions = Object.fromEntries(
+      POSES.map((pose) => [pose, this.mixer.clipAction(clipFor(clips, pose))]),
+    ) as Record<Pose, THREE.AnimationAction>;
+    for (const pose of PLAYED_ONCE) {
+      actions[pose].setLoop(THREE.LoopOnce, 1);
+      actions[pose].clampWhenFinished = true;
     }
     actions.swat.timeScale = TUNING.swatPace;
-    actions.walk.timeScale = TUNING.brotherWalkPace;
     return actions;
+  }
+
+  /** Layers of fur: more is softer and slower to draw. */
+  setFurShells(count: number): void {
+    this.fur.grow(count);
   }
 
   playSwat(): void {
@@ -223,8 +233,9 @@ export class CatView {
   /** `ownView` is true when the player is this cat's side of a stealth (she sees herself faintly). */
   update(state: CatState, groundAt: GroundAt, dt: number, ownView: boolean): void {
     this.hop(state, groundAt, dt);
+    this.idleSeconds = state.moving || state.napping ? 0 : this.idleSeconds + dt;
     if (!this.swatting) {
-      this.switchTo(poseFor(state, this.id, this.leap.airborne));
+      this.switchTo(poseFor(state, this.id, this.leap.airborne, this.idleSeconds));
     }
     this.actions.run.timeScale = TUNING.runPace + state.zoom * TUNING.zoomPace;
     this.mixer.update(dt);
@@ -234,7 +245,7 @@ export class CatView {
     this.object.rotation.y += turn * ease(TUNING.turnSpeed, dt);
 
     this.springiness(state, turn, dt);
-    this.roll(state, dt);
+    this.swagger(state, dt);
     this.lunge(dt);
     this.fade(state.stealthFor > 0, ownView, dt);
   }
@@ -295,6 +306,8 @@ export class CatView {
     const goal = unseen ? ghost : 1;
     this.opacity += (goal - this.opacity) * ease(TUNING.ghostEase, dt);
     const seeThrough = this.opacity < TUNING.solid;
+    this.fur.visible = !seeThrough;
+    this.object.userData[NO_CONTACT_SHADOW] = seeThrough;
     for (const material of this.materials) {
       // Three.js only notices a change to `transparent` when the material is flagged for rebuild.
       material.needsUpdate = material.transparent !== seeThrough;
@@ -303,36 +316,28 @@ export class CatView {
     }
   }
 
-  /** The brother rolls his shoulders when he walks and sprawls on his side when he naps. */
-  private roll(state: CatState, dt: number): void {
+  /** The brother rolls his shoulders when he walks; it straightens out as he gets up to speed. */
+  private swagger(state: CatState, dt: number): void {
     if (this.id !== "brother") {
       return;
     }
-    const lean = state.moving ? this.swagger(state.zoom, dt) : this.rest(state.napping, dt);
-    this.body.rotation.z = lean;
-    // Rolling about the feet would sink him into the floor and slide him off his spot.
-    this.body.position.y = Math.abs(Math.sin(lean)) * this.halfWidth;
-    this.body.position.x = Math.sin(lean) * this.halfHeight;
-  }
-
-  /** The swagger straightens out as he gets up to speed. */
-  private swagger(zoom: number, dt: number): number {
     this.walkClock += dt;
-    return Math.sin(this.walkClock * TUNING.swaggerRate) * TUNING.swaggerRoll * (1 - zoom);
+    const roll = state.moving ? Math.sin(this.walkClock * TUNING.swaggerRate) : 0;
+    this.body.rotation.z = roll * TUNING.swaggerRoll * (1 - state.zoom);
   }
+}
 
-  private rest(napping: boolean, dt: number): number {
-    const goal = napping ? TUNING.sprawlRoll : 0;
-    const now = this.body.rotation.z;
-    return now + (goal - now) * ease(TUNING.sprawlEase, dt);
-  }
+async function loadCat(id: CatId, settings: CatSettings): Promise<CatView> {
+  const gltf = await loadGltf(LOOKS[id].model);
+  return new CatView(id, gltf.scene, gltf.animations, settings);
 }
 
 export async function loadCatViews(
   cats: Readonly<Record<CatId, CatSettings>>,
 ): Promise<Record<CatId, CatView>> {
-  const gltf = await loadGltf(CAT_MODEL);
-  const make = (id: CatId): CatView =>
-    new CatView(id, cloneSkinned(gltf.scene), gltf.animations, cats[id]);
-  return { brother: make("brother"), sister: make("sister") };
+  const [brother, sister] = await Promise.all([
+    loadCat("brother", cats.brother),
+    loadCat("sister", cats.sister),
+  ]);
+  return { brother, sister };
 }
