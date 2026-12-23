@@ -339,55 +339,64 @@
      "id": "sunbeam",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "fireplace",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "couch",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "counter_bed",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "food_bowl",
      "owner": "sister",
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 32.06666666666683
     },
     {
      "id": "dryer",
      "owner": null,
      "capturer": "sister",
-     "progress": 0.6824999999999996
+     "progress": 0.6824999999999996,
+     "claimLeft": 0
     },
     {
      "id": "foyer_rug",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "big_bed",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "kid_bed",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     }
    ],
    "treats": [
@@ -852,55 +861,64 @@
      "id": "sunbeam",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "fireplace",
      "owner": null,
      "capturer": "brother",
-     "progress": 0.5099999999999992
+     "progress": 0.5099999999999992,
+     "claimLeft": 0
     },
     {
      "id": "couch",
      "owner": "brother",
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 32.31666666666682
     },
     {
      "id": "counter_bed",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "food_bowl",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "dryer",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "foyer_rug",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "big_bed",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     },
     {
      "id": "kid_bed",
      "owner": null,
      "capturer": null,
-     "progress": 0
+     "progress": 0,
+     "claimLeft": 0
     }
    ],
    "treats": [

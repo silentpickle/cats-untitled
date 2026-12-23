@@ -31,22 +31,23 @@
 
     <button id="swat-button" type="button" hidden>Swat</button>
 
-    <div id="select" class="screen">
+    <div id="select" class="screen loading">
       <h1>Cats Untitled</h1>
       <p>Nap on the glowing spots to claim them. Most points when the timer runs out wins.</p>
       <div class="choices">
-        <button type="button" data-cat="brother" class="brother">
+        <button type="button" data-cat="brother" class="brother" disabled>
           <b>Aragorn</b>
           <span>Big, slow, full of swagger. Claims spots fast and swats his sister away.</span>
         </button>
-        <button type="button" data-cat="sister" class="sister">
+        <button type="button" data-cat="sister" class="sister" disabled>
           <b>Arwen</b>
           <span
             >Quick and shy. Hides under tables, sneaks treats, and can vanish for a moment.</span
           >
         </button>
       </div>
-      <button type="button" id="play-friend" class="friend">Play with a friend</button>
+      <button type="button" id="play-friend" class="friend" disabled>Play with a friend</button>
+      <p id="select-status" class="status" role="status">Getting the house ready…</p>
       <p class="taps">Tap or click where you want your cat to go.</p>
       <p class="keys">Move: WASD or arrow keys. Space: Aragorn swats, Arwen goes unseen.</p>
     </div>

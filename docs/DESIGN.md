@@ -27,6 +27,34 @@ step Aragorn comes in from the patio. Timers run before swats so a fresh stun or
 gets its full duration. Mischief follows the rules that emit its events, and the round clock runs
 last so the final step can still score. See [the rule list](../src/sim/step.ts).
 
+## Claims run out
+
+A claim ends a set time after its owner last napped on the spot (`claim_seconds` in
+[`config.toml`](../config.toml)). Owned spots pay from anywhere, so with permanent claims a cat that got
+ahead stayed ahead: its rival could only win spots back one at a time while the rest kept paying. Now a
+large lead has to be kept up by going back, and both cats always have free spots to go for. Napping on
+your own spot renews it in full, so holding a favourite is still a choice. The length was picked from
+computer-against-computer rounds in which one cat starts 45 seconds late: much longer and the late cat
+never catches up, much shorter and most of the house is unclaimed. See
+[the rule](../src/sim/capture.ts) and [the catch-up test](../src/balance.test.ts).
+
+## A beatable computer
+
+The computer never hesitates, so at full strength people lost every round to it. After each claim it now
+sleeps for a while (`computer_nap_seconds` for each cat in [`config.toml`](../config.toml)), which slows it
+down in a way that suits a cat and leaves it open to being swatted or robbed. The nap is added where the
+computer stands in for a player, not in the decision code, so the cats' own balance is still tested at
+full strength. Aragorn's nap is longer because a person playing Arwen has the harder job. The lengths
+come from rounds against a stand-in for a casual player. See
+[the computer player](../src/play/localMatch.ts) and [the difficulty test](../src/play/difficulty.test.ts).
+
+## Loading
+
+The menu is in `index.html`, so it shows before the house has loaded. Its buttons stay disabled, with a
+message, until the first frame is drawn. That includes one draw of the whole house with culling off;
+otherwise the browser uploads the off-screen rooms just after a cat is picked and the game freezes. See
+[the menu state](../src/ui/loading.ts) and [the stage](../src/render/stage.ts).
+
 ## Tap-to-move
 
 The camera is angled, so the click ray crosses the floor and a raised nap ring at different spots.

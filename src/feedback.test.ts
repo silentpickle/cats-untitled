@@ -26,6 +26,15 @@ describe("feedback for game events", () => {
     expect(feedback.sounds).toEqual(["capture_lost"]);
   });
 
+  it("only_the_owner_is_told_a_claim_ran_out", () => {
+    const expired = { kind: "claim_expired", pointId: "couch", owner: "sister" } as const;
+    expect(feedbackFor(expired, "sister", world)).toEqual({
+      toast: "Your claim on the Couch ran out",
+      sounds: [],
+    });
+    expect(feedbackFor(expired, "brother", world)).toEqual({ toast: null, sounds: [] });
+  });
+
   it("rival_treat_is_shown_but_silent", () => {
     const feedback = feedbackFor(
       { kind: "treat", treatId: "treat_tv", by: "brother" },

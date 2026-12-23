@@ -70,13 +70,34 @@ function advancePoint(
   return fill(point, napper, ctx);
 }
 
+/** A claim lasts while its owner naps there, then runs down; at zero the point is free again. */
+function ageClaim(point: NapPointState, nappers: readonly CatId[], ctx: StepContext): PointResult {
+  const { owner } = point;
+  if (owner === null) return { point, events: NO_EVENTS };
+  if (nappers.includes(owner)) {
+    return { point: { ...point, claimLeft: ctx.settings.capture.claimSeconds }, events: NO_EVENTS };
+  }
+  const claimLeft = countDown(point.claimLeft, ctx.dt);
+  if (claimLeft > 0) return { point: { ...point, claimLeft }, events: NO_EVENTS };
+  return {
+    point: { ...point, owner: null, claimLeft },
+    events: [{ kind: "claim_expired", pointId: point.id, owner }],
+  };
+}
+
 function advanceById(state: GameState, point: NapPointState, ctx: StepContext): PointResult {
   const def = ctx.world.napPoints.find((d) => d.id === point.id);
   if (def === undefined) return { point, events: NO_EVENTS };
-  return advancePoint(point, nappersOn(state, def, ctx.settings), ctx);
+  const nappers = nappersOn(state, def, ctx.settings);
+  const taken = advancePoint(point, nappers, ctx);
+  const aged = ageClaim(taken.point, nappers, ctx);
+  return { point: aged.point, events: [...taken.events, ...aged.events] };
 }
 
-/** Rule: nap point meters fill, drain or hold, and full meters change owner. */
+/**
+ * Rule: nap point meters fill, drain or hold, full meters change owner, and old claims run out.
+ * Why: docs/DESIGN.md#claims-run-out
+ */
 export function updateCapture(state: GameState, ctx: StepContext): GameState {
   const results = state.points.map((point) => advanceById(state, point, ctx));
   return {

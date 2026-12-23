@@ -151,6 +151,27 @@ body {
   font-size: 14px;
   opacity: 0.8;
 }
+.screen .status {
+  font-weight: 700;
+}
+.screen .status:empty {
+  display: none;
+}
+.screen.loading .status {
+  animation: waiting 0.9s ease-in-out infinite alternate;
+}
+.screen.loading button {
+  cursor: progress;
+  opacity: 0.45;
+}
+@keyframes waiting {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
 .choices {
   display: flex;
   flex-wrap: wrap;

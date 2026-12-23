@@ -1,4 +1,5 @@
 import { aiInput, createGame, step, type NavGrid } from "../sim";
+import { IDLE_INPUT } from "../sim/stateOps";
 import type {
   CatId,
   CatInput,
@@ -28,14 +29,28 @@ export function otherCat(cat: CatId): CatId {
   return cat === "brother" ? "sister" : "brother";
 }
 
-/** The computer plays the other cat. */
+function justClaimed(state: GameState, cat: CatId): boolean {
+  return state.events.some((event) => event.kind === "captured" && event.by === cat);
+}
+
+/**
+ * The computer plays the other cat for one round, dozing for a while after each claim so a person can
+ * keep up. Why: docs/DESIGN.md#a-beatable-computer
+ */
 export function computerRival(
   world: WorldDef,
   settings: Settings,
   navs: Readonly<Record<CatId, NavGrid>>,
   rival: CatId,
 ): RivalInput {
-  return (state) => aiInput(state, rival, world, settings, navs[rival]);
+  const nap = settings.cats[rival].computerNapSeconds;
+  /** The round clock when it wakes; it is asleep while the clock reads more than this. */
+  let wakesAt = Infinity;
+  return (state) => {
+    if (justClaimed(state, rival)) wakesAt = state.timeLeft - nap;
+    const asleep = state.timeLeft > wakesAt;
+    return asleep ? IDLE_INPUT : aiInput(state, rival, world, settings, navs[rival]);
+  };
 }
 
 /** Runs the rules in this page at a fixed 60 steps a second, carrying spare frame time over. */

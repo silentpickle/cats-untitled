@@ -40,6 +40,7 @@ describe("capture", () => {
       owner: null,
       capturer: "sister",
       progress: (STEPS_TO_FILL - 1) * SISTER_FILL_PER_STEP,
+      claimLeft: 0,
     });
     const full = stepTest(almost, IDLE, EXACT_DT);
     expect(pointById(full, "sun")).toEqual({
@@ -47,6 +48,7 @@ describe("capture", () => {
       owner: "sister",
       capturer: null,
       progress: 0,
+      claimLeft: CAPTURE.claimSeconds,
     });
     expect(full.events).toEqual([{ kind: "captured", pointId: "sun", by: "sister" }]);
   });
@@ -70,6 +72,7 @@ describe("capture", () => {
       owner: null,
       capturer: "sister",
       progress: HALF_FULL,
+      claimLeft: 0,
     });
   });
 
@@ -94,6 +97,7 @@ describe("capture", () => {
       owner: null,
       capturer: null,
       progress: 0,
+      claimLeft: 0,
     });
   });
 
@@ -122,6 +126,49 @@ describe("capture", () => {
     const fleeing = withCat(bothOnSun, "brother", { fleeFor: 1 });
     const next = stepTest(fleeing, IDLE, DT);
     expect(next.cats.brother.napping).toBe(false);
+  });
+});
+
+describe("claims running out", () => {
+  const claimed = (claimLeft: number): GameState =>
+    withPoint(quietGame(), "sun", { owner: "sister", claimLeft });
+
+  it("claim_runs_down_while_owner_is_away", () => {
+    const next = stepTest(claimed(1), IDLE, EXACT_DT);
+    expect(pointById(next, "sun")).toMatchObject({ owner: "sister", claimLeft: 1 - EXACT_DT });
+    expect(next.events).toEqual([]);
+  });
+
+  it("claim_ends_exactly_at_zero_and_stops_paying", () => {
+    const next = stepTest(claimed(EXACT_DT), IDLE, EXACT_DT);
+    expect(pointById(next, "sun")).toMatchObject({ owner: null, claimLeft: 0 });
+    expect(next.events).toEqual([{ kind: "claim_expired", pointId: "sun", owner: "sister" }]);
+    expect(next.cats.sister.score).toBe(0);
+  });
+
+  it("owner_napping_renews_the_claim", () => {
+    const start = withCat(claimed(EXACT_DT), "sister", { pos: SUN });
+    const next = stepTest(start, IDLE, EXACT_DT);
+    expect(pointById(next, "sun")?.claimLeft).toBe(CAPTURE.claimSeconds);
+  });
+
+  it("rival_keeps_filling_when_the_claim_ends", () => {
+    const rival = withCat(claimed(EXACT_DT), "brother", { pos: SUN });
+    const start = withPoint(rival, "sun", { capturer: "brother", progress: HALF_FULL });
+    const next = stepTest(start, IDLE, EXACT_DT);
+    expect(pointById(next, "sun")).toMatchObject({ owner: null, capturer: "brother" });
+    expect(pointById(next, "sun")?.progress).toBeGreaterThan(HALF_FULL);
+  });
+
+  it("rival_taking_the_point_starts_a_fresh_claim", () => {
+    const rival = withCat(claimed(EXACT_DT), "brother", { pos: SUN });
+    const start = withPoint(rival, "sun", { capturer: "brother", progress: 1 });
+    const next = stepTest(start, IDLE, EXACT_DT);
+    expect(pointById(next, "sun")).toMatchObject({
+      owner: "brother",
+      claimLeft: CAPTURE.claimSeconds,
+    });
+    expect(next.events).toEqual([{ kind: "captured", pointId: "sun", by: "brother" }]);
   });
 });
 

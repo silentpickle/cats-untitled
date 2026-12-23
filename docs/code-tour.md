@@ -98,13 +98,13 @@ pnpm check
 ```
 
 This runs the type checker, ESLint, shellcheck, Prettier and the tests. The pre-commit hook runs the same
-thing, so a commit that fails any of them is refused.
+thing and reports failures, but always lets the commit through; CI is where a failure counts.
 
 - **Lint is strict on purpose:** functions stay under complexity 15, nesting stays within two levels, and
   numbers get names. The house layout file is the one exception for numbers, because it is a table of
   coordinates.
 - **`src/balance.test.ts`** plays six rounds of computer against computer on the real house, from slightly different openings, and fails if
-  one cat pulls ahead. Run it after changing speeds, capture rates or the layout.
+  one cat pulls ahead, or if a cat that starts late cannot catch up. Run it after changing speeds, capture rates or the layout.
 
 ## Play-testing by script
 

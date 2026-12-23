@@ -26,6 +26,13 @@ const RULES: { readonly [K in GameEvent["kind"]]: FeedbackFor<K> } = {
     toast: `${catName(event.by)} claimed the ${nameOf(world.napPoints, event.pointId)}`,
     sounds: event.by === player ? ["capture", MEOWS[player]] : ["capture_lost"],
   }),
+  claim_expired: (event, player, world) => ({
+    toast:
+      event.owner === player
+        ? `Your claim on the ${nameOf(world.napPoints, event.pointId)} ran out`
+        : null,
+    sounds: [],
+  }),
   swatted: () => ({ toast: "Swat!", sounds: ["swat", "startled"] }),
   swat_missed: (event, player) => ({
     toast: event.by === player ? "Missed!" : null,

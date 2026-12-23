@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { NapPointPlacement } from "../house/types";
-import type { CatId, GameState, TreatSpawnDef, Vec2 } from "../sim/types";
+import type { CatId, GameState, NapPointState, TreatSpawnDef, Vec2 } from "../sim/types";
 
 export const CAT_COLORS: Record<CatId, number> = { brother: 0xffa63d, sister: 0x5fd0ff };
 const NEUTRAL = 0xffffff;
@@ -27,26 +27,47 @@ const GOAL = {
 };
 const MIN_FILL = 0.001;
 
+/** A ring segment is two triangles. */
+const INDICES_PER_SEGMENT = 6;
+
 interface PointMarker {
   readonly ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
+  /** The owner's colour over the white ring, shrinking as the claim runs out. */
+  readonly claim: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
   readonly fill: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
 }
 
-function pointMarker(point: NapPointPlacement): PointMarker {
-  const ring = new THREE.Mesh(
+function ringMesh(): PointMarker["ring"] {
+  return new THREE.Mesh(
     new THREE.RingGeometry(RING.inner, RING.outer, RING.segments),
     new THREE.MeshBasicMaterial({ color: NEUTRAL, transparent: true, opacity: RING.opacity }),
   );
+}
+
+function pointMarker(point: NapPointPlacement): PointMarker {
+  const ring = ringMesh();
+  const claim = ringMesh();
+  claim.renderOrder = 1;
+  claim.visible = false;
   const fill = new THREE.Mesh(
     new THREE.CircleGeometry(RING.inner, RING.segments),
     new THREE.MeshBasicMaterial({ color: NEUTRAL, transparent: true, opacity: RING.fillOpacity }),
   );
-  for (const mesh of [ring, fill]) {
+  for (const mesh of [ring, claim, fill]) {
     mesh.rotation.x = FLAT;
     mesh.position.set(point.pos.x, point.height + RING.lift, point.pos.z);
   }
   fill.visible = false;
-  return { ring, fill };
+  return { ring, claim, fill };
+}
+
+/** Draws as much of the owner's ring as there is claim left. */
+function showClaim(claim: PointMarker["claim"], point: NapPointState, claimSeconds: number): void {
+  claim.visible = point.owner !== null;
+  if (point.owner === null) return;
+  const segments = Math.ceil((RING.segments * point.claimLeft) / claimSeconds);
+  claim.geometry.setDrawRange(0, segments * INDICES_PER_SEGMENT);
+  claim.material.color.setHex(CAT_COLORS[point.owner]);
 }
 
 /** Rings on the nap points and the treats lying about. */
@@ -60,11 +81,15 @@ export class Markers {
     new THREE.MeshBasicMaterial({ color: GOAL.color, transparent: true, opacity: GOAL.opacity }),
   );
 
-  constructor(napPoints: readonly NapPointPlacement[], treatSpawns: readonly TreatSpawnDef[]) {
+  constructor(
+    napPoints: readonly NapPointPlacement[],
+    treatSpawns: readonly TreatSpawnDef[],
+    private readonly claimSeconds: number,
+  ) {
     for (const point of napPoints) {
       const marker = pointMarker(point);
       this.points.set(point.id, marker);
-      this.object.add(marker.ring, marker.fill);
+      this.object.add(marker.ring, marker.claim, marker.fill);
     }
     this.goal.rotation.x = FLAT;
     this.goal.visible = false;
@@ -98,7 +123,7 @@ export class Markers {
       if (marker === undefined) {
         continue;
       }
-      marker.ring.material.color.setHex(point.owner === null ? NEUTRAL : CAT_COLORS[point.owner]);
+      showClaim(marker.claim, point, this.claimSeconds);
       marker.fill.visible = point.capturer !== null && point.progress > MIN_FILL;
       if (point.capturer !== null) {
         marker.fill.material.color.setHex(CAT_COLORS[point.capturer]);

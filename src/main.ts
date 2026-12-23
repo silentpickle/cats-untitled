@@ -41,6 +41,7 @@ import {
 import { abilityStatus } from "./ui/ability";
 import { element } from "./ui/dom";
 import { Hud } from "./ui/hud";
+import { menuFailed, menuReady } from "./ui/loading";
 import { MischiefList } from "./ui/mischiefList";
 import { Screens, type RoundMode } from "./ui/screens";
 
@@ -280,14 +281,19 @@ class Game implements GameHooks {
     });
   }
 
-  start(): void {
+  /** Starts the loop. Settles once the slow first draw is done, so picking a cat responds at once. */
+  start(): Promise<void> {
     this.wireMute();
     new ResizeObserver(() => {
       this.stage.resize();
     }).observe(this.stage.renderer.domElement);
-    requestAnimationFrame((time) => {
-      this.lastTime = time;
-      this.frame(time);
+    return new Promise((resolve) => {
+      requestAnimationFrame((time) => {
+        this.lastTime = time;
+        this.stage.warmUp();
+        this.frame(time);
+        resolve();
+      });
     });
   }
 
@@ -443,7 +449,11 @@ async function boot(): Promise<Game> {
   const world = toWorld(floor);
   const stage = createStage(element("stage", HTMLCanvasElement), world.bounds);
   const [house, cats] = await Promise.all([buildHouse(floor), loadCatViews(settings.sim.cats)]);
-  const markers = new Markers(floor.napPoints, floor.treatSpawns);
+  const markers = new Markers(
+    floor.napPoints,
+    floor.treatSpawns,
+    settings.sim.capture.claimSeconds,
+  );
   const knockables = new KnockableViews(floor.knockables);
   const bird = new BirdView(floor.bird);
   stage.scene.add(
@@ -467,7 +477,7 @@ async function boot(): Promise<Game> {
   new TapInput(stage.renderer.domElement, (x, y) => {
     game.tap(x, y);
   });
-  game.start();
+  await game.start();
   return game;
 }
 
@@ -477,6 +487,13 @@ declare global {
   }
 }
 
-void boot().then((game) => {
-  window.catsGame = game;
-});
+void boot().then(
+  (game) => {
+    window.catsGame = game;
+    menuReady();
+  },
+  (error: unknown) => {
+    menuFailed();
+    throw error;
+  },
+);

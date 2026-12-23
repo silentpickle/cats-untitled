@@ -20,10 +20,16 @@ import { IDLE_INPUT } from "./stateOps";
 
 export const TEST_SETTINGS: Settings = {
   round: { durationSeconds: 180 },
-  capture: { secondsToCapture: 4, pointsPerSecond: 1, radius: 0.6 },
+  capture: { secondsToCapture: 4, pointsPerSecond: 1, radius: 0.6, claimSeconds: 30 },
   cats: {
-    brother: { speed: 1.6, scale: 1.25, captureMultiplier: 1.5, radius: 0.28 },
-    sister: { speed: 2.8, scale: 0.95, captureMultiplier: 1, radius: 0.2 },
+    brother: {
+      speed: 1.6,
+      scale: 1.25,
+      captureMultiplier: 1.5,
+      radius: 0.28,
+      computerNapSeconds: 2,
+    },
+    sister: { speed: 2.8, scale: 0.95, captureMultiplier: 1, radius: 0.2, computerNapSeconds: 2 },
   },
   swat: {
     range: 0.9,
@@ -106,8 +112,14 @@ export function quietGame(): GameState {
   return withCat(withCat(newGame(), "brother", { pos: OPEN_WEST }), "sister", { pos: OPEN_EAST });
 }
 
+/** Patches one nap point. Giving it an owner starts a fresh claim unless the patch says otherwise. */
 export function withPoint(state: GameState, id: string, patch: Partial<NapPointState>): GameState {
-  return { ...state, points: state.points.map((p) => (p.id === id ? { ...p, ...patch } : p)) };
+  const owned = patch.owner !== undefined && patch.owner !== null;
+  const claim = owned ? { claimLeft: TEST_SETTINGS.capture.claimSeconds } : {};
+  return {
+    ...state,
+    points: state.points.map((p) => (p.id === id ? { ...p, ...claim, ...patch } : p)),
+  };
 }
 
 export function withTreat(state: GameState, id: string, patch: Partial<TreatState>): GameState {

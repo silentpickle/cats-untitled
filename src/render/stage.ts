@@ -29,6 +29,8 @@ export interface Stage {
   readonly camera: THREE.PerspectiveCamera;
   resize(): void;
   render(): void;
+  /** Draws everything once, in view or not, so nothing is left to upload when the camera first moves. */
+  warmUp(): void;
 }
 
 function makeSun(bounds: Rect): THREE.DirectionalLight {
@@ -48,6 +50,17 @@ function makeSun(bounds: Rect): THREE.DirectionalLight {
   cam.bottom = -reach - LOOK.shadowMargin;
   cam.far = LOOK.shadowFar;
   return sun;
+}
+
+/** Calls `draw` with off-screen objects included. */
+function withoutCulling(scene: THREE.Scene, draw: () => void): void {
+  const culled: THREE.Object3D[] = [];
+  scene.traverse((object) => {
+    if (object.frustumCulled) culled.push(object);
+  });
+  for (const object of culled) object.frustumCulled = false;
+  draw();
+  for (const object of culled) object.frustumCulled = true;
 }
 
 export function createStage(canvas: HTMLCanvasElement, bounds: Rect): Stage {
@@ -83,6 +96,11 @@ export function createStage(canvas: HTMLCanvasElement, bounds: Rect): Stage {
     resize,
     render: () => {
       renderer.render(scene, camera);
+    },
+    warmUp: () => {
+      withoutCulling(scene, () => {
+        renderer.render(scene, camera);
+      });
     },
   };
 }

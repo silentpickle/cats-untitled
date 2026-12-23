@@ -131,6 +131,7 @@ const napPoint = object({
   owner: nullable(catId),
   capturer: nullable(catId),
   progress: finite,
+  claimLeft: finite,
 });
 
 const treat = object({ id: str, available: bool, respawnIn: finite });
@@ -152,6 +153,7 @@ type EventKind = GameEvent["kind"];
 
 const EVENT_DECODERS: { readonly [K in EventKind]: Decoder<Extract<GameEvent, { kind: K }>> } = {
   captured: object({ kind: literal("captured"), pointId: str, by: catId }),
+  claim_expired: object({ kind: literal("claim_expired"), pointId: str, owner: catId }),
   swatted: object({ kind: literal("swatted"), by: catId, target: catId }),
   swat_missed: object({ kind: literal("swat_missed"), by: catId }),
   stealth: object({ kind: literal("stealth"), by: catId }),

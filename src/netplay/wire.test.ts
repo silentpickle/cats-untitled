@@ -43,6 +43,7 @@ function overTheWire(value: unknown): Record<string, unknown> {
 
 const ALL_EVENTS: readonly GameEvent[] = [
   { kind: "captured", pointId: "sofa", by: "brother" },
+  { kind: "claim_expired", pointId: "sofa", owner: "brother" },
   { kind: "swatted", by: "brother", target: "sister" },
   { kind: "swat_missed", by: "brother" },
   { kind: "stealth", by: "sister" },

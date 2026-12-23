@@ -101,6 +101,8 @@ export interface CatSettings {
   readonly scale: number;
   readonly captureMultiplier: number;
   readonly radius: number;
+  /** How long the computer sleeps on after each claim when it plays this cat against a person. */
+  readonly computerNapSeconds: number;
 }
 
 /** Mirrors config.toml; see that file for what each value means. */
@@ -110,6 +112,8 @@ export interface Settings {
     readonly secondsToCapture: number;
     readonly pointsPerSecond: number;
     readonly radius: number;
+    /** How long a claim lasts after its owner last napped on it. */
+    readonly claimSeconds: number;
   };
   readonly cats: Readonly<Record<CatId, CatSettings>>;
   readonly swat: {
@@ -177,6 +181,8 @@ export interface NapPointState {
   readonly capturer: CatId | null;
   /** 0 to 1 toward the capturer taking the point. */
   readonly progress: number;
+  /** Seconds until the owner's claim runs out; 0 while nobody owns it. */
+  readonly claimLeft: number;
 }
 
 export interface TreatState {
@@ -219,6 +225,7 @@ export interface BirdState {
 
 export type GameEvent =
   | { readonly kind: "captured"; readonly pointId: string; readonly by: CatId }
+  | { readonly kind: "claim_expired"; readonly pointId: string; readonly owner: CatId }
   | { readonly kind: "swatted"; readonly by: CatId; readonly target: CatId }
   | { readonly kind: "swat_missed"; readonly by: CatId }
   | { readonly kind: "stealth"; readonly by: CatId }

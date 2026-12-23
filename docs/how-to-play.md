@@ -4,6 +4,9 @@ Two black cats, brother and sister, share a house. You play one; the computer or
 Whoever has
 the most points when the three-minute round ends wins. Either way, both cats curl up together at bedtime.
 
+After each claim the computer's cat dozes for a few seconds (3 for Arwen, 6 for Aragorn): that is your chance to
+get ahead. Those naps set the difficulty.
+
 Every number on this page comes from `config.toml` and can be changed there.
 
 ## The cats
@@ -63,7 +66,9 @@ food bowl, the warm dryer, the shag rug, the big bed and the kid's bed.
 
 - **Claiming:** sit still inside a ring and it fills with your colour. Moving stops the fill, and the fill
   drains away if you leave.
-- **Holding:** a spot you own keeps paying whether or not you stay on it, until the other cat claims it.
+- **Holding:** a spot you own keeps paying after you leave, until the other cat claims it or your claim runs out.
+- **Running out:** a claim lasts 35 seconds after you last napped there, then the spot is free again. The colour
+  drains off the ring as time runs down. Nap there again for a moment to start the 35 seconds over.
 - **Contested:** if both cats sit on the same ring, nothing happens until one leaves.
 - **Colours:** orange is Aragorn, blue is Arwen, white is free. The dots under the clock show all nine.
 

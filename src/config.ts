@@ -92,6 +92,7 @@ function catSettings(cats: Table, key: string): CatSettings {
     scale: num(cat, "scale"),
     captureMultiplier: num(cat, "capture_multiplier"),
     radius: num(cat, "radius"),
+    computerNapSeconds: num(cat, "computer_nap_seconds"),
   };
 }
 
@@ -110,6 +111,7 @@ function simSettings(root: Table): Settings {
       secondsToCapture: num(capture, "seconds_to_capture"),
       pointsPerSecond: num(capture, "points_per_second"),
       radius: num(capture, "radius"),
+      claimSeconds: num(capture, "claim_seconds"),
     },
     cats: { brother: catSettings(cats, "brother"), sister: catSettings(cats, "sister") },
     swat: {
