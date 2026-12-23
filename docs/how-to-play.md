@@ -2,7 +2,8 @@
 
 Two black cats, brother and sister, share a house. You play one; the computer or a friend plays the other.
 Whoever has
-the most points when the three-minute round ends wins. Either way, both cats curl up together at bedtime.
+the most points when the three-minute round ends wins, and the winner gets a victory scene (each cat has two). Either
+way, both cats curl up together at bedtime.
 
 Every number on this page comes from `config.toml` and can be changed there.
 

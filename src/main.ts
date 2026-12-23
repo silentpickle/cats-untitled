@@ -43,6 +43,8 @@ import { element } from "./ui/dom";
 import { Hud } from "./ui/hud";
 import { MischiefList } from "./ui/mischiefList";
 import { Screens, type RoundMode } from "./ui/screens";
+import { sceneFor, type SceneName } from "./victory/script";
+import { VictoryShow } from "./victory/show";
 
 const MAX_FRAME = 0.1;
 const MS_PER_SECOND = 1000;
@@ -90,6 +92,7 @@ class Game implements GameHooks {
     private readonly markers: Markers,
     private readonly knockables: KnockableViews,
     private readonly bird: BirdView,
+    private readonly victory: VictoryShow,
     private readonly controls: Controls,
   ) {
     this.idle = createGame(world, settings.sim);
@@ -195,6 +198,7 @@ class Game implements GameHooks {
     this.online = online;
     this.player = cat;
     this.roundOver = false;
+    this.victory.end();
     this.showRoundUi(cat);
   }
 
@@ -212,6 +216,7 @@ class Game implements GameHooks {
     this.match = null;
     this.online = null;
     this.roundOver = false;
+    this.victory.end();
     this.hud.hide();
     this.mischiefList.hide();
     this.sounds.setPurring(false);
@@ -320,6 +325,7 @@ class Game implements GameHooks {
       return;
     }
     this.roundOver = false;
+    this.victory.end();
     this.screens.hideResult();
     this.showRoundUi(player);
   }
@@ -354,11 +360,39 @@ class Game implements GameHooks {
       this.roundOver = true;
       this.hud.hide();
       this.mischiefList.hide();
+      this.controls.ability.hide();
       this.screens.showResult(this.state, player, event.winner, this.mode);
+      if (event.winner !== "tie") {
+        this.victory.begin(sceneFor(this.state, event.winner));
+      }
     }
   }
 
+  /** Play-testing aid: shows one of the winners' scenes without playing a round. */
+  playVictory(name: SceneName): void {
+    this.screens.hideSelect();
+    this.victory.begin(name);
+  }
+
   private draw(dt: number): void {
+    this.house.update(dt);
+    if (this.victory.playing) {
+      this.drawVictory(dt);
+    } else {
+      this.drawRound(dt);
+    }
+    this.stage.render(dt);
+  }
+
+  private drawVictory(dt: number): void {
+    const moment = this.victory.update(dt);
+    moment?.sounds.forEach((sound) => {
+      this.sounds.play(sound);
+    });
+    this.sounds.setPurring(moment?.purring === true);
+  }
+
+  private drawRound(dt: number): void {
     const groundAt = (x: number, z: number): number => platformHeightAt(this.floor, x, z);
     for (const id of CAT_IDS) {
       this.cats[id].update(this.state.cats[id], groundAt, dt, this.player === "sister");
@@ -366,7 +400,6 @@ class Game implements GameHooks {
     this.markers.update(this.state, dt);
     this.knockables.update(this.state, dt);
     this.bird.update(this.state.bird, dt);
-    this.house.update(dt);
     this.hud.update(this.state);
     this.mischiefList.update(this.state);
     if (this.player !== null) {
@@ -376,7 +409,6 @@ class Game implements GameHooks {
     this.sounds.setPurring(me !== null && me.napping && this.state.phase === "playing");
     const focus = this.player === null ? this.center : this.state.cats[this.player].pos;
     this.followCamera.update(focus, dt);
-    this.stage.render(dt);
   }
 }
 
@@ -457,11 +489,13 @@ async function boot(): Promise<Game> {
     });
   });
   const bird = new BirdView(floor.bird);
+  const victory = await VictoryShow.load(cats, stage, [markers.object, bird.object]);
   stage.scene.add(
     house.object,
     markers.object,
     knockables.object,
     bird.object,
+    victory.object,
     cats.brother.object,
     cats.sister.object,
   );
@@ -481,6 +515,7 @@ async function boot(): Promise<Game> {
     markers,
     knockables,
     bird,
+    victory,
     {
       keyboard: new Keyboard(window),
       ability: new AbilityButton(element("swat-button", HTMLElement)),

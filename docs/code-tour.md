@@ -26,6 +26,7 @@ takes a state and the two cats' inputs and returns the next state. Everything el
 | `src/input/`   | Keyboard, tap-to-move, and the on-screen ability button.                               |
 | `src/ui/`      | The HTML overlay: scoreboard, mischief list, ability pill, select and result screens.  |
 | `src/audio/`   | Recorded cat voices and synthesized sound effects played through Web Audio.            |
+| `src/victory/` | The winner's scene behind the result card: four short films played in the house.       |
 | `src/play/`    | The fixed-step loop (`LocalMatch`) behind the `Match` interface the frame loop uses.   |
 | `src/net/`     | Room codes and host/guest sessions over Trystero. Game-agnostic; reusable as is.       |
 | `src/netplay/` | This game's online glue: wire decoders, host and guest matches, smoothing, the lobby.  |
@@ -61,6 +62,7 @@ its own file.
 | How a rug, floor or curtain looks             | Its pattern in `src/render/surfaceFloors.ts` or `surfaceFabrics.ts`      |
 | Light and shadow                              | `src/render/lighting.ts`                                                 |
 | Picture quality, fur depth                    | `[graphics]` in `config.toml`                                            |
+| A victory scene's timing, camera or path      | Its file in `src/victory/`                                               |
 | Online send rates, room code length           | `[net]` in `config.toml`                                                 |
 | How smooth or snappy online play feels        | `interpolation_delay_seconds` and `prediction_*` in `config.toml`        |
 | What crosses the wire                         | `src/netplay/wire.ts`, then bump `PROTOCOL_VERSION` in `protocol.ts`     |
@@ -114,9 +116,11 @@ thing and warns about failures, but never blocks a commit; CI is where a failure
 
 ## Play-testing by script
 
-In the browser console, `window.catsGame` exposes two helpers:
+In the browser console, `window.catsGame` exposes three helpers:
 
 - `catsGame.snapshot()` returns the current player and rules state.
 - `catsGame.fastForward(seconds, input)` runs the rules ahead with a fixed input, for example
   `catsGame.fastForward(5, { move: { x: 1, z: 0 }, swat: false, stealth: false })`. Solo games only; it does
   nothing while hosting or joining a friend's room.
+- `catsGame.playVictory(name)` shows a winner's scene without playing a round: `"tuna"`, `"sparrow"`, `"peek"` or
+  `"bathroom"`. Reload the page to get the menu back.
