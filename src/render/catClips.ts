@@ -1,4 +1,5 @@
 import type * as THREE from "three";
+import type { CatId } from "../sim/types";
 
 /** What a cat can be seen doing. Each is a clip of the same name in both cat models. */
 export const POSES = [
@@ -16,13 +17,28 @@ export const POSES = [
 
 export type Pose = (typeof POSES)[number];
 
-/** Clips that play through and hold their last frame; the rest loop. */
-export const PLAYED_ONCE: readonly Pose[] = ["leap", "swat"];
+/** Clips only the victory scenes use. Each cat has its own, in its own model. */
+export const ACTS = {
+  brother: ["claim", "claim_hold", "perch_notice", "perch_hold"],
+  sister: ["peek", "strut", "rub"],
+} as const satisfies Record<CatId, readonly string[]>;
 
-export function clipFor(clips: readonly THREE.AnimationClip[], pose: Pose): THREE.AnimationClip {
-  const clip = clips.find((candidate) => candidate.name === pose);
+export type Act = (typeof ACTS)[CatId][number];
+export type Clip = Pose | Act;
+
+/** Clips that play through and hold their last frame; the rest loop. */
+export const PLAYED_ONCE: ReadonlySet<Clip> = new Set<Clip>([
+  "leap",
+  "swat",
+  "claim",
+  "perch_notice",
+  "peek",
+]);
+
+export function clipFor(clips: readonly THREE.AnimationClip[], name: Clip): THREE.AnimationClip {
+  const clip = clips.find((candidate) => candidate.name === name);
   if (clip === undefined) {
-    throw new Error(`cat model has no ${pose} animation`);
+    throw new Error(`cat model has no ${name} animation`);
   }
   return clip;
 }

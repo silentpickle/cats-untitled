@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { headingVector } from "../sim/geometry";
 import type { CatId, CatSettings, CatState } from "../sim/types";
-import { PLAYED_ONCE, POSES, clipFor, restingPose, type Pose } from "./catClips";
+import { ACTS, PLAYED_ONCE, POSES, clipFor, restingPose, type Clip, type Pose } from "./catClips";
 import { Fur, type FurLook } from "./fur";
 import { NO_CONTACT_SHADOW } from "./effects";
 import { Leap } from "./leap";
@@ -73,10 +73,23 @@ const STRETCH = {
   bankEase: 12,
 } as const;
 
+/** The top of the skull between the ears, in the head bone's own frame. */
+const CROWN = { x: 0, y: 0.014, z: -0.044 } as const;
+
 const FULL_TURN = Math.PI + Math.PI;
 
 /** Height of whatever a cat would stand on at a spot in the house. */
 export type GroundAt = (x: number, z: number) => number;
+
+/** Where a cat stands in a scene: on the floor or on something, and which way it faces. */
+export interface Stand {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly facing: number;
+}
+
+type Actions = Record<Pose, THREE.AnimationAction> & Partial<Record<Clip, THREE.AnimationAction>>;
 
 /** Every material on the cat, each its own copy so one cat can fade without the other. */
 function ownMaterials(model: THREE.Object3D): THREE.MeshStandardMaterial[] {
@@ -110,6 +123,20 @@ function furryBody(model: THREE.Object3D): THREE.SkinnedMesh {
     throw new Error("cat model has no fur");
   }
   return body;
+}
+
+function holdAtEnd(action: THREE.AnimationAction): THREE.AnimationAction {
+  action.setLoop(THREE.LoopOnce, 1);
+  action.clampWhenFinished = true;
+  return action;
+}
+
+function headBone(model: THREE.Object3D): THREE.Object3D {
+  const head = model.getObjectByName("Head");
+  if (head === undefined) {
+    throw new Error("cat model has no head");
+  }
+  return head;
 }
 
 function gait(state: CatState, id: CatId, idleSeconds: number): Pose {
@@ -156,9 +183,9 @@ export class CatView {
   private readonly spring = new THREE.Group();
   private readonly body = new THREE.Group();
   private readonly mixer: THREE.AnimationMixer;
-  private readonly actions: Record<Pose, THREE.AnimationAction>;
+  private readonly actions: Actions;
   private readonly leap = new Leap();
-  private pose: Pose = "idle";
+  private pose: Clip = "idle";
   private swatting = false;
   private walkClock = 0;
   private lungeLeft = 0;
@@ -170,6 +197,7 @@ export class CatView {
   private idleSeconds = 0;
   private readonly materials: THREE.MeshStandardMaterial[];
   private readonly fur: Fur;
+  private readonly head: THREE.Object3D;
 
   constructor(
     private readonly id: CatId,
@@ -183,6 +211,7 @@ export class CatView {
     const look = LOOKS[id];
     this.body.scale.setScalar((look.height * settings.scale) / size.y);
     this.fur = new Fur(furryBody(model), look.fur);
+    this.head = headBone(model);
     this.body.add(model);
     this.spring.add(this.body);
     this.object.add(this.spring);
@@ -195,14 +224,13 @@ export class CatView {
     });
   }
 
-  private buildActions(clips: readonly THREE.AnimationClip[]): Record<Pose, THREE.AnimationAction> {
-    const actions = Object.fromEntries(
-      POSES.map((pose) => [pose, this.mixer.clipAction(clipFor(clips, pose))]),
-    ) as Record<Pose, THREE.AnimationAction>;
-    for (const pose of PLAYED_ONCE) {
-      actions[pose].setLoop(THREE.LoopOnce, 1);
-      actions[pose].clampWhenFinished = true;
-    }
+  private buildActions(clips: readonly THREE.AnimationClip[]): Actions {
+    const names: readonly Clip[] = [...POSES, ...ACTS[this.id]];
+    const entries = names.map((name) => {
+      const action = this.mixer.clipAction(clipFor(clips, name));
+      return [name, PLAYED_ONCE.has(name) ? holdAtEnd(action) : action] as const;
+    });
+    const actions = Object.fromEntries(entries) as Actions;
     actions.swat.timeScale = TUNING.swatPace;
     return actions;
   }
@@ -218,16 +246,42 @@ export class CatView {
     this.switchTo("swat");
   }
 
-  private switchTo(pose: Pose): void {
-    if (pose === this.pose) {
+  private switchTo(pose: Clip): void {
+    const next = this.actions[pose];
+    if (pose === this.pose || next === undefined) {
       return;
     }
-    const next = this.actions[pose];
     const previous = this.actions[this.pose];
     const fade = pose === "leap" || this.pose === "leap" ? TUNING.leapFade : TUNING.fade;
     this.pose = pose;
     next.reset().fadeIn(fade).play();
-    previous.fadeOut(fade);
+    previous?.fadeOut(fade);
+  }
+
+  /** Swaps the cat's left and right, for a clip that was made leaning the other way. */
+  set mirrored(on: boolean) {
+    this.object.scale.x = on ? -1 : 1;
+  }
+
+  /** The top of its head, in the house, as it is posed now. */
+  crown(out: THREE.Vector3): void {
+    this.object.updateWorldMatrix(true, true);
+    this.head.localToWorld(out.copy(CROWN));
+  }
+
+  /** Acts in a victory scene in place of following the game. */
+  perform(clip: Clip, at: Stand, dt: number): void {
+    this.swatting = false;
+    this.switchTo(clip);
+    this.actions.run.timeScale = TUNING.runPace;
+    this.mixer.update(dt);
+    this.object.position.set(at.x, at.y, at.z);
+    this.object.rotation.y = at.facing;
+    this.spring.position.set(0, 0, 0);
+    this.spring.rotation.set(0, 0, 0);
+    this.spring.scale.setScalar(1);
+    this.body.rotation.z = 0;
+    this.fade(false, true, dt);
   }
 
   /** `ownView` is true when the player is this cat's side of a stealth (she sees herself faintly). */

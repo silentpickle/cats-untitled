@@ -92,6 +92,22 @@ would bring the slowness back and the picture would flicker between the two. Ton
 because a filmic one crushes blacks and the cats lose their faces.
 See [quality](../src/render/quality.ts) and [effects](../src/render/effects.ts).
 
+## Victory scenes
+
+A win plays a short scene behind the result card: Aragorn claims a tin of tuna or bears a sparrow on his head;
+Arwen peeks over the big bed or strolls into an occupied bathroom. A tie keeps the plain card.
+
+- **In the house, not a separate stage.** The rooms, light, fur and shadows are already loaded, and the joke is that it
+  is their home. The camera gets a long lens from where the game's own camera would be, and its near plane cuts away
+  the wall, door or tub it looks through.
+- **Drawing only.** A scene starts when the round is over, reads no input and never touches the rules or the wire. Which
+  of the two plays comes from the winner's final score, which both players online already have.
+- **Clips where the body matters, code where the house does.** Poses that a real cat must get right (a paw on the lid,
+  a cheek along a shin) are clips in each cat's model. Paths, timing, the bird's flight and the camera are code.
+- **The cat plays the bathroom mirrored.** The rub clip leans to her left and the shin is on her right.
+
+See [the show](../src/victory/show.ts) and the scenes beside it.
+
 ## Audio startup and fallback
 
 Audio starts from a user gesture. The sound board creates or resumes the audio context, then

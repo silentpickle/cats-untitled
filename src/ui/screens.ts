@@ -81,11 +81,14 @@ export class Screens {
     );
     this.again.hidden = mode === "guest";
     this.leave.hidden = mode === "solo";
+    // A win plays a scene in the house, so the card moves to the bottom and lets it show.
+    this.result.classList.toggle("over-scene", winner !== "tie");
   }
 
   /** A message with only a way back to the menu, such as a lost connection. */
   showNotice(title: string, detail: string): void {
     this.show(title, detail);
+    this.result.classList.remove("over-scene");
     this.again.hidden = true;
     this.leave.hidden = false;
     this.leave.textContent = "Back to menu";
