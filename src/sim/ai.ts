@@ -176,19 +176,24 @@ function brotherInput(view: AiView): CatInput {
 
 // ---- Sister ----
 
-/** His swat is (nearly) ready and he is close enough to land it soon: time to vanish. */
+/** His swat is (nearly) ready. Never while he chases the bird: he cannot swat then. */
+function couldSwatSoon(brother: CatState): boolean {
+  return !brother.chasing && brother.swatCooldown <= SISTER_DANGER_COOLDOWN_SECONDS;
+}
+
+/** He could swat soon and is close enough to land it: time to vanish. */
 function shouldStealth(view: AiView): boolean {
   const { me, other, settings } = view;
   if (me.stealthCooldown > 0 || me.hidden) return false;
-  if (other.swatCooldown > SISTER_DANGER_COOLDOWN_SECONDS) return false;
+  if (!couldSwatSoon(other)) return false;
   return distance(me.pos, other.pos) <= settings.swat.range * SISTER_STEALTH_RANGE_FACTOR;
 }
 
-/** He is close, his swat is (nearly) ready, and he is walking at her. Never while she is unseen. */
+/** He is close, could swat soon, and is walking at her. Never while she is unseen. */
 function isThreatened(view: AiView): boolean {
   const { me, other } = view;
   if (me.stealthFor > 0) return false;
-  if (!other.moving || other.swatCooldown > SISTER_DANGER_COOLDOWN_SECONDS) return false;
+  if (!other.moving || !couldSwatSoon(other)) return false;
   if (distance(me.pos, other.pos) > SISTER_DANGER_METRES) return false;
   return dot(headingVector(other.facing), directionTo(other.pos, me.pos)) >= SISTER_CHASE_CONE_COS;
 }

@@ -112,6 +112,14 @@ describe("ai", () => {
     expect(length(think(resting, "sister").move)).toBeGreaterThan(0);
   });
 
+  it("sister_ignores_a_brother_busy_with_the_bird", () => {
+    const near = chasedTo(CLOSE_TO_COUCH);
+    const busy = think(withCat(near, "brother", { chasing: true }), "sister");
+    expect(think(near, "sister").stealth).toBe(true);
+    expect(busy.stealth).toBe(false);
+    expect(busy.move).toEqual(think(withCat(near, "brother", { moving: false }), "sister").move);
+  });
+
   it("stunned_ai_is_idle", () => {
     const stunned = withCat(quietGame(), "sister", { stunnedFor: 1 });
     expect(think(stunned, "sister")).toEqual({
