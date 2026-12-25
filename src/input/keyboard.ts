@@ -7,31 +7,33 @@ const DOWN = ["KeyS", "ArrowDown"];
 const SWAT = ["Space", "KeyE"];
 const HANDLED = new Set([...LEFT, ...RIGHT, ...UP, ...DOWN, ...SWAT]);
 
+/** Typing in a text box, or a browser shortcut such as Cmd+A. */
+function isForThePage(event: KeyboardEvent): boolean {
+  const shortcut = event.ctrlKey || event.metaKey || event.altKey;
+  return shortcut || event.target instanceof HTMLInputElement;
+}
+
 export class Keyboard {
   private readonly held = new Set<string>();
 
   constructor(target: Window) {
     target.addEventListener("keydown", (event) => {
-      this.press(event, true);
+      this.press(event);
     });
     target.addEventListener("keyup", (event) => {
-      this.press(event, false);
+      this.held.delete(event.code);
     });
     target.addEventListener("blur", () => {
       this.held.clear();
     });
   }
 
-  private press(event: KeyboardEvent, down: boolean): void {
-    if (!HANDLED.has(event.code)) {
+  private press(event: KeyboardEvent): void {
+    if (!HANDLED.has(event.code) || isForThePage(event)) {
       return;
     }
     event.preventDefault();
-    if (down) {
-      this.held.add(event.code);
-      return;
-    }
-    this.held.delete(event.code);
+    this.held.add(event.code);
   }
 
   private any(codes: readonly string[]): boolean {
