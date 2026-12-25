@@ -4,6 +4,7 @@ import { furnitureRect, platformHeightAt, toWorld } from "./toWorld";
 import { loadSettings } from "../config";
 import { buildNavGrid } from "../sim";
 import { buildField, fieldDistance } from "../sim/distanceField";
+import { distance } from "../sim/geometry";
 import { cellCenter } from "../sim/navGrid";
 import { CAT_IDS, type CatId, type Rect, type Vec2, type WorldDef } from "../sim/types";
 
@@ -69,6 +70,22 @@ describe("main floor world", () => {
     for (const pos of [world.spawn.brother, world.spawn.sister]) {
       expect(world.obstacles.filter((o) => inside(o.rect, pos))).toEqual([]);
     }
+  });
+
+  it("no_cat_starts_within_reach_of_a_knockable", () => {
+    const { knockRadius } = loadSettings().sim.mischief;
+    for (const item of world.knockables) {
+      for (const spawn of [world.spawn.brother, world.spawn.sister]) {
+        expect(distance(spawn, item.pos), item.id).toBeGreaterThan(knockRadius);
+      }
+    }
+  });
+
+  it("the_brother_can_walk_to_the_toy_mouse", () => {
+    const mouse = world.knockables.find((item) => item.id === "toy_mouse");
+    const walk = walkFromSpawn(world, "brother", mouse?.pos ?? { x: Infinity, z: Infinity });
+    expect(walk.route).toBeLessThan(Infinity);
+    expect(walk.gap).toBeLessThan(loadSettings().sim.mischief.knockRadius);
   });
 
   it("treats_are_clear_of_solid_furniture", () => {

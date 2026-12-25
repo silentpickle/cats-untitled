@@ -928,7 +928,7 @@ export const MAIN_FLOOR: HouseFloor = {
   knockables: [
     { id: "cup", name: "coffee cup", pos: { x: 1.75, z: 3.87 }, height: 0.95, look: "cup" },
     { id: "remote", name: "TV remote", pos: { x: 3.55, z: 1.5 }, height: 0.65, look: "remote" },
-    { id: "toy_mouse", name: "toy mouse", pos: { x: 5.6, z: 5.4 }, height: 0, look: "toy" },
+    { id: "toy_mouse", name: "toy mouse", pos: { x: 5.9, z: 4.6 }, height: 0, look: "toy" },
   ],
   mischief: [
     { id: "swat_arwen", label: "Swat Arwen", cat: "brother", goal: { kind: "swat" } },

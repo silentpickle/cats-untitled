@@ -253,16 +253,6 @@
     "by": "brother"
    },
    {
-    "kind": "knocked",
-    "knockableId": "toy_mouse",
-    "by": "brother"
-   },
-   {
-    "kind": "mischief",
-    "mischiefId": "bat_mouse",
-    "by": "brother"
-   },
-   {
     "kind": "treat",
     "treatId": "treat_kitchen",
     "by": "sister"
@@ -283,6 +273,16 @@
     "kind": "captured",
     "pointId": "food_bowl",
     "by": "sister"
+   },
+   {
+    "kind": "knocked",
+    "knockableId": "toy_mouse",
+    "by": "brother"
+   },
+   {
+    "kind": "mischief",
+    "mischiefId": "bat_mouse",
+    "by": "brother"
    },
    {
     "kind": "swat_missed",
@@ -450,7 +450,7 @@
     {
      "id": "toy_mouse",
      "knockedBy": "brother",
-     "resetIn": 17.983333333333732
+     "resetIn": 22.100000000000165
     }
    ],
    "mischief": [
@@ -972,7 +972,7 @@
     {
      "id": "toy_mouse",
      "knockedBy": "brother",
-     "resetIn": 17.983333333333732
+     "resetIn": 18.233333333333718
     }
    ],
    "mischief": [
