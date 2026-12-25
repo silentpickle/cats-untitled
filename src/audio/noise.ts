@@ -13,7 +13,7 @@ function whiteSample(random: Random): number {
   return random() * BIPOLAR_SPAN - 1;
 }
 
-export function clampAll(samples: Float32Array<ArrayBuffer>): Float32Array<ArrayBuffer> {
+function clampAll(samples: Float32Array<ArrayBuffer>): Float32Array<ArrayBuffer> {
   return samples.map((value) => Math.min(1, Math.max(-1, value)));
 }
 

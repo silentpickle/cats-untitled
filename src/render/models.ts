@@ -4,7 +4,7 @@ import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 const loader = new GLTFLoader();
 const cache = new Map<string, Promise<GLTF>>();
 
-export function assetUrl(path: string): string {
+function assetUrl(path: string): string {
   return `${import.meta.env.BASE_URL}assets/${path}`;
 }
 

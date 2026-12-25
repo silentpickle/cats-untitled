@@ -84,7 +84,7 @@ export interface WallDef {
 export type FloorMaterial =
   "carpet" | "tile" | "wood" | "concrete" | "stairwell" | "sunbeam" | "deck";
 
-export interface FloorAreaDef {
+interface FloorAreaDef {
   readonly rect: Rect;
   readonly material: FloorMaterial;
 }
@@ -103,7 +103,7 @@ export interface KnockablePlacement extends KnockableDef {
 }
 
 /** A place the bird lands, and how high off the floor (a table top, the cat tree). */
-export interface PerchPlacement {
+interface PerchPlacement {
   readonly pos: Vec2;
   readonly height: number;
 }

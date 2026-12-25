@@ -25,7 +25,7 @@ function onPoint(cat: CatState, def: NapPointDef, settings: Settings): boolean {
 }
 
 /** Sitting still on a nap point, and not stunned or fleeing. */
-export function isNapping(cat: CatState, world: WorldDef, settings: Settings): boolean {
+function isNapping(cat: CatState, world: WorldDef, settings: Settings): boolean {
   if (cat.moving || cat.stunnedFor > 0 || cat.fleeFor > 0) return false;
   return world.napPoints.some((def) => onPoint(cat, def, settings));
 }

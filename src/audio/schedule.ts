@@ -20,7 +20,7 @@ import type {
 /** Exponential ramps cannot reach zero; this is about -80 dB, inaudible. */
 export const SILENT = 0.0001;
 /** Sources keep running this long after their envelope ends, so the tail is never cut. */
-export const STOP_TAIL_SECONDS = 0.05;
+const STOP_TAIL_SECONDS = 0.05;
 /** An overtone dies away faster than its note, as on a bell. */
 const OVERTONE_RELEASE_SHARE = 0.5;
 
@@ -57,7 +57,7 @@ export interface ScheduledTone extends ScheduledTiming {
   readonly filter: ScheduledFilter | null;
 }
 
-export interface ScheduledNoise extends ScheduledTiming {
+interface ScheduledNoise extends ScheduledTiming {
   readonly kind: "noise";
   readonly filter: ScheduledFilter;
 }
@@ -120,7 +120,7 @@ export function expandPhrase(phrase: Phrase): ToneVoice[] {
   return phrase.notes.flatMap((note) => noteVoices(phrase, note));
 }
 
-export function partVoices(part: Part): readonly Voice[] {
+function partVoices(part: Part): readonly Voice[] {
   return part.kind === "phrase" ? expandPhrase(part) : [part];
 }
 

@@ -18,7 +18,7 @@ function downhill(grid: WalkGrid, field: DistanceField, index: number): number {
 }
 
 /** True when every point sampled along a→b (every half cell) lies in a walkable cell. */
-export function clearLine(grid: WalkGrid, a: Vec2, b: Vec2): boolean {
+function clearLine(grid: WalkGrid, a: Vec2, b: Vec2): boolean {
   const samples = Math.ceil(distance(a, b) / (grid.cellSize * HALF));
   const delta = sub(b, a);
   for (let i = 1; i <= samples; i++) {

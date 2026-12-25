@@ -99,7 +99,7 @@ export class Screens {
   }
 }
 
-export function resultTitle(player: CatId, winner: CatId | "tie"): string {
+function resultTitle(player: CatId, winner: CatId | "tie"): string {
   if (winner === "tie") {
     return "A tie!";
   }

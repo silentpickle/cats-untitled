@@ -263,7 +263,6 @@ export class GuestSession<State, Input, Welcome> {
 
   constructor(private readonly options: GuestOptions<State, Welcome>) {
     this.room = options.room;
-    this.room.onPeerJoin(() => undefined);
     this.room.onPeerLeave((peer) => {
       this.forget(peer);
     });

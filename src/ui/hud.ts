@@ -6,7 +6,7 @@ const SECONDS_PER_MINUTE = 60;
 const SECOND_DIGITS = 2;
 const TOAST_MS = 1600;
 
-export function clockText(secondsLeft: number): string {
+function clockText(secondsLeft: number): string {
   const whole = Math.max(0, Math.ceil(secondsLeft));
   const minutes = Math.floor(whole / SECONDS_PER_MINUTE);
   const seconds = String(whole % SECONDS_PER_MINUTE).padStart(SECOND_DIGITS, "0");

@@ -20,7 +20,7 @@ const MULBERRY = {
 } as const;
 
 /** Same seed, same picture: every load of the house looks the same. */
-export function seeded(seed: number): Rand {
+function seeded(seed: number): Rand {
   let state = seed;
   return () => {
     state = (state + MULBERRY.step) | 0;

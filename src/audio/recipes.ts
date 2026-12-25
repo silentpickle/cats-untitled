@@ -71,7 +71,7 @@ export interface PhraseNote {
 }
 
 /** A quieter partial above each note, for a bell-like shine. */
-export interface Overtone {
+interface Overtone {
   readonly ratio: number;
   readonly level: number;
 }

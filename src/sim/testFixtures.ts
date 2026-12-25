@@ -53,13 +53,13 @@ export const COUCH: Rect = { minX: 1, minZ: 7, maxX: 3, maxZ: 8 };
 export const TABLE: Rect = { minX: 8.5, minZ: 2, maxX: 9.5, maxZ: 3 };
 
 export const SUN: Vec2 = { x: 2, z: 2 };
-export const RUG: Vec2 = { x: 3, z: 5 };
-export const LAP: Vec2 = { x: 7.5, z: 8.5 };
+const RUG: Vec2 = { x: 3, z: 5 };
+const LAP: Vec2 = { x: 7.5, z: 8.5 };
 export const BED: Vec2 = { x: 10.5, z: 8 };
 export const BOWL: Vec2 = { x: 10.5, z: 1 };
 
 export const FISH: Vec2 = { x: 6, z: 7.5 };
-export const MOUSE: Vec2 = { x: 4, z: 1 };
+const MOUSE: Vec2 = { x: 4, z: 1 };
 
 export const TEST_WORLD: WorldDef = {
   bounds: BOUNDS,

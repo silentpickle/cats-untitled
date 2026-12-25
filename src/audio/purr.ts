@@ -76,7 +76,7 @@ export function startPurr(ctx: BaseAudioContext, output: AudioNode, noise: Audio
 }
 
 /** The recorded purr is louder per sample than the noise purr, so it sits at its own level. */
-export const SAMPLE_PURR_LEVEL = 0.28;
+const SAMPLE_PURR_LEVEL = 0.28;
 
 /** The recorded purr: one breath cycle looped, with the same fade in and out as the noise purr. */
 export function startSamplePurr(ctx: BaseAudioContext, output: AudioNode, loop: AudioBuffer): Purr {

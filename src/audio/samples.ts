@@ -5,14 +5,14 @@
 import type { SoundName } from "./recipes";
 import { chain } from "./voices";
 
-export const SAMPLE_FILES = {
+const SAMPLE_FILES = {
   meow_brother: "meow_brother.wav",
   meow_sister: "meow_sister.wav",
   startled: "hiss.wav",
   purr: "purr_loop.wav",
 } as const;
 
-export type SampleName = keyof typeof SAMPLE_FILES;
+type SampleName = keyof typeof SAMPLE_FILES;
 export type SampleBank = Partial<Record<SampleName, AudioBuffer>>;
 export type SampleLoader = (ctx: BaseAudioContext) => Promise<SampleBank>;
 
@@ -37,7 +37,7 @@ export type OneShotSample = keyof typeof ONE_SHOT_SAMPLES;
 const SOUND_DIR = `${import.meta.env.BASE_URL}assets/sounds/`;
 
 /** A sound file the server would not hand over. */
-export class SampleLoadError extends Error {}
+class SampleLoadError extends Error {}
 
 export function isOneShotSample(name: SoundName): name is OneShotSample {
   return name in ONE_SHOT_SAMPLES;

@@ -146,7 +146,7 @@ function simSettings(root: Table): Settings {
   };
 }
 
-export function parseSettings(text: string): AppSettings {
+function parseSettings(text: string): AppSettings {
   const root: unknown = parse(text);
   if (!isTable(root)) {
     throw new Error("config.toml: not a table");

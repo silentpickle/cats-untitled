@@ -14,10 +14,6 @@ function parentOf(i: number): number {
 export class MinHeap {
   private readonly items: HeapItem[] = [];
 
-  get size(): number {
-    return this.items.length;
-  }
-
   push(item: HeapItem): void {
     this.items.push(item);
     this.siftUp(this.items.length - 1);

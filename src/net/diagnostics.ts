@@ -13,7 +13,7 @@ import type { NetTrouble, RelayCount } from "./room";
  *    directly; only a TURN relay helps.
  */
 
-export type CandidateKind = "host" | "srflx" | "prflx" | "relay";
+type CandidateKind = "host" | "srflx" | "prflx" | "relay";
 
 /** One ICE candidate, as far as troubleshooting cares. */
 export interface Candidate {

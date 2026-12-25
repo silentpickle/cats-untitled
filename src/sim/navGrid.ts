@@ -2,9 +2,9 @@ import type { Rect, Vec2 } from "./types";
 import { HALF, circleOverlapsRect, clamp, distance } from "./geometry";
 
 /** Side of one nav cell, metres. */
-export const NAV_CELL_SIZE = 0.25;
+const NAV_CELL_SIZE = 0.25;
 /** Extra gap kept between a walkable cell centre and the nearest blocker, metres. */
-export const NAV_CLEARANCE = 0.05;
+const NAV_CLEARANCE = 0.05;
 /** Returned by cell searches that find nothing. */
 export const NOT_FOUND = -1;
 
@@ -43,11 +43,11 @@ const DIAGONAL: readonly Offset[] = [
   { dc: -1, dr: -1 },
 ];
 
-export function colOf(grid: WalkGrid, index: number): number {
+function colOf(grid: WalkGrid, index: number): number {
   return index % grid.cols;
 }
 
-export function rowOf(grid: WalkGrid, index: number): number {
+function rowOf(grid: WalkGrid, index: number): number {
   return Math.floor(index / grid.cols);
 }
 

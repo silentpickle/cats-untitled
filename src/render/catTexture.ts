@@ -33,7 +33,7 @@ function isPink(c: Rgb): boolean {
   return redLeads && brightness(c) > LIMITS.pinkBrightness;
 }
 
-export function blackCatColor(c: Rgb): Rgb {
+function blackCatColor(c: Rgb): Rgb {
   if (isPink(c)) {
     return c;
   }

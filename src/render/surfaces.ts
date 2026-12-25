@@ -14,7 +14,7 @@ import {
 import { carpet, concrete, deck, granite, grass, hardwood, tile } from "./surfaceFloors";
 
 /** Which faces of a box carry the pattern; the rest take the edge colour. */
-export type SurfaceFaces = "top" | "front" | "all";
+type SurfaceFaces = "top" | "front" | "all";
 
 export interface SurfaceDef {
   readonly width: number;

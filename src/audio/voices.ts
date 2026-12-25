@@ -16,11 +16,7 @@ const RAMPS: Readonly<Record<Curve, Ramp>> = {
   exponential: (param, value, time) => param.exponentialRampToValueAtTime(value, time),
 };
 
-export function applyPoints(
-  param: AudioParam,
-  points: readonly AutomationPoint[],
-  when: number,
-): void {
+function applyPoints(param: AudioParam, points: readonly AutomationPoint[], when: number): void {
   for (const point of points) RAMPS[point.curve](param, point.value, when + point.at);
 }
 
@@ -67,7 +63,7 @@ function voiceNodes(rig: Rig, voice: ScheduledVoice, when: number): AudioNode[] 
 }
 
 /** Starts one voice at `when` and tears its nodes down once it has stopped. */
-export function playVoice(rig: Rig, voice: ScheduledVoice, when: number): void {
+function playVoice(rig: Rig, voice: ScheduledVoice, when: number): void {
   const source = makeSource(rig, voice, when);
   const nodes = [source, ...voiceNodes(rig, voice, when)];
   chain(nodes, rig.output);

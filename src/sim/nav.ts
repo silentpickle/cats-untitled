@@ -12,7 +12,6 @@ import { rectCenter } from "./geometry";
  * Build once per cat per world with `buildNavGrid`; it never changes during a round.
  */
 export interface NavGrid extends WalkGrid {
-  readonly cat: CatId;
   readonly toNapPoint: ReadonlyMap<string, DistanceField>;
   readonly toTreat: ReadonlyMap<string, DistanceField>;
   readonly toHideSpot: ReadonlyMap<string, DistanceField>;
@@ -32,7 +31,6 @@ export function buildNavGrid(world: WorldDef, cat: CatId, settings: Settings): N
   const hideSpots = world.hideSpots.map((s) => ({ id: s.id, pos: rectCenter(s.rect) }));
   return {
     ...grid,
-    cat,
     toNapPoint: fieldsTo(grid, world.napPoints),
     toTreat: fieldsTo(grid, world.treatSpawns),
     toHideSpot: fieldsTo(grid, hideSpots),

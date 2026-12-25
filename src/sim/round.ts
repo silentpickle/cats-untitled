@@ -2,7 +2,7 @@ import type { CatId, GameState } from "./types";
 import type { StepContext } from "./context";
 import { countDown, withEvents } from "./stateOps";
 
-export function winnerOf(state: GameState): CatId | "tie" {
+function winnerOf(state: GameState): CatId | "tie" {
   const { brother, sister } = state.cats;
   if (brother.score === sister.score) return "tie";
   return brother.score > sister.score ? "brother" : "sister";

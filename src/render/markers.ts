@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { NapPointPlacement } from "../house/types";
 import type { CatId, GameState, NapPointState, TreatSpawnDef, Vec2 } from "../sim/types";
 
-export const CAT_COLORS: Record<CatId, number> = { brother: 0xffa63d, sister: 0x5fd0ff };
+const CAT_COLORS: Record<CatId, number> = { brother: 0xffa63d, sister: 0x5fd0ff };
 const NEUTRAL = 0xffffff;
 
 const RING = {

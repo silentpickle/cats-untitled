@@ -24,7 +24,7 @@ const MS_PER_SECOND = 1000;
  * The host's clock for stamping snapshots, in seconds. The page clock rather than the round's, because it
  * keeps rising across rounds: the guest drops any snapshot that is not newer than the last.
  */
-export function pageSeconds(): number {
+function pageSeconds(): number {
   return performance.now() / MS_PER_SECOND;
 }
 

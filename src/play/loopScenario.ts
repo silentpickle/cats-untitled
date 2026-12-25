@@ -12,7 +12,7 @@ const STEPS_PER_SECOND = 60;
 export const SIM_STEP = 1 / STEPS_PER_SECOND;
 
 /** What a loop under test has to offer: advance by a frame, report the events, expose the state. */
-export interface LoopUnderTest {
+interface LoopUnderTest {
   advance(dt: number, mine: () => CatInput): readonly GameEvent[];
   readonly state: GameState;
 }
