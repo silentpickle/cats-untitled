@@ -143,6 +143,7 @@ export class HostSession<State, Input> {
   private guest: string | null = null;
   private input: Input | null = null;
   private inputSeq = NO_SEQ;
+  private inputListener: (input: Input) => void = () => undefined;
   private readonly room: NetRoom;
 
   constructor(private readonly options: HostOptions<Input>) {
@@ -157,7 +158,7 @@ export class HostSession<State, Input> {
       this.onControl(decodeControl(raw), from);
     });
     this.room.channel(INPUT).onMessage((raw, from) => {
-      this.onInput(raw, from);
+      this.receiveInput(raw, from);
     });
   }
 
@@ -167,6 +168,11 @@ export class HostSession<State, Input> {
 
   onStatus(listener: (status: SessionStatus) => void): void {
     this.status.listen(listener);
+  }
+
+  /** Called for every input accepted, so a press released before the next `latestInput()` is still seen. */
+  onInput(listener: (input: Input) => void): void {
+    this.inputListener = listener;
   }
 
   /** The guest's most recent input, or null before the first one arrives or after the guest left. */
@@ -220,7 +226,7 @@ export class HostSession<State, Input> {
   }
 
   /** Takes an input only when it is newer than the one held and decodes; otherwise keeps the last. */
-  private onInput(raw: unknown, from: string): void {
+  private receiveInput(raw: unknown, from: string): void {
     const envelope = from === this.guest ? decodeInputEnvelope(raw) : null;
     if (envelope === null || envelope.seq <= this.inputSeq) {
       return;
@@ -231,6 +237,7 @@ export class HostSession<State, Input> {
     }
     this.input = input;
     this.inputSeq = envelope.seq;
+    this.inputListener(input);
   }
 
   private forget(peer: string): void {

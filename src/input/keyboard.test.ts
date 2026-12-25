@@ -59,4 +59,26 @@ describe("Keyboard", () => {
     key("keyup", "KeyD", new FakeInput());
     expect(keyboard.move()).toEqual({ x: 0, z: 0 });
   });
+
+  it("ability_tap_shorter_than_a_frame_counts_once", () => {
+    const { keyboard, key } = setup();
+    key("keydown", "Space");
+    key("keyup", "Space");
+    expect(keyboard.takePress()).toBe(true);
+    expect(keyboard.takePress()).toBe(false);
+  });
+
+  it("held_ability_key_keeps_pressing", () => {
+    const { keyboard, key } = setup();
+    key("keydown", "KeyE");
+    expect([keyboard.takePress(), keyboard.takePress()]).toEqual([true, true]);
+  });
+
+  it("forgotten_tap_does_not_fire_later", () => {
+    const { keyboard, key } = setup();
+    key("keydown", "Space");
+    key("keyup", "Space");
+    keyboard.forgetPress();
+    expect(keyboard.takePress()).toBe(false);
+  });
 });

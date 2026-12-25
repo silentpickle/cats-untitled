@@ -214,6 +214,7 @@ class Game implements GameHooks {
     this.mischiefList.show(cat, this.world.mischief);
     this.sounds.unlock();
     this.sounds.play(MEOWS[cat]);
+    this.controls.keyboard.forgetPress();
     this.controls.ability.label(cat === "brother" ? "Swat" : "Stealth", cat);
     this.clearGoal();
   }
@@ -277,7 +278,9 @@ class Game implements GameHooks {
   }
 
   private playerInput(player: CatId): CatInput {
-    const ability = this.controls.keyboard.swat() || this.controls.ability.takePress();
+    const key = this.controls.keyboard.takePress();
+    const button = this.controls.ability.takePress();
+    const ability = key || button;
     return { move: this.playerMove(player), swat: ability, stealth: ability };
   }
 

@@ -7,12 +7,22 @@ import type { CatsHost } from "./protocol";
 /**
  * The other cat's input on the host: whatever the guest last sent. Before the first input it stands
  * still; once the guest has left, `fallback` (the computer) takes over so the round can finish.
+ * Inputs can arrive bunched, so an ability press is held until one step has used it.
  */
 export function remoteRival(link: CatsHost, fallback: RivalInput): RivalInput {
+  let swat = false;
+  let stealth = false;
+  link.onInput((input) => {
+    swat ||= input.swat;
+    stealth ||= input.stealth;
+  });
   return (state) => {
     const input = link.latestInput();
     if (input !== null) {
-      return input;
+      const pressed = { ...input, swat: swat || input.swat, stealth: stealth || input.stealth };
+      swat = false;
+      stealth = false;
+      return pressed;
     }
     return link.state === "left" ? fallback(state) : IDLE_INPUT;
   };

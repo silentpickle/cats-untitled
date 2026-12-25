@@ -176,6 +176,17 @@ describe("online match", () => {
     expect(rival(createGame(world, sim))).toEqual(IDLE_INPUT);
   });
 
+  it("keeps a tap that is let go before the host's next step", async () => {
+    const { hostLink, guestLink } = await connectedPair();
+    const rival = remoteRival(hostLink, () => FALLBACK);
+    const state = createGame(world, sim);
+    guestLink.sendInput({ ...EAST, swat: true });
+    guestLink.sendInput(EAST);
+    await settle();
+    expect(rival(state)).toEqual({ ...EAST, swat: true });
+    expect(rival(state)).toEqual(EAST);
+  });
+
   it("hands the guest's cat to the computer when the guest leaves", async () => {
     const { hostLink, guestLink } = await connectedPair();
     guestLink.sendInput(EAST);
