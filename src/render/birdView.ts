@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { BirdPathPlacement } from "../house/types";
 import { easeShare } from "../sim/geometry";
-import type { BirdState } from "../sim/types";
+import type { BirdPhase, BirdState } from "../sim/types";
 
 /** A house sparrow: brown back, pale belly, a short dark beak. Metres. */
 const LOOK = {
@@ -90,7 +90,7 @@ export class BirdView {
   private readonly wings: readonly THREE.Group[];
   private clock = 0;
   private departing = 0;
-  private wasIn = false;
+  private phase: BirdPhase = "away";
   private readonly last = new THREE.Vector2();
 
   constructor(private readonly path: BirdPathPlacement | undefined) {
@@ -103,13 +103,13 @@ export class BirdView {
 
   update(bird: BirdState, dt: number): void {
     this.clock += dt;
-    const inside = bird.phase !== "away";
-    if (!inside) {
-      this.depart(dt);
+    const before = this.phase;
+    this.phase = bird.phase;
+    if (bird.phase === "away") {
+      this.depart(before, dt);
       return;
     }
-    if (!this.wasIn) this.arrive(bird);
-    this.wasIn = true;
+    if (before === "away") this.arrive(bird);
     this.object.visible = true;
     this.face(bird, dt);
     this.object.position.x = bird.pos.x;
@@ -124,10 +124,9 @@ export class BirdView {
     this.last.set(bird.pos.x, bird.pos.z);
   }
 
-  /** After it goes out the door it keeps climbing for a moment, then is gone. */
-  private depart(dt: number): void {
-    if (this.wasIn) this.departing = MOTION.departSeconds;
-    this.wasIn = false;
+  /** After it goes out the door it keeps climbing for a moment. A dropped round just removes it. */
+  private depart(before: BirdPhase, dt: number): void {
+    if (before === "leaving") this.departing = MOTION.departSeconds;
     this.departing = Math.max(0, this.departing - dt);
     this.object.visible = this.departing > 0;
     if (!this.object.visible) return;
