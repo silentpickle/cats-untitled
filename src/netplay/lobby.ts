@@ -1,5 +1,6 @@
 import { normalizeRoomCode } from "../net";
 import { isCatId, type CatId } from "../sim/types";
+import { copyToClipboard } from "../ui/clipboard";
 import { element } from "../ui/dom";
 
 const COPIED_MS = 1500;
@@ -123,18 +124,17 @@ export class Lobby {
     this.handlers.onJoin(code);
   }
 
-  /** The clipboard can refuse (no permission, insecure page); then show the text to copy by hand. */
+  /** When the clipboard is not available, shows the text to copy by hand. */
   private copyText(text: string, button: HTMLButtonElement, label: string): void {
-    navigator.clipboard.writeText(text).then(
-      () => {
-        button.textContent = "Copied!";
-        window.setTimeout(() => {
-          button.textContent = label;
-        }, COPIED_MS);
-      },
-      () => {
+    void copyToClipboard(text).then((copied) => {
+      if (!copied) {
         this.say(text);
-      },
-    );
+        return;
+      }
+      button.textContent = "Copied!";
+      window.setTimeout(() => {
+        button.textContent = label;
+      }, COPIED_MS);
+    });
   }
 }
