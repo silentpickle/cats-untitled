@@ -47,7 +47,7 @@ export const browserProbe: MakeProbe = (iceServers) => {
  * Gathers candidates for up to `timeoutMs`, then summarizes them. Rejects only if the browser refuses to
  * start (WebRTC disabled); the caller reports that as "blocked".
  */
-export function checkNetwork(
+export async function checkNetwork(
   iceServers: readonly RTCIceServer[],
   timeoutMs: number,
   makeProbe: MakeProbe = browserProbe,

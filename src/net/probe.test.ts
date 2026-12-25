@@ -70,4 +70,15 @@ describe("checkNetwork", () => {
     await expect(checkNetwork(ICE, TIMEOUT_MS, fake.make)).rejects.toThrow("disabled");
     expect(fake.closed()).toBe(true);
   });
+
+  it("rejects when the browser has no WebRTC at all", async () => {
+    const missing: MakeProbe = () => {
+      throw new Error("RTCPeerConnection is not defined");
+    };
+    let pending: Promise<unknown> = Promise.resolve();
+    expect(() => {
+      pending = checkNetwork(ICE, TIMEOUT_MS, missing);
+    }).not.toThrow();
+    await expect(pending).rejects.toThrow("not defined");
+  });
 });
