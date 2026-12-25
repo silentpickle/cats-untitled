@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { KnockableLook, KnockablePlacement } from "../house/types";
+import { easeShare } from "../sim/geometry";
 import type { GameState } from "../sim/types";
 
 const LOOKS: Record<KnockableLook, { w: number; h: number; d: number; color: number }> = {
@@ -45,7 +46,7 @@ export class KnockableViews {
   }
 
   update(state: GameState, dt: number): void {
-    const blend = 1 - Math.exp(-FALL.ease * dt);
+    const blend = easeShare(FALL.ease, dt);
     for (const item of state.knockables) {
       const view = this.views.get(item.id);
       if (view === undefined) {

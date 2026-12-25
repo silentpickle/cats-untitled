@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CatId, GameEvent, GameState, Vec2 } from "./types";
 import { CAT_IDS } from "./types";
 import { aiInput } from "./ai";
-import { buildNavGrid } from "./nav";
+import { buildNavs } from "./nav";
 import { blockersFor, overlapsAny } from "./movement";
 import { HALF, directionTo, dot, length, rectCenter } from "./geometry";
 import {
@@ -18,10 +18,7 @@ import {
   withCat,
 } from "./testFixtures";
 
-const NAV = {
-  brother: buildNavGrid(TEST_WORLD, "brother", TEST_SETTINGS),
-  sister: buildNavGrid(TEST_WORLD, "sister", TEST_SETTINGS),
-};
+const NAV = buildNavs(TEST_WORLD, TEST_SETTINGS);
 
 const SOAK_STEPS_PER_SECOND = 30;
 const SOAK_DT = 1 / SOAK_STEPS_PER_SECOND;

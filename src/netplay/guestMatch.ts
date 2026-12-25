@@ -1,15 +1,8 @@
 import { SendRate, SnapshotBuffer, type SnapshotInfo } from "../net";
 import type { Match } from "../play/localMatch";
 import { IDLE_INPUT } from "../sim";
-import type {
-  CatId,
-  CatInput,
-  CatState,
-  GameEvent,
-  GameState,
-  Settings,
-  WorldDef,
-} from "../sim/types";
+import { withCat } from "../sim/stateOps";
+import type { CatId, CatInput, GameEvent, GameState, Settings, WorldDef } from "../sim/types";
 import { interpolateState } from "./interpolate";
 import { OwnCatPredictor, type PredictOptions } from "./predict";
 import type { CatsGuest } from "./protocol";
@@ -24,10 +17,6 @@ export interface GuestSmoothing {
   readonly delaySeconds: number;
   readonly predict: PredictOptions;
   readonly inputsPerSecond: number;
-}
-
-function withCat(state: GameState, cat: CatState): GameState {
-  return { ...state, cats: { ...state.cats, [cat.id]: cat } };
 }
 
 /**

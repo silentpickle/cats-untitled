@@ -2,7 +2,7 @@
  * The purr: looped brown noise, low-passed, pulsed about 25 times a second, and swelled slowly as
  * if breathing. It fades in when it starts and out when it stops, so it never clicks.
  */
-import { chain, rampTo } from "./voices";
+import { chain, disconnectOnEnded, rampTo } from "./voices";
 
 export const PURR = {
   cutoffHz: 600,
@@ -96,12 +96,6 @@ export function stopPurr(ctx: BaseAudioContext, purr: Purr): void {
   rampTo(purr.fade.gain, 0, now, PURR.fadeOutSeconds);
   const stopAt = now + PURR.fadeOutSeconds + PURR.stopTailSeconds;
   const [first] = purr.sources;
-  first?.addEventListener(
-    "ended",
-    () => {
-      for (const node of purr.nodes) node.disconnect();
-    },
-    { once: true },
-  );
+  if (first !== undefined) disconnectOnEnded(first, purr.nodes);
   for (const node of purr.sources) node.stop(stopAt);
 }

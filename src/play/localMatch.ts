@@ -1,5 +1,4 @@
-import { aiInput, createGame, step, type NavGrid } from "../sim";
-import { IDLE_INPUT } from "../sim/stateOps";
+import { IDLE_INPUT, aiInput, createGame, step, type NavGrid } from "../sim";
 import type {
   CatId,
   CatInput,
@@ -24,10 +23,6 @@ export interface Match {
 
 /** Where the other cat's input comes from: the computer, or a friend over the network. */
 export type RivalInput = (state: GameState) => CatInput;
-
-export function otherCat(cat: CatId): CatId {
-  return cat === "brother" ? "sister" : "brother";
-}
 
 function justClaimed(state: GameState, cat: CatId): boolean {
   return state.events.some((event) => event.kind === "captured" && event.by === cat);

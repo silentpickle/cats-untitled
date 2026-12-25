@@ -1,22 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { aiInput, buildNavGrid, createGame } from "../sim";
-import { IDLE_INPUT } from "../sim/stateOps";
-import {
-  GOLDEN_FILE,
-  SIM_STEP as SCENARIO_STEP,
-  runLoopScenario,
-  scenarioWorld,
-} from "./loopScenario";
-import { LocalMatch, SIM_STEP, computerRival, otherCat } from "./localMatch";
+import { IDLE_INPUT, aiInput, buildNavs, createGame, otherCat } from "../sim";
+import { GOLDEN_FILE, runLoopScenario, scenarioWorld } from "./loopScenario";
+import { LocalMatch, SIM_STEP, computerRival } from "./localMatch";
 
 describe("LocalMatch", () => {
   /** The pinned record was made with a rival that never naps. */
   it("reproduces the pinned solo loop for both cats", async () => {
     const { world, settings } = scenarioWorld();
-    const navs = {
-      brother: buildNavGrid(world, "brother", settings),
-      sister: buildNavGrid(world, "sister", settings),
-    };
+    const navs = buildNavs(world, settings);
     const record = runLoopScenario((player) => {
       const rival = otherCat(player);
       return new LocalMatch(world, settings, player, (state) =>
@@ -25,19 +16,12 @@ describe("LocalMatch", () => {
     });
     await expect(JSON.stringify(record, null, 1)).toMatchFileSnapshot(GOLDEN_FILE);
   });
-
-  it("steps at the same rate as the pinned loop", () => {
-    expect(SIM_STEP).toBe(SCENARIO_STEP);
-  });
 });
 
 describe("computerRival", () => {
   it("computer_naps_after_its_own_claim_only", () => {
     const { world, settings } = scenarioWorld();
-    const navs = {
-      brother: buildNavGrid(world, "brother", settings),
-      sister: buildNavGrid(world, "sister", settings),
-    };
+    const navs = buildNavs(world, settings);
     const nap = settings.cats.sister.computerNapSeconds;
     const start = createGame(world, settings);
     const awake = aiInput(start, "sister", world, settings, navs.sister);

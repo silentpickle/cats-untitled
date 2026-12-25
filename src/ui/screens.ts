@@ -1,14 +1,10 @@
-import type { CatId, GameState } from "../sim/types";
+import { isCatId, type CatId, type GameState } from "../sim/types";
 import { element } from "./dom";
 
 const CAT_NAMES: Record<CatId, string> = { brother: "Aragorn", sister: "Arwen" };
 
 export function catName(cat: CatId): string {
   return CAT_NAMES[cat];
-}
-
-function isCatId(value: string | undefined): value is CatId {
-  return value === "brother" || value === "sister";
 }
 
 /** Who ran the round that just ended, which decides what the end screen offers. */

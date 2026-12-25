@@ -1,5 +1,5 @@
 import { normalizeRoomCode } from "../net";
-import type { CatId } from "../sim/types";
+import { isCatId, type CatId } from "../sim/types";
 import { element } from "../ui/dom";
 
 const COPIED_MS = 1500;
@@ -14,12 +14,8 @@ export interface LobbyHandlers {
 }
 
 const CHECK_LABEL = "Check my connection";
+const COPY_LINK_LABEL = "Copy invite link";
 const REPORT_LABEL = "Copy report";
-
-function hostCat(button: HTMLButtonElement): CatId | null {
-  const cat = button.dataset.host;
-  return cat === "brother" || cat === "sister" ? cat : null;
-}
 
 /** The "Play with a friend" screen: open a room as one cat, or type a friend's code. */
 export class Lobby {
@@ -43,8 +39,8 @@ export class Lobby {
   ) {
     for (const button of this.root.querySelectorAll<HTMLButtonElement>("button[data-host]")) {
       button.addEventListener("click", () => {
-        const cat = hostCat(button);
-        if (cat !== null) {
+        const cat = button.dataset.host;
+        if (isCatId(cat)) {
           handlers.onHost(cat);
         }
       });
@@ -54,7 +50,7 @@ export class Lobby {
       this.submitJoin();
     });
     this.copy.addEventListener("click", () => {
-      this.copyText(this.link, this.copy, "Copy invite link");
+      this.copyText(this.link, this.copy, COPY_LINK_LABEL);
     });
     this.check.addEventListener("click", () => {
       handlers.onCheckNetwork();
@@ -106,7 +102,7 @@ export class Lobby {
     this.wait.hidden = false;
     this.code.textContent = code;
     this.link = link;
-    this.copy.textContent = "Copy invite link";
+    this.copy.textContent = COPY_LINK_LABEL;
   }
 
   say(text: string): void {

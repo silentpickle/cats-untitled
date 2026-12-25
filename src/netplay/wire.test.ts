@@ -2,12 +2,11 @@ import { describe, expect, it } from "vitest";
 import { loadSettings } from "../config";
 import { MAIN_FLOOR } from "../house/mainFloor";
 import { toWorld } from "../house/toWorld";
-import { aiInput, buildNavGrid, createGame, step } from "../sim";
+import { aiInput, buildNavs, createGame, step } from "../sim";
+import { SIM_STEP } from "../play/localMatch";
 import type { GameEvent, GameState } from "../sim/types";
 import { decodeCatInput, decodeGameState } from "./wire";
 
-const STEPS_PER_SECOND = 60;
-const DT = 1 / STEPS_PER_SECOND;
 const SECONDS_TO_PLAY = 5;
 const UNIT_LENGTH = 1;
 const LENGTH_TOLERANCE_DIGITS = 9;
@@ -17,17 +16,14 @@ const SHORT_MOVE = { x: 0.3, z: -0.4 };
 function playedState(): GameState {
   const settings = loadSettings().sim;
   const world = toWorld(MAIN_FLOOR);
-  const navs = {
-    brother: buildNavGrid(world, "brother", settings),
-    sister: buildNavGrid(world, "sister", settings),
-  };
+  const navs = buildNavs(world, settings);
   let state = createGame(world, settings);
-  for (let i = 0; i < SECONDS_TO_PLAY * STEPS_PER_SECOND; i += 1) {
+  for (let i = 0; i < SECONDS_TO_PLAY / SIM_STEP; i += 1) {
     const inputs = {
       brother: aiInput(state, "brother", world, settings, navs.brother),
       sister: aiInput(state, "sister", world, settings, navs.sister),
     };
-    state = step(state, inputs, DT, world, settings);
+    state = step(state, inputs, SIM_STEP, world, settings);
   }
   return state;
 }

@@ -2,17 +2,15 @@ import { describe, expect, it } from "vitest";
 import { loadSettings } from "./config";
 import { MAIN_FLOOR } from "./house/mainFloor";
 import { toWorld } from "./house/toWorld";
-import { aiInput, buildNavGrid, createGame, step } from "./sim";
-import { IDLE_INPUT, otherCat } from "./sim/stateOps";
+import { SIM_STEP } from "./play/localMatch";
+import { IDLE_INPUT, aiInput, buildNavs, createGame, otherCat, step } from "./sim";
 import { CAT_IDS, type CatId, type CatInput, type GameState, type WorldDef } from "./sim/types";
 
-const STEPS_PER_SECOND = 60;
-const DT = 1 / STEPS_PER_SECOND;
 /** Metres each spawn is shifted between rounds, so the result is not one lucky opening. */
 const SPAWN_NUDGE = 0.5;
-/** Shifts of [brother x, brother z, sister x, sister z], in nudges. */
 /** Two nudges: the furthest an opening is shifted. */
 const FAR = 2;
+/** Shifts of [brother x, brother z, sister x, sister z], in nudges. */
 const OPENINGS: readonly (readonly number[])[] = [
   [0, 0, 0, 0],
   [1, 0, -1, 0],
@@ -51,10 +49,7 @@ function playRound(
   watch: (state: GameState) => void = () => undefined,
 ): GameState {
   const settings = loadSettings().sim;
-  const navs = {
-    brother: buildNavGrid(world, "brother", settings),
-    sister: buildNavGrid(world, "sister", settings),
-  };
+  const navs = buildNavs(world, settings);
   const wakesAt = settings.round.durationSeconds - LATE_START_SECONDS;
   const inputFor = (state: GameState, cat: CatId): CatInput =>
     cat === late && state.timeLeft > wakesAt
@@ -63,7 +58,7 @@ function playRound(
   let state = createGame(world, settings);
   while (state.phase === "playing") {
     const inputs = { brother: inputFor(state, "brother"), sister: inputFor(state, "sister") };
-    state = step(state, inputs, DT, world, settings);
+    state = step(state, inputs, SIM_STEP, world, settings);
     watch(state);
   }
   return state;

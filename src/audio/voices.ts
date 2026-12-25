@@ -32,6 +32,20 @@ export function chain(nodes: readonly AudioNode[], output: AudioNode): void {
   nodes.reduce((from, to) => from.connect(to)).connect(output);
 }
 
+/** Tears `nodes` down once `source` has stopped. */
+export function disconnectOnEnded(
+  source: AudioScheduledSourceNode,
+  nodes: readonly AudioNode[],
+): void {
+  source.addEventListener(
+    "ended",
+    () => {
+      for (const node of nodes) node.disconnect();
+    },
+    { once: true },
+  );
+}
+
 function makeFilter(ctx: BaseAudioContext, filter: ScheduledFilter, when: number): AudioNode {
   const node = ctx.createBiquadFilter();
   node.type = filter.kind;
@@ -67,13 +81,7 @@ function playVoice(rig: Rig, voice: ScheduledVoice, when: number): void {
   const source = makeSource(rig, voice, when);
   const nodes = [source, ...voiceNodes(rig, voice, when)];
   chain(nodes, rig.output);
-  source.addEventListener(
-    "ended",
-    () => {
-      for (const node of nodes) node.disconnect();
-    },
-    { once: true },
-  );
+  disconnectOnEnded(source, nodes);
   source.start(when + voice.start);
   source.stop(when + voice.stop);
 }

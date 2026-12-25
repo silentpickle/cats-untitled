@@ -7,8 +7,8 @@ import {
   type JoinRoom,
   type SessionStatus,
 } from "../net";
-import { LocalMatch, computerRival, otherCat, type Match } from "../play/localMatch";
-import type { NavGrid } from "../sim";
+import { LocalMatch, computerRival, type Match } from "../play/localMatch";
+import { otherCat, type NavGrid } from "../sim";
 import type { CatId, GameState, Settings, WorldDef } from "../sim/types";
 import { catName } from "../ui/screens";
 import { GuestMatch } from "./guestMatch";

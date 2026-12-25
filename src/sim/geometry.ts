@@ -51,6 +51,11 @@ export function clamp(value: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, value));
 }
 
+/** Share of a remaining gap closed in `dt` seconds at `rate` per second; the same at any frame rate. */
+export function easeShare(rate: number, dt: number): number {
+  return 1 - Math.exp(-rate * dt);
+}
+
 /** Replaces non-finite components with zero so bad input can never poison positions. */
 export function finiteVec(v: Vec2): Vec2 {
   return { x: Number.isFinite(v.x) ? v.x : 0, z: Number.isFinite(v.z) ? v.z : 0 };

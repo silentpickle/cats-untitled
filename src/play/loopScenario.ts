@@ -7,9 +7,7 @@ import { loadSettings } from "../config";
 import { MAIN_FLOOR } from "../house/mainFloor";
 import { toWorld } from "../house/toWorld";
 import { CAT_IDS, type CatId, type CatInput, type GameEvent, type GameState } from "../sim";
-
-const STEPS_PER_SECOND = 60;
-export const SIM_STEP = 1 / STEPS_PER_SECOND;
+import { SIM_STEP } from "./localMatch";
 
 /** What a loop under test has to offer: advance by a frame, report the events, expose the state. */
 interface LoopUnderTest {

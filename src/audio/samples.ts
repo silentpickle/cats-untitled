@@ -3,7 +3,7 @@
  * See `docs/DESIGN.md#audio-startup-and-fallback` and `docs/credits.md`.
  */
 import type { SoundName } from "./recipes";
-import { chain } from "./voices";
+import { chain, disconnectOnEnded } from "./voices";
 
 const SAMPLE_FILES = {
   meow_brother: "meow_brother.wav",
@@ -78,12 +78,6 @@ export function playSample(
   amp.gain.value = playback.level;
   const nodes = [source, amp];
   chain(nodes, output);
-  source.addEventListener(
-    "ended",
-    () => {
-      for (const node of nodes) node.disconnect();
-    },
-    { once: true },
-  );
+  disconnectOnEnded(source, nodes);
   source.start(when);
 }

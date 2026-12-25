@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { CameraSettings } from "../config";
+import { easeShare } from "../sim/geometry";
 import type { Rect, Vec2 } from "../sim/types";
 
 /**
@@ -48,7 +49,7 @@ export class FollowCamera {
       this.focus.copy(goal);
       this.placed = true;
     }
-    this.focus.lerp(goal, 1 - Math.exp(-this.settings.followLerp * dt));
+    this.focus.lerp(goal, easeShare(this.settings.followLerp, dt));
     this.camera.position.set(this.focus.x, height, this.focus.z + distance);
     this.camera.lookAt(this.focus);
   }

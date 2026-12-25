@@ -1,4 +1,13 @@
-import { ZERO, add, clampCircleInside, finiteVec, length, scale, sub } from "../sim/geometry";
+import {
+  ZERO,
+  add,
+  clampCircleInside,
+  easeShare,
+  finiteVec,
+  length,
+  scale,
+  sub,
+} from "../sim/geometry";
 import { blockersFor, moveOneCat, overlapsAny } from "../sim/movement";
 import type { CatId, CatState, Rect, Settings, Vec2, WorldDef } from "../sim/types";
 
@@ -45,11 +54,6 @@ function hostOverrides(cat: CatState): boolean {
 /** Negative or non-finite frame time counts as none. */
 function usableDt(dt: number): number {
   return Number.isFinite(dt) ? Math.max(0, dt) : 0;
-}
-
-/** Share of a remaining gap closed in `dt` seconds at `rate` per second; the same at any frame rate. */
-function blendFraction(rate: number, dt: number): number {
-  return 1 - Math.exp(-rate * dt);
 }
 
 /**
@@ -146,7 +150,7 @@ export class OwnCatPredictor {
    */
   private blendIn(dt: number): void {
     if (this.pose === null) return;
-    const part = scale(this.pending, blendFraction(this.options.blendPerSecond, dt));
+    const part = scale(this.pending, easeShare(this.options.blendPerSecond, dt));
     const applied = this.fits(add(this.pose.pos, part)) ? part : this.pending;
     this.pending = sub(this.pending, applied);
     this.shift(applied);
@@ -156,7 +160,7 @@ export class OwnCatPredictor {
   private follow(pose: Pose, dt: number, authoritative: CatState): Pose {
     this.pending = ZERO;
     const gap = sub(authoritative.pos, pose.pos);
-    const glide = add(pose.pos, scale(gap, blendFraction(this.options.blendPerSecond, dt)));
+    const glide = add(pose.pos, scale(gap, easeShare(this.options.blendPerSecond, dt)));
     const pos = length(gap) > this.options.snapMetres ? authoritative.pos : glide;
     return { pos, facing: authoritative.facing, moving: authoritative.moving };
   }

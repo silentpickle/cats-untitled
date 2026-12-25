@@ -12,6 +12,10 @@ export type CatId = "brother" | "sister";
 
 export const CAT_IDS: readonly CatId[] = ["brother", "sister"];
 
+export function isCatId(value: unknown): value is CatId {
+  return CAT_IDS.some((id) => id === value);
+}
+
 /** Axis-aligned rectangle on the floor. */
 export interface Rect {
   readonly minX: number;

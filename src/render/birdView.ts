@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { BirdPathPlacement } from "../house/types";
+import { easeShare } from "../sim/geometry";
 import type { BirdState } from "../sim/types";
 
 /** A house sparrow: brown back, pale belly, a short dark beak. Metres. */
@@ -83,10 +84,6 @@ function body(back: THREE.Material, belly: THREE.Material): THREE.Mesh[] {
   return parts;
 }
 
-function ease(rate: number, dt: number): number {
-  return 1 - Math.exp(-rate * dt);
-}
-
 /** The bird that sometimes follows Aragorn in: flaps between perches, sits with its wings folded. */
 export class BirdView {
   readonly object = new THREE.Group();
@@ -118,7 +115,7 @@ export class BirdView {
     this.object.position.x = bird.pos.x;
     this.object.position.z = bird.pos.z;
     const goal = this.heightFor(bird);
-    this.object.position.y += (goal - this.object.position.y) * ease(MOTION.heightEase, dt);
+    this.object.position.y += (goal - this.object.position.y) * easeShare(MOTION.heightEase, dt);
     this.flap(!bird.perched);
   }
 
@@ -154,7 +151,7 @@ export class BirdView {
       Math.sin(goal - this.object.rotation.y),
       Math.cos(goal - this.object.rotation.y),
     );
-    this.object.rotation.y += turn * ease(MOTION.turnEase, dt);
+    this.object.rotation.y += turn * easeShare(MOTION.turnEase, dt);
   }
 
   private flap(flying: boolean): void {

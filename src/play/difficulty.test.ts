@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildNavGrid } from "../sim";
+import { buildNavs, otherCat } from "../sim";
 import { CAT_IDS, type CatId, type Settings, type WorldDef } from "../sim/types";
 import { scenarioWorld } from "./loopScenario";
-import { LocalMatch, SIM_STEP, computerRival, otherCat } from "./localMatch";
+import { LocalMatch, SIM_STEP, computerRival } from "./localMatch";
 
 /** The stand-in for a casual player: this long to get going again after each claim, and no abilities. */
 const CASUAL_PAUSE_SECONDS = 3;
@@ -23,10 +23,7 @@ function shifted(world: WorldDef, cat: CatId, dx: number): WorldDef {
 }
 
 function playRound(world: WorldDef, settings: Settings, player: CatId): Record<CatId, number> {
-  const navs = {
-    brother: buildNavGrid(world, "brother", settings),
-    sister: buildNavGrid(world, "sister", settings),
-  };
+  const navs = buildNavs(world, settings);
   const rival = computerRival(world, settings, navs, otherCat(player));
   const casual = computerRival(world, withPause(settings, player), navs, player);
   const match = new LocalMatch(world, settings, player, rival);

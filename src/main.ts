@@ -27,8 +27,16 @@ import {
 import { Lobby } from "./netplay/lobby";
 import { Online, type GameHooks, type OnlineRound } from "./netplay/online";
 import { Troubleshooter, stunServers } from "./netplay/troubleshooter";
-import { LocalMatch, computerRival, otherCat, type Match } from "./play/localMatch";
-import { buildNavGrid, createGame, planWalk, walkInput, type NavGrid, type WalkGoal } from "./sim";
+import { LocalMatch, computerRival, type Match } from "./play/localMatch";
+import {
+  buildNavs,
+  createGame,
+  otherCat,
+  planWalk,
+  walkInput,
+  type NavGrid,
+  type WalkGoal,
+} from "./sim";
 import {
   CAT_IDS,
   type CatId,
@@ -465,10 +473,7 @@ async function boot(): Promise<Game> {
     cats.sister.object,
   );
 
-  const navs = {
-    brother: buildNavGrid(world, "brother", settings.sim),
-    sister: buildNavGrid(world, "sister", settings.sim),
-  };
+  const navs = buildNavs(world, settings.sim);
   const game = new Game(settings, floor, world, navs, stage, cats, markers, knockables, bird, {
     keyboard: new Keyboard(window),
     ability: new AbilityButton(element("swat-button", HTMLElement)),

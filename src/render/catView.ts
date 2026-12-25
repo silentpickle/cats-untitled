@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
+import { easeShare } from "../sim/geometry";
 import type { CatId, CatSettings, CatState } from "../sim/types";
 import { blackCatTexture } from "./catTexture";
 import { loadGltf } from "./models";
@@ -111,10 +112,6 @@ function shortestTurn(from: number, to: number): number {
   return diff;
 }
 
-function ease(rate: number, dt: number): number {
-  return 1 - Math.exp(-rate * dt);
-}
-
 /** One cat on screen: the model, its animations, and how it follows the game state. */
 export class CatView {
   readonly object = new THREE.Group();
@@ -224,9 +221,10 @@ export class CatView {
 
     this.object.position.x = state.pos.x;
     this.object.position.z = state.pos.z;
-    this.object.position.y += (groundHeight - this.object.position.y) * ease(TUNING.climbSpeed, dt);
+    this.object.position.y +=
+      (groundHeight - this.object.position.y) * easeShare(TUNING.climbSpeed, dt);
     const turn = shortestTurn(this.object.rotation.y, state.facing);
-    this.object.rotation.y += turn * ease(TUNING.turnSpeed, dt);
+    this.object.rotation.y += turn * easeShare(TUNING.turnSpeed, dt);
 
     this.settle(napping, dt);
     this.roll(state.moving, napping, dt);
@@ -245,7 +243,7 @@ export class CatView {
   private fade(unseen: boolean, ownView: boolean, dt: number): void {
     const ghost = ownView ? TUNING.ownGhost : TUNING.rivalGhost;
     const goal = unseen ? ghost : 1;
-    this.opacity += (goal - this.opacity) * ease(TUNING.ghostEase, dt);
+    this.opacity += (goal - this.opacity) * easeShare(TUNING.ghostEase, dt);
     const seeThrough = this.opacity < TUNING.solid;
     for (const material of this.materials) {
       // Three.js only notices a change to `transparent` when the material is flagged for rebuild.
@@ -259,7 +257,7 @@ export class CatView {
   private settle(napping: boolean, dt: number): void {
     const loafing = napping && this.id === "sister";
     const goal = this.baseScale.y * (loafing ? TUNING.loafSquash : 1);
-    this.body.scale.y += (goal - this.body.scale.y) * ease(TUNING.loafEase, dt);
+    this.body.scale.y += (goal - this.body.scale.y) * easeShare(TUNING.loafEase, dt);
   }
 
   /** The brother rolls his shoulders when he walks and sprawls on his side when he naps. */
@@ -282,7 +280,7 @@ export class CatView {
   private rest(napping: boolean, dt: number): number {
     const goal = napping ? TUNING.sprawlRoll : 0;
     const now = this.body.rotation.z;
-    return now + (goal - now) * ease(TUNING.sprawlEase, dt);
+    return now + (goal - now) * easeShare(TUNING.sprawlEase, dt);
   }
 }
 

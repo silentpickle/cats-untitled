@@ -14,7 +14,7 @@ import { decodeCatInput, decodeGameState } from "./wire";
 const SNAPSHOTS_PER_SECOND = 20;
 const INPUTS_PER_SECOND = 30;
 const FRAME = SIM_STEP;
-const SECOND_OF_FRAMES = 60;
+const SECOND_OF_FRAMES = Math.round(1 / SIM_STEP);
 const EAST: CatInput = { move: { x: 1, z: 0 }, swat: false, stealth: false };
 const FALLBACK: CatInput = { move: { x: 0, z: 1 }, swat: false, stealth: false };
 

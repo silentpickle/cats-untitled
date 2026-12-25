@@ -36,3 +36,11 @@ export function buildNavGrid(world: WorldDef, cat: CatId, settings: Settings): N
     toHideSpot: fieldsTo(grid, hideSpots),
   };
 }
+
+/** One nav grid per cat. */
+export function buildNavs(world: WorldDef, settings: Settings): Readonly<Record<CatId, NavGrid>> {
+  return {
+    brother: buildNavGrid(world, "brother", settings),
+    sister: buildNavGrid(world, "sister", settings),
+  };
+}

@@ -1,8 +1,6 @@
-import type { CatId, GameState, Settings, TreatState, Vec2 } from "./types";
-import { CAT_IDS } from "./types";
+import type { CatId, GameState, Settings, TreatState } from "./types";
 import type { StepContext } from "./context";
-import { distance } from "./geometry";
-import { addScore, countDown, withCat, withEvents } from "./stateOps";
+import { addScore, countDown, nearestCatInReach, withCat, withEvents } from "./stateOps";
 
 function tickTreat(treat: TreatState, dt: number): TreatState {
   if (treat.available) return treat;
@@ -13,15 +11,6 @@ function tickTreat(treat: TreatState, dt: number): TreatState {
 /** Rule: taken treats count down to respawning. */
 export function tickTreats(state: GameState, ctx: StepContext): GameState {
   return { ...state, treats: state.treats.map((t) => tickTreat(t, ctx.dt)) };
-}
-
-/** The non-stunned cat in pickup range nearest the treat; the brother wins an exact tie. */
-function taker(state: GameState, pos: Vec2, settings: Settings): CatId | undefined {
-  const reach = (id: CatId) => distance(state.cats[id].pos, pos);
-  const eligible = CAT_IDS.filter(
-    (id) => state.cats[id].stunnedFor === 0 && reach(id) <= settings.treats.pickupRadius,
-  );
-  return [...eligible].sort((a, b) => reach(a) - reach(b))[0];
 }
 
 function takeTreat(state: GameState, treatId: string, by: CatId, settings: Settings): GameState {
@@ -35,7 +24,7 @@ function takeTreat(state: GameState, treatId: string, by: CatId, settings: Setti
 function pickUp(state: GameState, treat: TreatState, ctx: StepContext): GameState {
   const def = ctx.world.treatSpawns.find((d) => d.id === treat.id);
   if (!treat.available || def === undefined) return state;
-  const by = taker(state, def.pos, ctx.settings);
+  const by = nearestCatInReach(state, def.pos, ctx.settings.treats.pickupRadius);
   return by === undefined ? state : takeTreat(state, treat.id, by, ctx.settings);
 }
 

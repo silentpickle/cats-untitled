@@ -1,6 +1,6 @@
 // What this game puts on the wire, on top of src/net's generic session.
 import type { GuestSession, HostSession } from "../net";
-import { CAT_IDS, type CatId, type CatInput, type GameState } from "../sim/types";
+import { isCatId, type CatId, type CatInput, type GameState } from "../sim/types";
 
 /**
  * Bump whenever GameState, CatInput or Welcome change shape, so a stale page and a fresh one refuse
@@ -17,8 +17,7 @@ export function decodeWelcome(raw: unknown): Welcome | null {
   if (typeof raw !== "object" || raw === null || !("cat" in raw)) {
     return null;
   }
-  const cat = CAT_IDS.find((id) => id === raw.cat);
-  return cat === undefined ? null : { cat };
+  return isCatId(raw.cat) ? { cat: raw.cat } : null;
 }
 
 export type CatsHost = HostSession<GameState, CatInput>;

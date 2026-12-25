@@ -7,8 +7,8 @@ import type {
   MischiefState,
 } from "./types";
 import type { StepContext } from "./context";
-import { distance } from "./geometry";
-import { addScore, otherCat, withCat, withEvents } from "./stateOps";
+import { isTeasing } from "./hide";
+import { addScore, withCat, withEvents } from "./stateOps";
 
 type GoalOf<K extends MischiefGoal["kind"]> = Extract<MischiefGoal, { kind: K }>;
 
@@ -23,12 +23,6 @@ type Checker<K extends MischiefGoal["kind"]> = (
 
 function happened(state: GameState, match: (event: GameEvent) => boolean): number {
   return state.events.some(match) ? 1 : 0;
-}
-
-function isTeasing(state: GameState, cat: CatId, ctx: StepContext): boolean {
-  const me = state.cats[cat];
-  const rival = state.cats[otherCat(cat)];
-  return me.hidden && distance(me.pos, rival.pos) <= ctx.settings.hide.teaseRange;
 }
 
 /** One small check per kind of goal. */
