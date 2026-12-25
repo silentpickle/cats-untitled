@@ -7,7 +7,7 @@ score. Play the computer, or send a friend a room code and play each other. Noth
 ```bash
 pnpm install
 pnpm dev      # play locally
-pnpm check    # types, lint, format, tests
+pnpm check    # types, lint, dead code, format, tests
 pnpm build    # static site in dist/
 ```
 

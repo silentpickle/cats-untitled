@@ -1,0 +1,7 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // src/net is copied whole into other projects, so everything its barrel offers counts as used.
+  "entry": ["src/net/index.ts"],
+  // Installed on the machine and the CI image, not through npm.
+  "ignoreBinaries": ["shellcheck"],
+}

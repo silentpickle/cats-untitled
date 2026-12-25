@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check": "pnpm typecheck && pnpm lint && pnpm lint:shell && pnpm format:check && pnpm test",
+    "check": "pnpm typecheck && pnpm lint && pnpm lint:shell && pnpm lint:dead && pnpm format:check && pnpm test",
+    "lint:dead": "knip",
     "lint:shell": "shellcheck --severity=style .githooks/pre-commit"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "@eslint/js": "^10.0.1",
     "@types/three": "^0.187.0",
     "eslint": "^10.15.0",
+    "knip": "^6.58.0",
     "prettier": "^3.10.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2",

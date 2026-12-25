@@ -97,9 +97,11 @@ animation for what the cat is doing, and handles the swat lunge and the stealth 
 pnpm check
 ```
 
-This runs the type checker, ESLint, shellcheck, Prettier and the tests. The pre-commit hook runs the same
+This runs the type checker, ESLint, shellcheck, knip, Prettier and the tests. The pre-commit hook runs the same
 thing and reports failures, but always lets the commit through; CI is where a failure counts.
 
+- **knip finds dead code:** unused files, exports and dependencies fail the check. What counts as used is in
+  `knip.jsonc`; `src/net/index.ts` is listed there because that folder is copied into other projects.
 - **Lint is strict on purpose:** functions stay under complexity 15, nesting stays within two levels, and
   numbers get names. The house layout file is the one exception for numbers, because it is a table of
   coordinates.
