@@ -314,11 +314,16 @@ export class GuestSession<State, Input, Welcome> {
   }
 
   private onControl(control: Control | null, from: string): void {
-    if (control === null || this.host !== null) {
+    if (control === null || (this.host !== null && this.host !== from)) {
       return;
     }
     if (control.kind === "full") {
+      // Even after a hello: two guests can be greeted together, and only the first to answer is seated.
+      this.host = null;
       this.status.set("full");
+      return;
+    }
+    if (this.host !== null) {
       return;
     }
     if (control.kind === "hello") {

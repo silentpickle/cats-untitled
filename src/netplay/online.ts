@@ -42,23 +42,29 @@ export interface OnlineWorld {
   readonly navs: Readonly<Record<CatId, NavGrid>>;
 }
 
-const GUEST_STATUS: Partial<Record<SessionStatus, string>> = {
+/** The parts of the lobby and its help panel an online session writes to. */
+export type LobbyScreen = Pick<Lobby, "showRoom" | "say" | "hide">;
+export type RoomHelp = Pick<Troubleshooter, "follow" | "stop">;
+
+const GUEST_STATUS = {
   waiting: "Looking for the room…",
   full: "That room already has two players.",
   mismatch: "Your friend has a different version of the game. Both of you reload the page.",
-};
+} as const satisfies Partial<Record<SessionStatus, string>>;
 
 /** Opens or joins a room and turns the session's progress into rounds and messages. */
 export class Online {
   private close: () => void = () => undefined;
+  /** The host greeted this guest, so the lobby is hidden and a round is on screen. */
+  private guestPlaying = false;
 
   constructor(
     private readonly net: NetSettings,
     private readonly game: OnlineWorld,
     private readonly joiner: JoinRoom,
-    private readonly lobby: Lobby,
+    private readonly lobby: LobbyScreen,
     private readonly hooks: GameHooks,
-    private readonly help: Troubleshooter,
+    private readonly help: RoomHelp,
   ) {}
 
   /** Leaves any open room. Safe to call when none is open. */
@@ -66,6 +72,7 @@ export class Online {
     this.help.stop();
     this.close();
     this.close = () => undefined;
+    this.guestPlaying = false;
   }
 
   host(cat: CatId): void {
@@ -101,7 +108,7 @@ export class Online {
     this.close = () => {
       link.close();
     };
-    this.lobby.say(GUEST_STATUS.waiting ?? "");
+    this.lobby.say(GUEST_STATUS.waiting);
     this.help.follow(room, "guest");
     link.onWelcome((welcome) => {
       this.startGuestRound(welcome.cat, link);
@@ -140,6 +147,7 @@ export class Online {
   }
 
   private startGuestRound(cat: CatId, link: CatsGuest): void {
+    this.guestPlaying = true;
     const match = new GuestMatch(link, this.hooks.idleState(), {
       cat,
       world: this.game.world,
@@ -169,9 +177,13 @@ export class Online {
       this.hooks.showNotice("Connection lost", "Your friend's game closed or lost its connection.");
       return;
     }
-    const message = GUEST_STATUS[status];
-    if (message !== undefined) {
-      this.lobby.say(message);
+    if (status === "full" && this.guestPlaying) {
+      this.leave();
+      this.hooks.showNotice("Room full", GUEST_STATUS.full);
+      return;
+    }
+    if (status !== "connected") {
+      this.lobby.say(GUEST_STATUS[status]);
     }
   }
 

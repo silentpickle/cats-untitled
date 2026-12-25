@@ -176,6 +176,25 @@ describe("host and guest sessions", () => {
     expect(h.latestInput()).toBeNull();
   });
 
+  it("tells the slower of two guests who join together that the room is full", async () => {
+    const hub = new MemoryHub();
+    const hosting = host(hub);
+    const first = guest(hub, "g1");
+    const second = guest(hub, "g2");
+    await settle();
+    expect([hosting.state, first.state, second.state]).toEqual(["connected", "connected", "full"]);
+  });
+
+  it("ignores a full message from anyone but its host", async () => {
+    const hub = new MemoryHub();
+    host(hub);
+    const joined = guest(hub, "g1");
+    await settle();
+    hub.join("stranger").channel(CONTROL).send({ kind: "full" }, "g1");
+    await settle();
+    expect(joined.state).toBe("connected");
+  });
+
   it("refuses a host on another protocol version", async () => {
     const hub = new MemoryHub();
     const h = host(hub, OTHER_PROTOCOL);
