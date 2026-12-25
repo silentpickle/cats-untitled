@@ -125,6 +125,9 @@ export class CatView {
   private opacity = 1;
   private readonly materials: THREE.MeshStandardMaterial[];
   private readonly baseScale: THREE.Vector3;
+  private readonly model: THREE.Object3D;
+  /** The sister's white patch and its height while she stands. */
+  private readonly fleck: { readonly mesh: THREE.Mesh; readonly standing: number } | null = null;
   private readonly halfWidth: number;
   private readonly halfHeight: number;
 
@@ -134,6 +137,7 @@ export class CatView {
     clips: readonly THREE.AnimationClip[],
     settings: CatSettings,
   ) {
+    this.model = model;
     this.materials = paintBlack(model);
     model.rotation.y = MODEL_YAW;
     model.updateMatrixWorld(true);
@@ -151,6 +155,7 @@ export class CatView {
       const fleck = this.chestFleck(settings.scale);
       this.materials.push(fleck.material);
       this.object.add(fleck);
+      this.fleck = { mesh: fleck, standing: fleck.position.y };
     }
 
     this.mixer = new THREE.AnimationMixer(model);
@@ -173,6 +178,8 @@ export class CatView {
       swat: action("swat"),
     };
     actions.swat.setLoop(THREE.LoopOnce, 1);
+    // Hold the last frame while the next pose fades in, or the resting pose shows through.
+    actions.swat.clampWhenFinished = true;
     actions.walk.timeScale = this.id === "brother" ? TUNING.brotherWalkPace : 1;
     actions.run.timeScale = this.id === "sister" ? TUNING.sisterRunPace : 1;
     return actions;
@@ -229,7 +236,9 @@ export class CatView {
     this.settle(napping, dt);
     this.roll(state.moving, napping, dt);
     this.lunge(dt);
-    this.fade(state.stealthFor > 0, ownView, dt);
+    const vanished = state.stealthFor > 0;
+    this.fade(vanished, ownView, dt);
+    this.castShadow(ownView || !vanished);
   }
 
   /** A quick hop forward and back so a swat reads even when he is standing still. */
@@ -253,11 +262,21 @@ export class CatView {
     }
   }
 
+  /** A shadow ignores how see-through the cat is, so a hunted cat has to drop it to stay hidden. */
+  private castShadow(on: boolean): void {
+    this.model.traverse((part) => {
+      if (part instanceof THREE.Mesh) part.castShadow = on;
+    });
+  }
+
   /** The sister sinks into a loaf while napping; her brother flops on his side instead. */
   private settle(napping: boolean, dt: number): void {
     const loafing = napping && this.id === "sister";
     const goal = this.baseScale.y * (loafing ? TUNING.loafSquash : 1);
     this.body.scale.y += (goal - this.body.scale.y) * easeShare(TUNING.loafEase, dt);
+    if (this.fleck === null) return;
+    const squash = this.body.scale.y / this.baseScale.y;
+    this.fleck.mesh.position.y = this.fleck.standing * squash;
   }
 
   /** The brother rolls his shoulders when he walks and sprawls on his side when he naps. */
