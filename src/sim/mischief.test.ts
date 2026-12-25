@@ -10,6 +10,7 @@ import {
   SUN,
   TEST_SETTINGS,
   TEST_WORLD,
+  UNDER_COUCH,
   inputs,
   withCat,
   withPoint,
@@ -28,7 +29,6 @@ const FARTHER = 0.3;
 const TEASE_SECONDS = 1;
 const OWN_TARGET = 2;
 const ALMOST_CAPTURED = 0.99;
-const UNDER_COUCH: Vec2 = { x: 2, z: 7.5 };
 const BESIDE_COUCH: Vec2 = { x: 2, z: 6 };
 const STUNNED = 1;
 /** A step length that binary floats hold exactly, for tests that land on a limit. */

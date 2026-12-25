@@ -2,12 +2,20 @@ import { describe, expect, it } from "vitest";
 import type { Vec2 } from "./types";
 import { normalize, scale, sub } from "./geometry";
 import {
+  AGAINST_WALL,
+  BESIDE_WALL,
   BOUNDS,
   COUCH,
+  EAST,
   IDLE,
+  NORTH_OF_COUCH,
   OPEN_WEST,
+  OVERLONG_MOVE,
+  SOUTH,
+  SOUTH_EAST,
   TEST_SETTINGS,
   WALL,
+  WEST,
   inputs,
   quietGame,
   run,
@@ -22,19 +30,7 @@ const CONTACT_TOLERANCE = 0.01;
 const STEPS_TO_CROSS_ROOM = 100;
 const STEPS_TO_SLIDE = 10;
 
-const EAST: Vec2 = { x: 1, z: 0 };
-const WEST: Vec2 = { x: -1, z: 0 };
-const NORTH: Vec2 = { x: 0, z: 1 };
-const NORTH_EAST: Vec2 = { x: 1, z: 1 };
-const OVERLONG_MOVE: Vec2 = { x: 3, z: 4 };
 const HEADING_EAST = Math.atan2(EAST.x, EAST.z);
-
-/** Just west of the wall, below its top end. */
-const BESIDE_WALL: Vec2 = { x: 5.4, z: 3 };
-/** Just south of the couch, in line with it. */
-const BELOW_COUCH: Vec2 = { x: 2, z: 6.5 };
-/** Same spot as BESIDE_WALL but pressed against the wall for the brother. */
-const AGAINST_WALL: Vec2 = { x: WALL.minX - TEST_SETTINGS.cats.brother.radius, z: 3 };
 
 const { brother: BROTHER, sister: SISTER } = TEST_SETTINGS.cats;
 
@@ -69,12 +65,12 @@ describe("movement", () => {
 
   it("cat_slides_along_wall", () => {
     const start = withCat(quietGame(), "brother", { pos: BESIDE_WALL });
-    const push = inputs({ brother: { move: NORTH_EAST } });
+    const push = inputs({ brother: { move: SOUTH_EAST } });
     const { state } = run(start, push, DT, STEPS_TO_SLIDE);
     const pos = state.cats.brother.pos;
     expect(pos.x).toBeLessThanOrEqual(WALL.minX - BROTHER.radius);
     expect(pos.x).toBeGreaterThan(WALL.minX - BROTHER.radius - CONTACT_TOLERANCE);
-    const climb = STEPS_TO_SLIDE * BROTHER.speed * DT * normalize(NORTH_EAST).z;
+    const climb = STEPS_TO_SLIDE * BROTHER.speed * DT * normalize(SOUTH_EAST).z;
     expect(pos.z - BESIDE_WALL.z).toBeCloseTo(climb, PRECISION_DIGITS);
   });
 
@@ -93,14 +89,14 @@ describe("movement", () => {
   });
 
   it("sister_passes_under_brother_only_obstacle", () => {
-    const start = withCat(quietGame(), "sister", { pos: BELOW_COUCH });
-    const { state } = run(start, inputs({ sister: { move: NORTH } }), DT, STEPS_TO_SLIDE);
+    const start = withCat(quietGame(), "sister", { pos: NORTH_OF_COUCH });
+    const { state } = run(start, inputs({ sister: { move: SOUTH } }), DT, STEPS_TO_SLIDE);
     expect(state.cats.sister.pos.z).toBeGreaterThan(COUCH.maxZ);
   });
 
   it("brother_blocked_by_brother_only_obstacle", () => {
-    const start = withCat(quietGame(), "brother", { pos: BELOW_COUCH });
-    const { state } = run(start, inputs({ brother: { move: NORTH } }), DT, STEPS_TO_SLIDE);
+    const start = withCat(quietGame(), "brother", { pos: NORTH_OF_COUCH });
+    const { state } = run(start, inputs({ brother: { move: SOUTH } }), DT, STEPS_TO_SLIDE);
     expect(state.cats.brother.pos.z).toBeLessThanOrEqual(COUCH.minZ - BROTHER.radius);
     expect(state.cats.brother.pos.z).toBeGreaterThan(
       COUCH.minZ - BROTHER.radius - CONTACT_TOLERANCE,

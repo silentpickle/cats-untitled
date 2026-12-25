@@ -1,5 +1,6 @@
-// Boundary cases: each rule's range is inclusive, so a cat exactly on the limit counts and a cat a
-// hair beyond it does not. Ranges are chosen so the distances are exact in floating point.
+// Boundary cases for the rules whose range is inclusive: a cat exactly on the limit counts and a cat a
+// hair beyond it does not. (The bird's scare radius is exclusive; bird.test.ts covers it.)
+// Ranges are chosen so the distances are exact in floating point.
 import { describe, expect, it } from "vitest";
 import type { GameState, Inputs, Settings, Vec2 } from "./types";
 import { step } from "./step";
@@ -11,6 +12,7 @@ import {
   SUN,
   TEST_SETTINGS,
   TEST_WORLD,
+  UNDER_COUCH,
   inputs,
   pointById,
   quietGame,
@@ -28,7 +30,6 @@ const EDGE_SETTINGS: Settings = {
   treats: { ...TEST_SETTINGS.treats, pickupRadius: EXACT_RANGE },
 };
 const TEASE = TEST_SETTINGS.hide.teaseRange;
-const UNDER_COUCH: Vec2 = { x: 2, z: 7.5 };
 
 function stepEdge(state: GameState, input: Inputs): GameState {
   return step(state, input, DT, TEST_WORLD, EDGE_SETTINGS);

@@ -90,6 +90,24 @@ export const OPEN_WEST: Vec2 = { x: 4, z: 3 };
 /** Open floor east of the wall, clear of every point, treat and obstacle. */
 export const OPEN_EAST: Vec2 = { x: 11, z: 5 };
 
+/** Directions a cat can be told to walk: x runs east, z runs south. */
+export const EAST: Vec2 = { x: 1, z: 0 };
+export const WEST: Vec2 = { x: -1, z: 0 };
+export const SOUTH: Vec2 = { x: 0, z: 1 };
+export const SOUTH_EAST: Vec2 = { x: 1, z: 1 };
+export const OVERLONG_MOVE: Vec2 = { x: 3, z: 4 };
+
+/** Just west of the wall, well inside its length. */
+export const BESIDE_WALL: Vec2 = { x: 5.4, z: 3 };
+/** The same height as BESIDE_WALL, but where the brother's side touches the wall. */
+export const AGAINST_WALL: Vec2 = {
+  x: WALL.minX - TEST_SETTINGS.cats.brother.radius,
+  z: BESIDE_WALL.z,
+};
+/** Just north of the couch, in line with it. */
+export const NORTH_OF_COUCH: Vec2 = { x: 2, z: 6.5 };
+export const UNDER_COUCH: Vec2 = { x: 2, z: 7.5 };
+
 export const IDLE: Inputs = { brother: IDLE_INPUT, sister: IDLE_INPUT };
 
 export function newGame(): GameState {

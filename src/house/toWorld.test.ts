@@ -40,7 +40,7 @@ function inside(rect: Rect, pos: Vec2): boolean {
 describe("main floor world", () => {
   const world = toWorld(MAIN_FLOOR);
 
-  it("nap_points_are_reachable_by_the_brother", () => {
+  it("nap_points_are_clear_of_furniture", () => {
     for (const point of world.napPoints) {
       const blockers = world.obstacles.filter((o) => inside(o.rect, point.pos));
       expect(blockers, point.id).toEqual([]);
@@ -71,7 +71,7 @@ describe("main floor world", () => {
     }
   });
 
-  it("treats_are_reachable_by_the_sister", () => {
+  it("treats_are_clear_of_solid_furniture", () => {
     for (const treat of world.treatSpawns) {
       const blockers = world.obstacles.filter(
         (o) => o.blocks === "both" && inside(o.rect, treat.pos),

@@ -1,6 +1,6 @@
 import { SoundBoard } from "./audio";
 import { loadSettings, type AppSettings } from "./config";
-import { feedbackFor } from "./feedback";
+import { MEOWS, feedbackFor } from "./feedback";
 import { MAIN_FLOOR } from "./house/mainFloor";
 import { platformHeightAt, toWorld } from "./house/toWorld";
 import type { HouseFloor } from "./house/types";
@@ -43,6 +43,7 @@ import {
   type CatInput,
   type GameEvent,
   type GameState,
+  type Settings,
   type Vec2,
   type WorldDef,
 } from "./sim/types";
@@ -51,17 +52,19 @@ import { element } from "./ui/dom";
 import { Hud } from "./ui/hud";
 import { menuFailed, menuReady } from "./ui/loading";
 import { MischiefList } from "./ui/mischiefList";
-import { Screens, type RoundMode } from "./ui/screens";
+import { Screens, catName, type RoundMode } from "./ui/screens";
 
 const MAX_FRAME = 0.1;
 const MS_PER_SECOND = 1000;
 const HALF = 0.5;
 
-const HINTS: Record<CatId, string> = {
-  brother: "Click or use WASD to move. Sit still on a ring to claim it. Space swats Arwen.",
-  sister:
-    "Click or use WASD to move. Sit still on a ring to claim it. Space: unseen for 3 seconds.",
-};
+function hintFor(cat: CatId, settings: Settings): string {
+  const ability =
+    cat === "brother"
+      ? `Space swats ${catName("sister")}.`
+      : `Space: unseen for ${String(settings.stealth.seconds)} seconds.`;
+  return `Click or use WASD to move. Sit still on a ring to claim it. ${ability}`;
+}
 
 interface Controls {
   readonly keyboard: Keyboard;
@@ -207,10 +210,10 @@ class Game implements GameHooks {
   }
 
   private showRoundUi(cat: CatId): void {
-    this.hud.show(cat, this.world.napPoints.length, HINTS[cat]);
+    this.hud.show(cat, this.world.napPoints.length, hintFor(cat, this.settings.sim));
     this.mischiefList.show(cat, this.world.mischief);
     this.sounds.unlock();
-    this.sounds.play(cat === "brother" ? "meow_brother" : "meow_sister");
+    this.sounds.play(MEOWS[cat]);
     this.controls.ability.label(cat === "brother" ? "Swat" : "Stealth", cat);
     this.clearGoal();
   }

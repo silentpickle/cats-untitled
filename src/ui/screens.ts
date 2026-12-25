@@ -73,7 +73,7 @@ export class Screens {
     const wait = mode === "guest" ? GUEST_WAIT : "";
     this.show(
       resultTitle(player, winner),
-      `Aragorn ${brother} · Arwen ${sister}. Bedtime: both cats curl up together.${wait}`,
+      `${catName("brother")} ${brother} · ${catName("sister")} ${sister}. Bedtime: both cats curl up together.${wait}`,
     );
     this.again.hidden = mode === "guest";
     this.leave.hidden = mode === "solo";

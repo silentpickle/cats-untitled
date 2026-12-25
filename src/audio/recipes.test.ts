@@ -89,7 +89,7 @@ describe.each(SOUND_NAMES)("%s", (name) => {
     }
   });
 
-  it("filters_stay_below_nyquist", () => {
+  it("filters_stay_below_ceiling", () => {
     const sweeps = voices.flatMap((voice) => voice.filter?.frequency ?? []);
     for (const point of sweeps) expect(point.value).toBeLessThanOrEqual(HIGHEST_FILTER_HZ);
   });

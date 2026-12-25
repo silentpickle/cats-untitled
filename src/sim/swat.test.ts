@@ -23,7 +23,7 @@ const IN_REACH: Vec2 = { x: OPEN_WEST.x + SWAT.range * HALF, z: OPEN_WEST.z };
 /** Twice the swat range east of OPEN_WEST: out of reach. */
 const OUT_OF_REACH: Vec2 = { x: OPEN_WEST.x + SWAT.range * DOUBLE, z: OPEN_WEST.z };
 /** Inside the couch (a hide spot) and the brother pressed against its front, within swat range. */
-const UNDER_COUCH: Vec2 = { x: 2, z: 7.3 };
+const UNDER_COUCH_EDGE: Vec2 = { x: 2, z: 7.3 };
 const COUCH_FRONT: Vec2 = { x: 2, z: COUCH.minZ - TEST_SETTINGS.cats.brother.radius };
 
 const SWAT_INPUT = inputs({ brother: { swat: true } });
@@ -55,7 +55,7 @@ describe("swat", () => {
   });
 
   it("swat_misses_hidden_sister", () => {
-    const start = withCat(sisterAt(UNDER_COUCH), "brother", { pos: COUCH_FRONT });
+    const start = withCat(sisterAt(UNDER_COUCH_EDGE), "brother", { pos: COUCH_FRONT });
     const next = stepTest(start, SWAT_INPUT, DT);
     expect(next.cats.sister.hidden).toBe(true);
     expect(next.cats.sister.stunnedFor).toBe(0);

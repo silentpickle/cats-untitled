@@ -37,16 +37,22 @@ function overTheWire(value: unknown): Record<string, unknown> {
   return { ...parsed };
 }
 
+/** One of each kind, so a new kind of event cannot be left out. */
+const EVENT_OF_KIND: { readonly [K in GameEvent["kind"]]: Extract<GameEvent, { kind: K }> } = {
+  captured: { kind: "captured", pointId: "sofa", by: "brother" },
+  claim_expired: { kind: "claim_expired", pointId: "sofa", owner: "brother" },
+  swatted: { kind: "swatted", by: "brother", target: "sister" },
+  swat_missed: { kind: "swat_missed", by: "brother" },
+  stealth: { kind: "stealth", by: "sister" },
+  treat: { kind: "treat", treatId: "bowl", by: "sister" },
+  knocked: { kind: "knocked", knockableId: "vase", by: "brother" },
+  mischief: { kind: "mischief", mischiefId: "knock_vase", by: "sister" },
+  bird_in: { kind: "bird_in" },
+  bird_out: { kind: "bird_out" },
+  round_over: { kind: "round_over", winner: "sister" },
+};
 const ALL_EVENTS: readonly GameEvent[] = [
-  { kind: "captured", pointId: "sofa", by: "brother" },
-  { kind: "claim_expired", pointId: "sofa", owner: "brother" },
-  { kind: "swatted", by: "brother", target: "sister" },
-  { kind: "swat_missed", by: "brother" },
-  { kind: "stealth", by: "sister" },
-  { kind: "treat", treatId: "bowl", by: "sister" },
-  { kind: "knocked", knockableId: "vase", by: "brother" },
-  { kind: "mischief", mischiefId: "knock_vase", by: "sister" },
-  { kind: "round_over", winner: "sister" },
+  ...Object.values(EVENT_OF_KIND),
   { kind: "round_over", winner: "tie" },
 ];
 

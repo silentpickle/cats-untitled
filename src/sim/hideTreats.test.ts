@@ -6,6 +6,7 @@ import {
   IDLE,
   OPEN_EAST,
   TEST_SETTINGS,
+  UNDER_COUCH,
   quietGame,
   stepTest,
   treatById,
@@ -17,7 +18,6 @@ const DT = 0.1;
 const PRECISION_DIGITS = 9;
 const { hide: HIDE, treats: TREATS } = TEST_SETTINGS;
 
-const UNDER_COUCH: Vec2 = { x: 2, z: 7.5 };
 /** In front of the couch, within tease range of UNDER_COUCH. */
 const NEAR_COUCH: Vec2 = { x: 2, z: 6 };
 const QUARTER = 0.25;

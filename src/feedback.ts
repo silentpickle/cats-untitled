@@ -14,7 +14,7 @@ type FeedbackFor<K extends GameEvent["kind"]> = (
   world: WorldDef,
 ) => Feedback;
 
-const MEOWS: Record<CatId, SoundName> = { brother: "meow_brother", sister: "meow_sister" };
+export const MEOWS: Record<CatId, SoundName> = { brother: "meow_brother", sister: "meow_sister" };
 
 function nameOf(list: readonly { id: string; name: string }[], id: string): string {
   return list.find((entry) => entry.id === id)?.name ?? id;
@@ -59,7 +59,9 @@ const RULES: { readonly [K in GameEvent["kind"]]: FeedbackFor<K> } = {
   }),
   bird_in: (_event, player) => ({
     toast:
-      player === "brother" ? "A bird! You can't help yourself." : "A bird followed Aragorn in!",
+      player === "brother"
+        ? "A bird! You can't help yourself."
+        : `A bird followed ${catName("brother")} in!`,
     sounds: ["chirp"],
   }),
   bird_out: () => ({ toast: "The bird got away", sounds: ["chirp"] }),

@@ -643,7 +643,7 @@ const STAIRS = {
 
 const HALF_WALL = { height: 0.95, thick: 0.12, capHeight: 0.04, capOverhang: 0.04 } as const;
 const TOP_SHADE = 0.75;
-/** The carpet colour the renderer uses, which the stairs are covered in too. */
+/** Close to the drawn carpet's colour, which the stairs are covered in too. */
 const FLOOR_CARPET = 0xd9cfbd;
 const BYTE = 0xff;
 const RED_SHIFT = 16;
@@ -776,7 +776,8 @@ const FOYER: readonly FurnitureDef[] = [
   },
 ];
 
-function bathPiece(
+/** A kit model that stops both cats, in the kit's own colours. */
+function solidPiece(
   id: string,
   model: string,
   x: number,
@@ -799,9 +800,16 @@ const BEDROOM_WING: readonly FurnitureDef[] = [
     paint: { wood: COLORS.blackMetal },
     platformHeight: 0.5,
   },
-  bathPiece("nightstand_west", "cabinetBed", 8.2, -0.3, { w: 0.45, d: 0.45, h: 0.5 }, FACES_SOUTH),
-  bathPiece("nightstand_east", "cabinetBed", 10.6, -0.3, { w: 0.45, d: 0.45, h: 0.5 }, FACES_SOUTH),
-  bathPiece("dresser", "bookcaseClosedWide", 11.1, 2.2, { w: 0.45, d: 1.2, h: 0.9 }, FACES_WEST),
+  solidPiece("nightstand_west", "cabinetBed", 8.2, -0.3, { w: 0.45, d: 0.45, h: 0.5 }, FACES_SOUTH),
+  solidPiece(
+    "nightstand_east",
+    "cabinetBed",
+    10.6,
+    -0.3,
+    { w: 0.45, d: 0.45, h: 0.5 },
+    FACES_SOUTH,
+  ),
+  solidPiece("dresser", "bookcaseClosedWide", 11.1, 2.2, { w: 0.45, d: 1.2, h: 0.9 }, FACES_WEST),
   // Walk-in closet.
   {
     id: "closet_shelf",
@@ -812,11 +820,11 @@ const BEDROOM_WING: readonly FurnitureDef[] = [
     blocks: "brother",
     hide: true,
   },
-  bathPiece("closet_box", "cardboardBoxClosed", 9.3, 4, { w: 0.45, d: 0.45, h: 0.4 }, FACES_SOUTH),
+  solidPiece("closet_box", "cardboardBoxClosed", 9.3, 4, { w: 0.45, d: 0.45, h: 0.4 }, FACES_SOUTH),
   // Primary bath.
-  bathPiece("tub_primary", "bathtub", 10.5, 5.9, { w: 1.6, d: 0.7, h: 0.55 }, FACES_NORTH),
-  bathPiece("toilet_primary", "toilet", 10.15, 4.8, { w: 0.45, d: 0.6, h: 0.75 }, FACES_EAST),
-  bathPiece(
+  solidPiece("tub_primary", "bathtub", 10.5, 5.9, { w: 1.6, d: 0.7, h: 0.55 }, FACES_NORTH),
+  solidPiece("toilet_primary", "toilet", 10.15, 4.8, { w: 0.45, d: 0.6, h: 0.75 }, FACES_EAST),
+  solidPiece(
     "sink_primary",
     "bathroomCabinet",
     11.12,
@@ -825,9 +833,9 @@ const BEDROOM_WING: readonly FurnitureDef[] = [
     FACES_WEST,
   ),
   // Second bath.
-  bathPiece("tub_hall", "bathtub", 10.3, 6.72, { w: 1.6, d: 0.7, h: 0.55 }, FACES_SOUTH),
-  bathPiece("toilet_hall", "toilet", 11.05, 7.7, { w: 0.6, d: 0.45, h: 0.75 }, FACES_WEST),
-  bathPiece("sink_hall", "bathroomSink", 9.5, 8, { w: 0.7, d: 0.45, h: 0.85 }, FACES_NORTH),
+  solidPiece("tub_hall", "bathtub", 10.3, 6.72, { w: 1.6, d: 0.7, h: 0.55 }, FACES_SOUTH),
+  solidPiece("toilet_hall", "toilet", 11.05, 7.7, { w: 0.6, d: 0.45, h: 0.75 }, FACES_WEST),
+  solidPiece("sink_hall", "bathroomSink", 9.5, 8, { w: 0.7, d: 0.45, h: 0.85 }, FACES_NORTH),
   // Second bedroom.
   {
     id: "kid_bed",
@@ -855,7 +863,14 @@ const BEDROOM_WING: readonly FurnitureDef[] = [
     blocks: "brother",
     hide: true,
   },
-  bathPiece("bookcase_kid", "bookcaseOpenLow", 10.3, 8.62, { w: 1.2, d: 0.4, h: 0.9 }, FACES_SOUTH),
+  solidPiece(
+    "bookcase_kid",
+    "bookcaseOpenLow",
+    10.3,
+    8.62,
+    { w: 1.2, d: 0.4, h: 0.9 },
+    FACES_SOUTH,
+  ),
   {
     id: "teddy",
     model: "bear",

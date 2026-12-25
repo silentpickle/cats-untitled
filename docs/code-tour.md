@@ -47,21 +47,21 @@ its own file.
 
 ## Common changes
 
-| To change                                     | Edit                                                                     |
-| --------------------------------------------- | ------------------------------------------------------------------------ |
-| A speed, time, range or score                 | `config.toml`                                                            |
-| Furniture, walls, nap spots, treats           | `src/house/mainFloor.ts`                                                 |
-| A mischief-list item                          | The `mischief` list in `src/house/mainFloor.ts`                          |
-| A new kind of mischief goal                   | `MischiefGoal` in `src/sim/types.ts`, a checker in `src/sim/mischief.ts` |
-| A new rule                                    | A new file in `src/sim/`, added to `RULES` in `step.ts`, with tests      |
-| How the computer cat plays                    | The constants at the top of `src/sim/ai.ts`                              |
-| What a sound is                               | Its recipe in `src/audio/recipes.ts`                                     |
-| What is said or played when something happens | `src/feedback.ts`                                                        |
-| The cats' names                               | `CAT_NAMES` in `src/ui/screens.ts`, and the labels in `index.html`       |
-| Colours of the couch, rugs, counters          | `COLORS` in `src/house/mainFloor.ts`                                     |
-| Online send rates, room code length           | `[net]` in `config.toml`                                                 |
-| How smooth or snappy online play feels        | `interpolation_delay_seconds` and `prediction_*` in `config.toml`        |
-| What crosses the wire                         | `src/netplay/wire.ts`, then bump `PROTOCOL_VERSION` in `protocol.ts`     |
+| To change                                     | Edit                                                                                                      |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| A speed, time, range or score                 | `config.toml`                                                                                             |
+| Furniture, walls, nap spots, treats           | `src/house/mainFloor.ts`                                                                                  |
+| A mischief-list item                          | The `mischief` list in `src/house/mainFloor.ts`                                                           |
+| A new kind of mischief goal                   | `MischiefGoal` in `src/sim/types.ts`, a checker in `src/sim/mischief.ts`                                  |
+| A new rule                                    | A new file in `src/sim/`, added to `RULES` in `step.ts`, with tests                                       |
+| How the computer cat plays                    | The constants at the top of `src/sim/ai.ts`                                                               |
+| What a sound is                               | Its recipe in `src/audio/recipes.ts`                                                                      |
+| What is said or played when something happens | `src/feedback.ts`                                                                                         |
+| The cats' names                               | `CAT_NAMES` in `src/ui/screens.ts`, the labels in `index.html`, and the `mischief` list in `mainFloor.ts` |
+| Colours of the couch, rugs, counters          | `COLORS` in `src/house/mainFloor.ts`                                                                      |
+| Online send rates, room code length           | `[net]` in `config.toml`                                                                                  |
+| How smooth or snappy online play feels        | `interpolation_delay_seconds` and `prediction_*` in `config.toml`                                         |
+| What crosses the wire                         | `src/netplay/wire.ts`, then bump `PROTOCOL_VERSION` in `protocol.ts`                                      |
 
 ## The house as data
 

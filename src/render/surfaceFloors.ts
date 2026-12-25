@@ -1,8 +1,8 @@
 import { between, fill, pick, shade, speckle, type Sheet } from "./canvasKit";
 
 /**
- * Hard surfaces from the photos: dark Brazilian cherry planks in the living room, beige porcelain tile in
- * the kitchen, speckled grey granite on the counters.
+ * Hard surfaces from the photos: dark cherry planks, beige porcelain tile, granite counters, carpet,
+ * the garage's concrete, the lawn and the patio deck.
  */
 
 const HARDWOOD = {
@@ -16,7 +16,8 @@ const HARDWOOD = {
   grainLines: 6,
   grainAlpha: 0.22,
   grainStepPx: 12,
-  grainWobblePx: 1.5,
+  grainWobblePx: 1,
+  grainWaveRadiansPerPx: 1.5,
   grainDark: "#1d0b06",
   sheenAlpha: 0.08,
   sheen: "#d89a72",
@@ -32,7 +33,9 @@ function grain(sheet: Sheet, x: number, y: number, length: number): void {
     ctx.beginPath();
     ctx.moveTo(gx, y);
     for (let step = 0; step <= length; step += HARDWOOD.grainStepPx) {
-      ctx.lineTo(gx + Math.sin(phase + step * HARDWOOD.grainWobblePx) * 1, y + step);
+      const wobble =
+        Math.sin(phase + step * HARDWOOD.grainWaveRadiansPerPx) * HARDWOOD.grainWobblePx;
+      ctx.lineTo(gx + wobble, y + step);
     }
     ctx.stroke();
   }

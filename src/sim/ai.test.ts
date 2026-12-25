@@ -12,6 +12,7 @@ import {
   SUN,
   TEST_SETTINGS,
   TEST_WORLD,
+  UNDER_COUCH,
   newGame,
   quietGame,
   stepTest,
@@ -27,21 +28,20 @@ const SOAK_MAX_STEPS = Math.ceil(TEST_SETTINGS.round.durationSeconds / SOAK_DT) 
 const GEOMETRY_SLACK = 1e-9;
 
 const IN_SWAT_REACH: Vec2 = { x: OPEN_WEST.x + TEST_SETTINGS.swat.range * HALF, z: OPEN_WEST.z };
-/** Just south of the couch, with the brother coming straight at her from further south. */
-const BELOW_COUCH: Vec2 = { x: 2, z: 6.2 };
+/** Just north of the couch, with the brother coming straight at her from further north. */
+const CLOSE_TO_COUCH: Vec2 = { x: 2, z: 6.2 };
 const BROTHER_APPROACH: Vec2 = { x: 2, z: 5.5 };
-const UNDER_COUCH: Vec2 = { x: 2, z: 7.5 };
-const FACING_NORTH = 0;
+const FACING_SOUTH = 0;
 
 function think(state: GameState, cat: CatId) {
   return aiInput(state, cat, TEST_WORLD, TEST_SETTINGS, NAV[cat]);
 }
 
-/** Brother walking north at the couch with his swat ready, sister somewhere near it. */
+/** Brother walking south at the couch with his swat ready, sister somewhere near it. */
 function chasedTo(sisterPos: Vec2): GameState {
   const brother = withCat(quietGame(), "brother", {
     pos: BROTHER_APPROACH,
-    facing: FACING_NORTH,
+    facing: FACING_SOUTH,
     moving: true,
   });
   return withCat(brother, "sister", { pos: sisterPos, hidden: sisterPos === UNDER_COUCH });
@@ -98,8 +98,8 @@ describe("ai", () => {
   });
 
   it("sister_runs_for_cover_when_chased", () => {
-    const move = think(chasedTo(BELOW_COUCH), "sister").move;
-    const towardCover = directionTo(BELOW_COUCH, rectCenter(COUCH));
+    const move = think(chasedTo(CLOSE_TO_COUCH), "sister").move;
+    const towardCover = directionTo(CLOSE_TO_COUCH, rectCenter(COUCH));
     expect(dot(move, towardCover)).toBeGreaterThan(0);
   });
 
