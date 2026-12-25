@@ -5,7 +5,7 @@ import { toWorld } from "../house/toWorld";
 import { GuestSession, HostSession, MemoryHub, settle } from "../net";
 import { LocalMatch, SIM_STEP, type RivalInput } from "../play/localMatch";
 import { IDLE_INPUT, createGame } from "../sim";
-import type { CatInput, GameEvent } from "../sim/types";
+import type { CatInput, GameEvent, Settings } from "../sim/types";
 import { GuestMatch, type GuestSmoothing } from "./guestMatch";
 import { HostMatch, remoteRival } from "./hostMatch";
 import { PROTOCOL_VERSION, decodeWelcome, type CatsGuest, type CatsHost } from "./protocol";
@@ -21,6 +21,8 @@ const FALLBACK: CatInput = { move: { x: 0, z: 1 }, swat: false, stealth: false }
 const world = toWorld(MAIN_FLOOR);
 const sim = loadSettings().sim;
 const net = loadSettings().net;
+/** A round just long enough to be connected and playing before it ends. */
+const SHORT_ROUND: Settings = { ...sim, round: { durationSeconds: 1 } };
 
 /** The guest plays Aragorn, as in `connectedPair`. */
 const SMOOTHING: GuestSmoothing = {
@@ -65,8 +67,12 @@ async function connectedPair(): Promise<Pair> {
 }
 
 /** Arwen hosts; Aragorn's input comes from the guest. */
-function hostMatch(link: CatsHost, fallback: RivalInput = () => FALLBACK): HostMatch {
-  const local = new LocalMatch(world, sim, "sister", remoteRival(link, fallback));
+function hostMatch(
+  link: CatsHost,
+  fallback: RivalInput = () => FALLBACK,
+  settings: Settings = sim,
+): HostMatch {
+  const local = new LocalMatch(world, settings, "sister", remoteRival(link, fallback));
   let frames = 0;
   // A frame-counting clock, so snapshot times follow the simulation rather than the test's real time.
   const clock = (): number => {
@@ -141,6 +147,21 @@ describe("online match", () => {
     guestEvents.push(...guest.advance(0, () => swat));
     expect(hostEvents.length).toBeGreaterThan(0);
     expect(guestEvents).toEqual(hostEvents);
+  });
+
+  it("shows the guest a finished round on the frame it hears the round is over", async () => {
+    const { hostLink, guestLink } = await connectedPair();
+    const host = hostMatch(hostLink, undefined, SHORT_ROUND);
+    const guest = guestMatch(guestLink);
+    const phases: string[] = [];
+    for (let i = 0; i < SECOND_OF_FRAMES + SECOND_OF_FRAMES; i += 1) {
+      host.advance(FRAME, () => IDLE_INPUT);
+      const events = guest.advance(FRAME, () => IDLE_INPUT);
+      if (events.some((event) => event.kind === "round_over")) phases.push(guest.state.phase);
+      await settle();
+    }
+    expect(phases).toEqual(["finished"]);
+    expect(guest.state.cats.sister.score).toBe(host.state.cats.sister.score);
   });
 
   it("keeps the guest's cat still until its first input arrives", () => {

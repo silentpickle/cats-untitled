@@ -105,10 +105,13 @@ export class GuestMatch implements Match {
     this.predictor.reconcile(info.ack, own);
   }
 
-  /** The host's view, blended between snapshots; the newest one until there are two. */
+  /**
+   * The host's view, blended between snapshots; the newest one until there are two. A finished round is
+   * shown at once, because its result is announced the moment the snapshot arrives.
+   */
   private others(): GameState {
     const bracket = this.buffer.sample();
-    if (bracket === null) {
+    if (bracket === null || this.newest.phase === "finished") {
       return this.newest;
     }
     return interpolateState(bracket.from, bracket.to, bracket.t);
