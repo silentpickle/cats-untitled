@@ -2,10 +2,12 @@ import type { CatId, GameState } from "./types";
 import type { StepContext } from "./context";
 import { countDown, withEvents } from "./stateOps";
 
+/** Judged on whole points, as the scoreboard shows them. */
 function winnerOf(state: GameState): CatId | "tie" {
-  const { brother, sister } = state.cats;
-  if (brother.score === sister.score) return "tie";
-  return brother.score > sister.score ? "brother" : "sister";
+  const brother = Math.floor(state.cats.brother.score);
+  const sister = Math.floor(state.cats.sister.score);
+  if (brother === sister) return "tie";
+  return brother > sister ? "brother" : "sister";
 }
 
 /** Rule: the round clock runs down; at zero the round is over. Runs last, after all scoring. */

@@ -65,6 +65,11 @@ describe("round", () => {
     expect(next.events).toEqual([{ kind: "round_over", winner: "tie" }]);
   });
 
+  it("scores_that_read_the_same_are_a_tie", () => {
+    const next = stepTest(lastStep(HIGH_SCORE + HALF, HIGH_SCORE), IDLE, DT);
+    expect(next.events).toEqual([{ kind: "round_over", winner: "tie" }]);
+  });
+
   it("final_step_scores_only_time_left", () => {
     const owned = withPoint(lastStep(0, 0), "sun", { owner: "brother" });
     const next = stepTest(owned, IDLE, DT);
@@ -72,7 +77,7 @@ describe("round", () => {
       LAST_SLICE * TEST_SETTINGS.capture.pointsPerSecond,
       PRECISION_DIGITS,
     );
-    expect(next.events).toEqual([{ kind: "round_over", winner: "brother" }]);
+    expect(next.events).toEqual([{ kind: "round_over", winner: "tie" }]);
   });
 
   it("finished_state_does_not_score_or_move", () => {
