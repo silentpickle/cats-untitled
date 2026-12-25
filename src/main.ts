@@ -5,6 +5,7 @@ import { MAIN_FLOOR } from "./house/mainFloor";
 import { platformHeightAt, toWorld } from "./house/toWorld";
 import type { HouseFloor } from "./house/types";
 import { Keyboard } from "./input/keyboard";
+import { PlayerControl } from "./input/playerControl";
 import { AbilityButton, TapInput } from "./input/pointer";
 import { pickGoal } from "./input/tapGoal";
 import { loadCatViews, type CatView } from "./render/catView";
@@ -28,15 +29,7 @@ import { Lobby } from "./netplay/lobby";
 import { Online, type GameHooks, type OnlineRound } from "./netplay/online";
 import { Troubleshooter, stunServers } from "./netplay/troubleshooter";
 import { LocalMatch, computerRival, type Match } from "./play/localMatch";
-import {
-  buildNavs,
-  createGame,
-  otherCat,
-  planWalk,
-  walkInput,
-  type NavGrid,
-  type WalkGoal,
-} from "./sim";
+import { buildNavs, createGame, otherCat, type NavGrid } from "./sim";
 import {
   CAT_IDS,
   type CatId,
@@ -82,7 +75,6 @@ class Game implements GameHooks {
   private roundOver = false;
   private player: CatId | null = null;
   private lastTime = 0;
-  private goal: WalkGoal | null = null;
   private openFriend: () => void = () => undefined;
   private readonly followCamera: FollowCamera;
   private readonly hud = new Hud();
@@ -90,6 +82,7 @@ class Game implements GameHooks {
   private readonly sounds = new SoundBoard();
   private readonly screens: Screens;
   private readonly center: Vec2;
+  private readonly control: PlayerControl;
 
   constructor(
     private readonly settings: AppSettings,
@@ -101,7 +94,7 @@ class Game implements GameHooks {
     private readonly markers: Markers,
     private readonly knockables: KnockableViews,
     private readonly bird: BirdView,
-    private readonly controls: Controls,
+    controls: Controls,
   ) {
     this.idle = createGame(world, settings.sim);
     this.followCamera = new FollowCamera(stage.camera, settings.camera, world.bounds);
@@ -109,6 +102,10 @@ class Game implements GameHooks {
       x: (world.bounds.minX + world.bounds.maxX) * HALF,
       z: (world.bounds.minZ + world.bounds.maxZ) * HALF,
     };
+    this.control = new PlayerControl(controls.keyboard, controls.ability, navs, (target) => {
+      const height = target === null ? 0 : platformHeightAt(floor, target.x, target.z);
+      markers.setGoal(target, height);
+    });
     this.screens = new Screens({
       onPick: (cat) => {
         this.beginSolo(cat);
@@ -214,9 +211,7 @@ class Game implements GameHooks {
     this.mischiefList.show(cat, this.world.mischief);
     this.sounds.unlock();
     this.sounds.play(MEOWS[cat]);
-    this.controls.keyboard.forgetPress();
-    this.controls.ability.label(cat === "brother" ? "Swat" : "Stealth", cat);
-    this.clearGoal();
+    this.control.begin(cat);
   }
 
   private reset(): void {
@@ -227,8 +222,7 @@ class Game implements GameHooks {
     this.hud.hide();
     this.mischiefList.hide();
     this.sounds.setPurring(false);
-    this.controls.ability.hide();
-    this.clearGoal();
+    this.control.end();
   }
 
   /** The player tapped or clicked the stage: walk there. */
@@ -241,47 +235,7 @@ class Game implements GameHooks {
     if (spot === null) {
       return;
     }
-    const from = this.state.cats[this.player].pos;
-    this.goal = planWalk(this.navs[this.player], from, spot) ?? null;
-    const target = this.goal?.target ?? null;
-    const height = target === null ? 0 : platformHeightAt(this.floor, target.x, target.z);
-    this.markers.setGoal(target, height);
-  }
-
-  private clearGoal(): void {
-    this.goal = null;
-    this.markers.setGoal(null, 0);
-  }
-
-  /**
-   * Keys win over a tapped goal and cancel it; otherwise the cat follows its route until it arrives. A swat
-   * drops the goal: a cat that was just batted does not wander back toward the place it was sent from.
-   */
-  private playerMove(player: CatId): Vec2 {
-    const cat = this.state.cats[player];
-    if (cat.stunnedFor > 0 || cat.fleeFor > 0) {
-      this.clearGoal();
-    }
-    const keys = this.controls.keyboard.move();
-    if (keys.x !== 0 || keys.z !== 0) {
-      this.clearGoal();
-      return keys;
-    }
-    if (this.goal === null) {
-      return keys;
-    }
-    const move = walkInput(this.navs[player], this.goal, this.state.cats[player].pos);
-    if (move.x === 0 && move.z === 0) {
-      this.clearGoal();
-    }
-    return move;
-  }
-
-  private playerInput(player: CatId): CatInput {
-    const key = this.controls.keyboard.takePress();
-    const button = this.controls.ability.takePress();
-    const ability = key || button;
-    return { move: this.playerMove(player), swat: ability, stealth: ability };
+    this.control.walkTo(this.state.cats[this.player], spot);
   }
 
   private wireMute(): void {
@@ -327,7 +281,7 @@ class Game implements GameHooks {
       return;
     }
     this.reactAll(
-      this.match.advance(dt, () => this.playerInput(player)),
+      this.match.advance(dt, () => this.control.input(this.state.cats[player])),
       player,
     );
     this.resumeIfRestarted(player);
