@@ -1,10 +1,6 @@
 import type { MessageHandler, NetChannel, NetRoom, NetTrouble, RelayCount } from "./room";
 
-/**
- * Rooms that live in one page, for tests and local play-testing. Every message goes through JSON like it
- * would on the wire, and arrives on a later microtask, so code that works here does not depend on
- * same-tick delivery.
- */
+/** Rooms that live in one page, for tests: docs/multiplayer.md#reusing-it-in-another-project */
 
 interface Member {
   readonly id: string;

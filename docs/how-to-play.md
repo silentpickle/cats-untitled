@@ -1,13 +1,13 @@
 # How to play
 
 Two black cats, brother and sister, share a house. You play one; the computer or a friend plays the other.
-Whoever has
-the most points when the three-minute round ends wins. Either way, both cats curl up together at bedtime.
+Whoever has the most points when the three-minute round ends wins; the same score is a tie. Either way, both cats curl up together at bedtime.
 
 After each claim the computer's cat dozes for a few seconds (3 for Arwen, 6 for Aragorn): that is your chance to
 get ahead. Those naps set the difficulty.
 
-Every number on this page comes from `config.toml` and can be changed there.
+The times, speeds, ranges and scores on this page come from `config.toml` and can be changed there. The spots,
+treats and mischief lists are in `src/house/mainFloor.ts`.
 
 ## The cats
 
@@ -15,7 +15,7 @@ Every number on this page comes from `config.toml` and can be changed there.
 | ------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Look          | Big and round, swaggers, naps flopped on his side | Smaller, a tiny white fleck on her chest, naps in a loaf                           |
 | Speed         | 2.0 metres a second                               | 3.0 metres a second                                                                |
-| Claims a spot | in about 3.1 seconds                              | in about 3.1 seconds                                                               |
+| Claims a spot | in about 2.9 seconds                              | in about 3.1 seconds                                                               |
 | Ability       | **Swat**                                          | **Stealth**                                                                        |
 | Fits under    | nothing                                           | the coffee table, the dining table, the foyer bench, the closet shelf and the desk |
 

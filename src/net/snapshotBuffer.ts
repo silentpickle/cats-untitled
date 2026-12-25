@@ -1,14 +1,7 @@
 /**
- * Smooths a stream of timestamped snapshots for drawing. Snapshots arrive bunched and late; drawing the
- * newest one makes the picture hop. Instead the buffer keeps the last few and runs its own render clock
- * in host time, a little behind the newest snapshot, and says which two snapshots that moment falls
- * between. The caller blends them (`from`, `to`, `t`); the buffer knows nothing about what `T` holds.
- *
- * The render clock runs at real-time speed and is nudged, never yanked: when it drifts from where it
- * should be it runs up to `MAX_RATE_ADJUST` faster or slower until it is back. Only when it is wildly
- * off (the first snapshot, after `clear`, after a long stall) does it jump. The delay behind the newest
- * snapshot grows with the arrival jitter it measures, so a bumpy connection still has a snapshot to
- * move toward.
+ * Smooths a stream of timestamped snapshots for drawing, a little behind the newest one. The caller blends
+ * `from` and `to` by `t`; the buffer knows nothing about what `T` holds.
+ * Why, and how its clock keeps up: docs/multiplayer.md#hiding-the-lag
  */
 
 /** Two snapshots and how far between them the render clock is. */

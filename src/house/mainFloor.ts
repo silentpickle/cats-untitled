@@ -2,18 +2,15 @@ import type { Vec2 } from "../sim/types";
 import type { FurnitureDef, HouseFloor, Size3, Turns, WallDef, WallKind } from "./types";
 
 /**
- * Main floor, laid out from the floor plan of the twin house (docs/plan.md) and dressed from
- * photos of the real one. Metres; x runs east, z runs south toward the camera. The fireplace
- * wall is north so the camera faces it.
+ * Main floor, laid out from the floor plan of the twin house (docs/plan.md) and dressed from photos of the
+ * real one. Metres; x runs east, z runs south toward the camera.
+ * Which way it faces and which walls are low: docs/DESIGN.md#house-layout-and-navigation
  *
  * Rough map:      patio      north (balcony slider, fireplace)
  *   den (dining table) |  living room      |  primary bedroom (juts out north)
  *   kitchen + island   |                   |  hall, closet, bath
  *   laundry | stairs   |  foyer            |  bath
  *   (garage, not built)   front door       |  second bedroom
- *
- * Walls inside the house are low curbs so the camera sees over them; only the pillar wall behind
- * the island stands full height.
  */
 
 const FACES_SOUTH: Turns = 0;
@@ -620,10 +617,8 @@ const LAUNDRY: readonly FurnitureDef[] = [
 ];
 
 /**
- * The stairs down to the basement, which is not built yet, so they are scenery: an L that starts at
- * the top step beside the kitchen doorway, runs south along the kitchen wall to a landing in the
- * corner, then turns east toward the coat closet. Each step is drawn a shade darker so the well
- * reads as going down. Cats can look in from the top but not walk down.
+ * The stairs down: an L that starts at the top step beside the kitchen doorway, runs south to a landing in
+ * the corner, then turns east toward the coat closet. Scenery only: docs/DESIGN.md#house-layout-and-navigation
  */
 const STAIRS = {
   west: 3.1,

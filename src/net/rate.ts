@@ -1,8 +1,4 @@
-/**
- * Says when it is time to send again, for a sender that wants `perSecond` messages a second whatever the
- * frame rate. Time left over carries to the next frame, but never more than one interval, so a stalled
- * tab does not burst out a backlog when it wakes.
- */
+/** Says when to send again, `perSecond` times a second at any frame rate. Never bursts out a backlog. */
 export class SendRate {
   private readonly interval: number;
   private waited = 0;

@@ -5,10 +5,7 @@ import {
   type NetworkCheck,
 } from "./diagnostics";
 
-/**
- * The network check: open a throwaway WebRTC connection to nobody, and see which addresses the browser
- * gathers from the STUN (and TURN) servers the game uses. Nothing is sent to another player.
- */
+/** The network check: docs/multiplayer.md#troubleshooting */
 
 /** The slice of `RTCPeerConnection` the check needs, so tests can pass a fake. */
 export interface ProbeConnection {

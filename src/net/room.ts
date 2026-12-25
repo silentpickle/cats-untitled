@@ -1,8 +1,4 @@
-/**
- * The seam between the rest of `src/net` and whatever actually moves bytes between browsers. Sessions
- * talk to a `NetRoom`; `trysteroRoom.ts` makes one from Trystero and `memoryRoom.ts` makes one in memory
- * for tests. Swap the transport by writing another function that returns a `NetRoom`.
- */
+/** What `src/net` needs from a transport. Why it is kept apart: docs/multiplayer.md#design-choices-worth-keeping */
 
 /** Receives a message and the id of the peer that sent it. The data is untrusted: decode before use. */
 export type MessageHandler = (data: unknown, from: string) => void;

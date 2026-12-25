@@ -66,10 +66,10 @@ config.toml            every tunable: round length, speeds, capture rates, score
 src/sim/               game rules, pure TypeScript, no Three.js, fully unit tested
 src/house/             house data plus the loader that turns it into walls, furniture, points
 src/render/            Three.js scene, cat models, animation, camera
-src/input/             keyboard and touch joystick
+src/input/             keyboard, tap-to-move and the ability button
 src/ui/                HUD, cat select, score screen
-assets/                glTF models, kept with their licence files
-docs/                  this plan, asset credits, ADRs
+public/assets/         glTF models and sounds, kept with their licence files
+docs/                  this plan, design rationale, how-tos, asset credits
 ```
 
 Keeping `src/sim/` free of rendering is the main structural rule: the rules can be tested without a browser,
@@ -129,7 +129,6 @@ It becomes worth fixing at M4 if the stock cat needs reshaping (long fur for the
 | Item                                                 | Blocks             | Default until then                     |
 | ---------------------------------------------------- | ------------------ | -------------------------------------- |
 | Go-ahead to download the cat model and furniture kit | M1 with a real cat | Capsule stand-in                       |
-| The cats' names                                      | Cat select screen  | "Brother" and "Sister"                 |
 | What the player plays on (keyboard, tablet, phone)   | M7 controls        | Keyboard first, touch added at M7      |
 | A layout for the basement                            | M5                 | Not built; the stairs lead nowhere yet |
 
@@ -154,7 +153,7 @@ it; furniture colours are the `COLORS` table in `src/house/mainFloor.ts`. To rev
 Built for the main floor, now laid out from the real floor plan with the bedroom wing: both cats (Aragorn
 the brother, Arwen the sister), the computer sibling, nap points, treats, swat, hiding, scoring, the round clock, cat select and score screens, kit furniture tinted
 to match the photos, keyboard and touch controls, a mischief list per cat, knockable things (cup, remote,
-toy mouse), synthesized sound, and two-player online play by room code (`multiplayer.md`). Published at <https://silentpickle.github.io/cats-untitled/>, redeployed on every push to `main`. Not
+toy mouse), recorded cat voices with synthesized effects, and two-player online play by room code (`multiplayer.md`). Published at <https://silentpickle.github.io/cats-untitled/>, redeployed on every push to `main`. Not
 started: the basement, people, the bedtime ending.
 
 Known rough edges:
@@ -168,7 +167,7 @@ Known rough edges:
 - Arwen's stealth (Space) lasts 3 seconds with a 9 second cooldown; Aragorn's swat hits anywhere in range
   and can be retried 0.7 seconds after a miss. Both are set in `config.toml`.
 - The computer cat does not go after its mischief list; it only ticks items off by accident.
-- Sounds are synthesized and have not been tuned by ear.
+- The synthesized effects have not been tuned by ear.
 - Online play has been tested in two tabs on one machine, not yet across two devices or networks, and not
-  through a round ending into "Play again". The host's page must stay in front: browsers throttle background
+  through a round ending into "Play again" (the guest's result screen is covered by a test). The host's page must stay in front: browsers throttle background
   tabs, which nearly stops the game for both players.

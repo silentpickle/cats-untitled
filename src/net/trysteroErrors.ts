@@ -1,11 +1,7 @@
 import type { RoomError, RoomErrorCode } from "trystero";
 import type { NetTrouble } from "./room";
 
-/**
- * What each Trystero room error means to the player. Codes not listed (a relay failing, identity or
- * plugin problems) are not shown: the relay count already covers relays, and the rest are not about the
- * friend's connection.
- */
+/** What each Trystero room error means to the player; codes not listed are not shown to them. */
 const TROUBLE_KINDS: Partial<Record<RoomErrorCode, NetTrouble["kind"]>> = {
   "peer-connect-failed": "unreachable",
   "decrypt-failed": "refused",

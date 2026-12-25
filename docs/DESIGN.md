@@ -20,12 +20,35 @@ whole-floor fallback applies when the local search contains zero walkable cells,
 with a cat placed inside furniture. See [distance fields](../src/sim/distanceField.ts) and
 [navigation tests](../src/sim/nav.test.ts).
 
+The fireplace wall is north, so the camera, which looks north, faces it. Walls inside the house are low
+curbs so the camera sees over them; only the pillar wall behind the island is full height. The outside
+walls are full height except the south one, which is cut away. The basement is not built, so the stairs are
+scenery: each step is drawn a shade darker so the well reads as going down, and cats can look in but not
+walk down.
+
 ## Simulation rule order
 
 Movement runs first so later rules can use the updated positions. The bird can react on the same
 step Aragorn comes in from the patio. Timers run before swats so a fresh stun or swat cooldown
 gets its full duration. Mischief follows the rules that emit its events, and the round clock runs
 last so the final step can still score. See [the rule list](../src/sim/step.ts).
+
+What a cat may do is settled once per step, before any rule runs, in
+[`effectiveInputs`](../src/sim/status.ts): a stunned cat does nothing, a fleeing or bird-chasing cat is
+steered by the rules, and each cat keeps only its own ability. The rules themselves never check who is
+allowed to swat or vanish.
+
+A round is won on whole points, as the scoreboard shows them. Fractions decide nothing, so two scores that
+read the same are a tie. See [the round clock](../src/sim/round.ts).
+
+## Movement and collision
+
+A cat is a circle on a flat floor. Each move is split into x, then z, so a blocked axis does not stop the
+other and cats slide along walls. Long moves are cut into pieces no longer than the cat's radius, so a slow
+frame cannot carry it through a thin wall. Furniture a cat already overlaps does not block it: a cat put
+down in a bad spot can walk out instead of being frozen there. The host's rules and the guest's prediction
+of its own cat share `moveOneCat`, which is what keeps the two in agreement. See
+[movement](../src/sim/movement.ts).
 
 ## Claims run out
 
@@ -48,6 +71,10 @@ full strength. Aragorn's nap is longer because a person playing Arwen has the ha
 come from rounds against a stand-in for a casual player. See
 [the computer player](../src/play/localMatch.ts) and [the difficulty test](../src/play/difficulty.test.ts).
 
+The numbers that shape how the computer plays (how far it goes for a treat, when Arwen feels threatened) are
+constants at the top of [the computer's code](../src/sim/ai.ts), not settings, because they are its style
+and not rules of the game. The nap is a setting because it is the difficulty.
+
 ## Loading
 
 The menu is in `index.html`, so it shows before the house has loaded. Its buttons stay disabled, with a
@@ -62,6 +89,17 @@ The picker tests the ray at each ring's own height, then uses the floor hit when
 That lets players tap the visible ring on the couch or counter. See [the picker](../src/input/tapGoal.ts)
 and [picker tests](../src/input/tapGoal.test.ts).
 
+Keys win over a tapped spot and cancel it. A swat cancels it too: a cat that was just batted does not wander
+back toward the place it was sent from. A tap on a spot the cat cannot get to (inside furniture, outside,
+behind a closed door) becomes the nearest spot it can, so the cat never pushes at something in its way. See
+[the player's controls](../src/input/playerControl.ts) and [walking to a spot](../src/sim/walkTo.ts).
+
+## Camera
+
+On tall, narrow screens the camera backs off so more of the room fits across, but only up to a limit: any
+further and the house becomes a small band in the middle of the screen. See
+[the camera](../src/render/followCamera.ts).
+
 ## Floor rendering
 
 Floor patches share height zero. The renderer draws them first in layer order, so each patch paints
@@ -70,6 +108,14 @@ the top layers above rugs and translucent nap rings, which flickered in and out 
 material uses an always-passing depth test with depth writes enabled to keep geometry below the
 floor hidden. Texture coordinates use house-space metres so planks and tiles line up across
 adjacent patches. See [the house renderer](../src/render/houseView.ts).
+
+## Glass and walls
+
+Panes draw after everything else and always in the same order, so they never trade places with the nap
+rings from frame to frame. They do not write depth, so whatever is behind them (the yard, a cat on the
+patio) still shows. No two faces share a plane, which would flicker: plain walls overlap their neighbours to
+fill corners, windows and doors stop short of the next wall and sit a hair thinner, and each pane is tucked
+half a frame inside its frame. See [the house renderer](../src/render/houseView.ts).
 
 ## Audio startup and fallback
 
@@ -80,3 +126,24 @@ the recorded loop once available. Expected fetch or decode failures leave the sy
 available, including for one-shots that were waiting. The default loader fetches and decodes the
 recordings as a single batch. See [sound playback](../src/audio/soundBoard.ts),
 [sample loading](../src/audio/samples.ts), and [sound board tests](../src/audio/soundBoard.test.ts).
+
+Sound can only start from a tap or click. A solo round starts from one; an online round starts from the
+network, so the taps that open or join a room start the sound instead. Only failures to fetch or decode count
+as expected; anything else is a bug and is thrown.
+
+## Sound design
+
+Every sound but the cats' voices is a recipe: data that [the scheduler](../src/audio/schedule.ts) turns into
+a flat list of voices with absolute times. That step never touches Web Audio, so the tests can check every
+sound. They hold the recipes to a gentle range: no pitch that rumbles or shrills, no attack fast enough to
+click, and peaks that stay under full scale when sounds overlap. A limiter catches the rest. Noise may peak
+higher than a tone because its filter takes most of it away. The limits are in
+[the recipe tests](../src/audio/recipes.test.ts).
+
+Aragorn is the big cat, so his recorded meow is slowed into a deeper voice. Arwen's is a tiny mew: a short
+snip of a kitten, low-passed so it never screeches, raised a little and kept quiet.
+
+The synthesized purr is looped brown noise, low-passed, pulsed at the rate of a real purr and swelled slowly
+like breathing. Both purrs fade in and out so they never click, and the noise loop is tilted so its ends
+meet, or it would tick once a loop. See [the purr](../src/audio/purr.ts) and
+[the noise](../src/audio/noise.ts).

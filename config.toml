@@ -11,8 +11,8 @@ radius = 0.6
 # A claim runs out this long after its owner last napped there, and the spot is free again.
 claim_seconds = 35.0
 
-# computer_nap_seconds: how long the computer, playing this cat, stays asleep after each claim. This is the
-# difficulty: at 0 it never wastes a moment and people lose every round.
+# computer_nap_seconds: how long the computer, playing this cat, sleeps after each claim. This is the
+# difficulty; lower is harder. Why: docs/DESIGN.md#a-beatable-computer
 [cats.brother]
 speed = 2.0
 scale = 1.25
@@ -75,15 +75,14 @@ distance = 7.0
 follow_lerp = 4.0
 
 [net]
-# Two-player online play. No server of ours: Trystero finds the other browser through public Nostr
-# relays, then the two connect directly. app_id keeps our rooms apart from other apps using the same code.
+# Two-player online play: docs/multiplayer.md. app_id keeps our rooms apart from other apps'.
 app_id = "cats-untitled"
 room_code_length = 4
 # How often the host sends the whole game state, and the guest its input. Higher is smoother but busier.
 snapshots_per_second = 20
 inputs_per_second = 30
-# Public STUN servers: they tell each browser its public address. The same list Trystero uses by default;
-# set here so the "Check my connection" test uses exactly the servers the game does.
+# STUN servers tell each browser its public address. Trystero's own default list, set here so "Check my
+# connection" tests exactly the servers the game uses.
 stun_servers = [
   "stun:stun.l.google.com:19302",
   "stun:stun1.l.google.com:19302",
@@ -93,12 +92,11 @@ stun_servers = [
 # Troubleshooting: how long "Check my connection" listens, and when "still looking" advice appears.
 network_check_seconds = 5
 slow_join_seconds = 20
-# Smoothing on the guest. The host's cat is drawn this far in the past so there is always a snapshot on
-# each side to blend between; the buffer adds more when arrivals are uneven.
+# Smoothing on the guest: docs/multiplayer.md#hiding-the-lag. The host's cat is drawn at least this far in
+# the past.
 interpolation_delay_seconds = 0.1
-# The guest's own cat moves at once and is corrected toward the host. Gaps under the dead zone are input
-# timing noise (up to about speed x one send interval) and are left alone; gaps over the snap distance (a
-# swat, a new round) jump at once; anything between is blended in at this rate per second.
+# Corrections to the guest's own cat: ignored under the dead zone, a jump over the snap distance, blended in at
+# this rate in between.
 prediction_dead_zone_metres = 0.3
 prediction_snap_metres = 1.5
 prediction_blend_per_second = 8

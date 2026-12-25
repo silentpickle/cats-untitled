@@ -19,15 +19,7 @@ export interface GuestSmoothing {
   readonly inputsPerSecond: number;
 }
 
-/**
- * The guest's side of a round: it never runs the rules.
- *
- * - Everything but its own cat is drawn a little in the past, blended between the two host snapshots on
- *   either side, so it moves smoothly instead of hopping from snapshot to snapshot.
- * - Its own cat moves at once with the host's own movement rule and is nudged toward where the host says
- *   it is, so the player's input shows without waiting for a round trip.
- * - Events (sounds, messages) play as soon as their snapshot arrives.
- */
+/** The guest's side of a round: it never runs the rules. How it stays smooth: docs/multiplayer.md#hiding-the-lag */
 export class GuestMatch implements Match {
   private shown: GameState;
   /** The host's newest word, for everything the guest does not predict. */
@@ -64,11 +56,7 @@ export class GuestMatch implements Match {
     return this.shown;
   }
 
-  /**
-   * Input is only read when it is about to be sent, so a quick tap of the ability button is held until
-   * the next send instead of being read and dropped on a frame in between. The prediction moves with the
-   * input the host was sent, so the two agree.
-   */
+  /** Reads input only when about to send it. Why: docs/multiplayer.md#design-choices-worth-keeping */
   advance(dt: number, mine: () => CatInput): readonly GameEvent[] {
     if (this.rate.due(dt)) {
       this.send(mine());
@@ -106,8 +94,8 @@ export class GuestMatch implements Match {
   }
 
   /**
-   * The host's view, blended between snapshots; the newest one until there are two. A finished round is
-   * shown at once, because its result is announced the moment the snapshot arrives.
+   * The host's view, blended between snapshots; the newest one until there are two, or once the round is over.
+   * Why: docs/multiplayer.md#hiding-the-lag
    */
   private others(): GameState {
     const bracket = this.buffer.sample();

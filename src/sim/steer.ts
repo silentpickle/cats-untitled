@@ -42,9 +42,8 @@ function lookahead(grid: WalkGrid, field: DistanceField, from: Vec2, start: numb
 }
 
 /**
- * Unit direction to walk from `from` to follow the field to its target. In the goal cell it heads
- * straight for the target. A cat standing off the walkable cells (pressed against furniture) plans
- * from the nearest reachable cell instead. Zero when the target cannot be reached.
+ * Unit direction to walk from `from` to follow the field to its target; zero when it cannot be reached.
+ * Why: docs/DESIGN.md#house-layout-and-navigation
  */
 export function steerAlong(grid: WalkGrid, field: DistanceField, from: Vec2): Vec2 {
   const cell = entryCell(grid, field, from);

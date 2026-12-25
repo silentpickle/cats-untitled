@@ -1,8 +1,4 @@
-/**
- * Short codes people read aloud or type on a phone. The alphabet leaves out look-alikes (0/O, 1/I) so a
- * code survives being read off a screen. Codes only have to be unique among rooms open right now, so a
- * few characters are plenty.
- */
+/** Short room codes. Why this alphabet: docs/multiplayer.md#design-choices-worth-keeping */
 
 export const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -16,10 +12,7 @@ export type RandomBytes = (bytes: Uint8Array<ArrayBuffer>) => Uint8Array<ArrayBu
 
 const cryptoBytes: RandomBytes = (bytes) => crypto.getRandomValues(bytes);
 
-/**
- * Bytes at or above this are thrown away so every character is equally likely, whatever the alphabet's
- * length (rejection sampling instead of a biased `byte % length`).
- */
+/** Bytes at or above this are thrown away, so every character is equally likely. */
 function usableByteLimit(alphabetLength: number): number {
   return BYTE_VALUES - (BYTE_VALUES % alphabetLength);
 }

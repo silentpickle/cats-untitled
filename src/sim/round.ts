@@ -2,7 +2,7 @@ import type { CatId, GameState } from "./types";
 import type { StepContext } from "./context";
 import { countDown, withEvents } from "./stateOps";
 
-/** Judged on whole points, as the scoreboard shows them. */
+/** Judged on whole points. Why: docs/DESIGN.md#simulation-rule-order */
 function winnerOf(state: GameState): CatId | "tie" {
   const brother = Math.floor(state.cats.brother.score);
   const sister = Math.floor(state.cats.sister.score);

@@ -18,18 +18,18 @@ src/house/ (layout data) ──► src/sim/ (rules, no drawing) ──► src/ma
 The one rule that holds it together: **`src/sim/` knows nothing about drawing, sound or the browser.** It
 takes a state and the two cats' inputs and returns the next state. Everything else reads that state.
 
-| Folder         | Job                                                                                    |
-| -------------- | -------------------------------------------------------------------------------------- |
-| `src/sim/`     | The rules and the computer opponent. Pure functions, fully unit tested.                |
-| `src/house/`   | The house as data, and `toWorld.ts`, which turns it into what the rules need.          |
-| `src/render/`  | Three.js: the stage, the house, the cats, the rings, the knockable things, the camera. |
-| `src/input/`   | Keyboard, tap-to-move, and the on-screen ability button.                               |
-| `src/ui/`      | The HTML overlay: scoreboard, mischief list, ability pill, select and result screens.  |
-| `src/audio/`   | Recorded cat voices and synthesized sound effects played through Web Audio.            |
-| `src/play/`    | The fixed-step loop (`LocalMatch`) behind the `Match` interface the frame loop uses.   |
-| `src/net/`     | Room codes and host/guest sessions over Trystero. Game-agnostic; reusable as is.       |
-| `src/netplay/` | This game's online glue: wire decoders, host and guest matches, smoothing, the lobby.  |
-| `src/main.ts`  | Loads everything and runs the frame loop.                                              |
+| Folder         | Job                                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `src/sim/`     | The rules and the computer opponent. Pure functions, fully unit tested.                                                 |
+| `src/house/`   | The house as data, and `toWorld.ts`, which turns it into what the rules need.                                           |
+| `src/render/`  | Three.js: the stage, the house and its drawn surfaces, the cats, the bird, the rings, the knockable things, the camera. |
+| `src/input/`   | Keyboard, tap-to-move, the on-screen ability button, and `PlayerControl`, which combines them.                          |
+| `src/ui/`      | The HTML overlay: scoreboard, mischief list, ability pill, select and result screens.                                   |
+| `src/audio/`   | Recorded cat voices and synthesized sound effects played through Web Audio.                                             |
+| `src/play/`    | The fixed-step loop (`LocalMatch`) behind the `Match` interface the frame loop uses.                                    |
+| `src/net/`     | Room codes and host/guest sessions over Trystero. Game-agnostic; reusable as is.                                        |
+| `src/netplay/` | This game's online glue: wire decoders, host and guest matches, smoothing, the lobby.                                   |
+| `src/main.ts`  | Loads everything and runs the frame loop.                                                                               |
 
 ## One frame
 
@@ -42,8 +42,8 @@ takes a state and the two cats' inputs and returns the next state. Everything el
 4. The views in `src/render/` and `src/ui/` are updated from the state and the frame is drawn.
 
 `step` runs a fixed list of small rules in order (`RULES` in `step.ts`): movement, timers, the bird, hiding,
-stealth, swat, napping, capture, scoring, treats, knocking, mischief, and the round clock. Each rule is one function in
-its own file.
+stealth, swat, napping, capture, scoring, treats, knocking, mischief, and the round clock. Each rule is one function;
+closely related rules share a file.
 
 ## Common changes
 
@@ -58,7 +58,8 @@ its own file.
 | What a sound is                               | Its recipe in `src/audio/recipes.ts`                                                                      |
 | What is said or played when something happens | `src/feedback.ts`                                                                                         |
 | The cats' names                               | `CAT_NAMES` in `src/ui/screens.ts`, the labels in `index.html`, and the `mischief` list in `mainFloor.ts` |
-| Colours of the couch, rugs, counters          | `COLORS` in `src/house/mainFloor.ts`                                                                      |
+| Plain furniture colours                       | `COLORS` in `src/house/mainFloor.ts`                                                                      |
+| Floor, fabric and counter patterns            | `src/render/surfaceFloors.ts` and `surfaceFabrics.ts`                                                     |
 | Online send rates, room code length           | `[net]` in `config.toml`                                                                                  |
 | How smooth or snappy online play feels        | `interpolation_delay_seconds` and `prediction_*` in `config.toml`                                         |
 | What crosses the wire                         | `src/netplay/wire.ts`, then bump `PROTOCOL_VERSION` in `protocol.ts`                                      |
@@ -67,16 +68,16 @@ its own file.
 
 `mainFloor.ts` describes the main floor in metres, with x running east and z running south toward the camera.
 
-- **Walls** are straight segments. `cutaway` walls are drawn as a low curb so the camera sees over them.
+- **Walls** are straight segments. `cutaway` walls are drawn as a low curb so the camera sees over them: the
+  south outside wall and every inside wall but the pillar wall behind the island.
   Windows and sliders are drawn as thin, nearly clear panes in white frames, with a lawn around the house
   to see through them to. A `catDoor` is a slider left half open: cats walk through its `to` half.
 - **The bird** (`bird` on the floor) names the patio, the door it comes in by, and the perches it lands on.
   `src/sim/bird.ts` runs it; Aragorn's chase follows the nav grid to wherever it is landing.
-  Inside walls and the south outside wall are cutaway; only the pillar wall behind the island is full height.
 - **Floors** are rectangles with a material: `wood`, `carpet`, `tile`, `concrete` (the garage),
   `stairwell` (the stairs down) or `sunbeam`.
 - **Furniture** has a position, a size, and which way it faces. A piece is either a Kenney kit model (by
-  name) stretched to fit that size, or a plain coloured box.
+  name) stretched to fit that size, or a box in a plain colour or with a drawn pattern (`surface`).
   - `blocks: "both"` stops both cats; `blocks: "brother"` lets Arwen under it.
   - `hide: true` makes that footprint a hiding place.
   - `platformHeight` lets cats stand on it (a couch seat, the counter).

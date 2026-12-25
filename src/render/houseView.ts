@@ -30,10 +30,7 @@ const WALLS = {
   trackColor: 0x6f6a64,
 } as const;
 
-/**
- * Window and slider glass: a thin pane, nearly clear, in a white frame. The panes draw after everything
- * else, always in the same order, so they never trade places with the nap rings from frame to frame.
- */
+/** Window and slider glass. Why it draws last: docs/DESIGN.md#glass-and-walls */
 const GLASS = {
   color: 0xdcefff,
   opacity: 0.16,
@@ -110,8 +107,7 @@ function groundMesh(rect: Rect, look: FloorLook, drawOrder: number): THREE.Mesh 
   worldUvs(geometry, rect, SURFACES[look.surface].tileMetres ?? 1);
   const mesh = new THREE.Mesh(
     geometry,
-    // Always passing (rather than switching the test off) still writes depth, so nothing under the
-    // floor shows through it.
+    // Always passing still writes depth: docs/DESIGN.md#floor-rendering
     new THREE.MeshStandardMaterial({
       map: surfaceTexture(look.surface),
       color: look.color,
@@ -186,7 +182,7 @@ function wallMaterials(): WallMaterials {
     lower: new THREE.MeshStandardMaterial({ color: WALLS.lowerColor, roughness: 1 }),
     rail: new THREE.MeshStandardMaterial({ color: WALLS.railColor, roughness: 0.7 }),
     door: new THREE.MeshStandardMaterial({ color: WALLS.doorColor, roughness: 0.6 }),
-    // No depth write: whatever is behind the pane (the yard, a cat on the patio) still draws through it.
+    // No depth write: docs/DESIGN.md#glass-and-walls
     glass: new THREE.MeshStandardMaterial({
       color: GLASS.color,
       transparent: true,
@@ -212,8 +208,7 @@ interface WallFrame {
 function wallFrame(wall: WallDef): WallFrame {
   const rect = wallRect(wall);
   const alongX = wall.from.z === wall.to.z;
-  // Plain walls overlap their neighbours to fill corners. Windows and doors are a different colour,
-  // so they stop short of the neighbouring wall and sit a hair thinner: no two faces share a plane.
+  // Openings stop short of the next wall and sit thinner: docs/DESIGN.md#glass-and-walls
   const inset = wall.kind === "wall" ? 0 : WALL_THICKNESS + OPENING_GAP;
   const spanX = rect.maxX - rect.minX;
   const spanZ = rect.maxZ - rect.minZ;
@@ -249,7 +244,7 @@ function glazedPanel(
   const height = band.to - band.from;
   const depth = GLASS.frameDepth;
   const side = (width - GLASS.frame) * HALF;
-  // Tucked half a frame inside the frame on every side, so no face of the glass shares a plane with it.
+  // Tucked inside the frame on every side: docs/DESIGN.md#glass-and-walls
   const pane = block(
     { w: width - GLASS.frame, h: height - GLASS.frame, d: GLASS.pane },
     { x: at.x, from: band.from + GLASS.frame * HALF, z: at.z },

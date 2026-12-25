@@ -22,10 +22,7 @@ export interface SamplePlayback {
   readonly rate: number;
 }
 
-/**
- * Aragorn is the big cat, so his meow is slowed into a deeper voice. Arwen's is a tiny mew: a short
- * snip of a kitten, low-passed so it never screeches, nudged up a little and quiet.
- */
+/** Why these voices: docs/DESIGN.md#sound-design */
 export const ONE_SHOT_SAMPLES = {
   meow_brother: { level: 0.35, rate: 0.85 },
   meow_sister: { level: 0.2, rate: 1.1 },
@@ -56,7 +53,7 @@ export async function fetchCatSamples(ctx: BaseAudioContext): Promise<SampleBank
   return Object.fromEntries(names.map((name, index) => [name, buffers[index]]));
 }
 
-/** Network and decode failures are expected in the wild; anything else is a bug. */
+/** Anything else is a bug. Why: docs/DESIGN.md#audio-startup-and-fallback */
 export function isExpectedLoadFailure(error: unknown): boolean {
   return (
     error instanceof SampleLoadError || error instanceof TypeError || error instanceof DOMException

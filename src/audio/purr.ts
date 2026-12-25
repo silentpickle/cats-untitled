@@ -1,7 +1,4 @@
-/**
- * The purr: looped brown noise, low-passed, pulsed about 25 times a second, and swelled slowly as
- * if breathing. It fades in when it starts and out when it stops, so it never clicks.
- */
+/** The purr, synthesized or recorded. How it is made: docs/DESIGN.md#sound-design */
 import { chain, disconnectOnEnded, rampTo } from "./voices";
 
 export const PURR = {

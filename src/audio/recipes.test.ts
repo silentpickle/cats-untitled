@@ -10,7 +10,7 @@ import {
 
 /** Every sound is short; the longest is the end-of-round phrase. */
 const MAX_SOUND_SECONDS = 1.6;
-/** Noise is quietened a lot by its filter, so a noise voice may set a higher peak than a tone. */
+// Why these limits: docs/DESIGN.md#sound-design
 const MAX_VOICE_PEAK = 0.7;
 const MAX_TONE_PEAK = 0.35;
 /** Peaks sounding together stay under full scale before the master level. */

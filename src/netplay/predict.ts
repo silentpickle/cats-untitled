@@ -11,10 +11,7 @@ import {
 import { blockersFor, moveOneCat, overlapsAny } from "../sim/movement";
 import type { CatId, CatState, Rect, Settings, Vec2, WorldDef } from "../sim/types";
 
-/**
- * How many sent inputs are remembered for reconciling. At 30 inputs a second this covers about two seconds
- * of round trip; an ack older than that is compared with the current prediction instead.
- */
+/** How many sent inputs are remembered for reconciling. Why: docs/multiplayer.md#hiding-the-lag */
 export const HISTORY_LIMIT = 64;
 
 export interface PredictOptions {
@@ -43,10 +40,7 @@ function poseOf(cat: CatState): Pose {
   return { pos: cat.pos, facing: cat.facing, moving: cat.moving };
 }
 
-/**
- * While the host stuns the cat, makes it flee or has it chasing a bird, the guest's input does nothing, so
- * there is nothing to predict.
- */
+/** The host is steering this cat, so the guest's input does nothing and there is nothing to predict. */
 function hostOverrides(cat: CatState): boolean {
   return cat.stunnedFor > 0 || cat.fleeFor > 0 || cat.chasing;
 }
@@ -56,11 +50,7 @@ function usableDt(dt: number): number {
   return Number.isFinite(dt) ? Math.max(0, dt) : 0;
 }
 
-/**
- * The guest's own cat, moved at once by the guest's input with the host's own movement rule, then pulled
- * toward where the host says it is. Small disagreements are ignored, medium ones are blended in over a few
- * frames, and large ones (a swat, a new round) snap.
- */
+/** The guest's own cat, moved at once and pulled toward the host's: docs/multiplayer.md#hiding-the-lag */
 export class OwnCatPredictor {
   private pose: Pose | null = null;
   /** Correction still to blend in. */
@@ -144,10 +134,7 @@ export class OwnCatPredictor {
     return this.pose;
   }
 
-  /**
-   * Blends part of the pending correction in. A part-way point that would sit in furniture or outside the
-   * house is skipped and the whole correction lands at once: its end is where the host put the cat.
-   */
+  /** Blends part of the pending correction in, or all of it when a part would not fit: docs/multiplayer.md#hiding-the-lag */
   private blendIn(dt: number): void {
     if (this.pose === null) return;
     const part = scale(this.pending, easeShare(this.options.blendPerSecond, dt));

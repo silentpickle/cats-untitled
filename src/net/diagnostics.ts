@@ -1,16 +1,8 @@
 import type { NetTrouble, RelayCount } from "./room";
 
 /**
- * Plain-language troubleshooting for a room that will not connect. Pure functions: the browser parts
- * (gathering ICE candidates, reading relay sockets) live in `probe.ts` and `trysteroRoom.ts`.
- *
- * A connection needs three things, checked in this order:
- * 1. **Matchmaking:** at least one relay reachable, so the two browsers can find each other.
- * 2. **An address the other side can reach:** STUN tells the browser its public address. Without it, only
- *    players on the same network can connect.
- * 3. **A router that keeps that address steady:** a "strict" (symmetric) NAT gives every destination a
- *    different port, so the address STUN saw is useless to the friend. Two strict networks never connect
- *    directly; only a TURN relay helps.
+ * Plain-language troubleshooting for a room that will not connect. Pure functions; `probe.ts` and
+ * `trysteroRoom.ts` do the browser parts. What can go wrong: docs/multiplayer.md#troubleshooting
  */
 
 type CandidateKind = "host" | "srflx" | "prflx" | "relay";
@@ -86,10 +78,7 @@ function udpOfKind(candidates: readonly Candidate[], kind: CandidateKind): Candi
   return candidates.filter((c) => c.kind === kind && c.protocol === "udp");
 }
 
-/**
- * A steady router maps each local socket to one public port, whichever STUN server asks. So more distinct
- * public ports than local sockets means the mapping changes per destination: a strict NAT.
- */
+/** More public ports than local sockets is a strict NAT: docs/multiplayer.md#troubleshooting */
 function natMapping(candidates: readonly Candidate[]): NatMapping {
   const reflexive = udpOfKind(candidates, "srflx");
   if (reflexive.length === 0) {

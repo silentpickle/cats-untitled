@@ -21,9 +21,8 @@ const MIN_RETRIGGER_SECONDS = 0.05;
 const MUTE_RAMP_SECONDS = 0.15;
 
 /**
- * The game's sounds: synthesized, except the cat voices, which are recordings once they have loaded.
- * Nothing is created until `unlock()` is called from a user gesture; before that every call only
- * records what was asked for.
+ * The game's sounds. Nothing is created until `unlock()` is called from a tap or click; before that, mute
+ * and purring are remembered and one-shots are dropped. Why: docs/DESIGN.md#audio-startup-and-fallback
  */
 export class SoundBoard {
   private engine: Engine | null = null;
@@ -31,7 +30,7 @@ export class SoundBoard {
   private wantsPurr = false;
   private purr: Purr | null = null;
   private samples: SampleBank = {};
-  /** Settles (never rejects) once the recordings have loaded or failed; null when not loading. */
+  /** Settles once the recordings have loaded or failed as expected; null when not loading. */
   private loading: Promise<void> | null = null;
   private readonly lastPlayed = new Map<SoundName, number>();
   private readonly loadSamples: SampleLoader;
@@ -81,7 +80,7 @@ export class SoundBoard {
     rampTo(engine.master.gain, masterTarget(muted), engine.ctx.currentTime, MUTE_RAMP_SECONDS);
   }
 
-  /** A cat voice asked for mid-load waits for its recording rather than playing the synth stand-in. */
+  /** Waits for the recording. Why: docs/DESIGN.md#audio-startup-and-fallback */
   private playOnceLoaded(loading: Promise<void>, name: SoundName): void {
     void loading.then(() => {
       const engine = this.engine;

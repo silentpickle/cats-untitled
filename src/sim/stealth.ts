@@ -4,8 +4,7 @@ import { withCat, withEvents } from "./stateOps";
 
 /**
  * Rule: the sister slips out of sight when asked and her cooldown is ready. The cooldown starts the
- * moment she vanishes. The effective input is already false while she is stunned or fleeing, and
- * for the brother.
+ * moment she vanishes. Who may vanish is already settled: docs/DESIGN.md#simulation-rule-order
  */
 export function applyStealth(state: GameState, ctx: StepContext): GameState {
   const { sister } = state.cats;

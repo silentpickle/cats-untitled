@@ -17,7 +17,7 @@ import { steerAlong } from "./steer";
 import { ZERO, directionTo, distance, dot, headingVector, rectCenter } from "./geometry";
 import { IDLE_INPUT, otherCat } from "./stateOps";
 
-// AI tuning. These shape how the computer plays, not the rules, so they live here and not in config.
+// How the computer plays. Why these are not in config.toml: docs/DESIGN.md#a-beatable-computer
 
 /** Both: stop and nap once within this fraction of the capture radius of the chosen point. */
 const NAP_ARRIVE_FRACTION = 0.5;

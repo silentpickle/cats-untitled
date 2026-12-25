@@ -22,9 +22,8 @@ function reachableFrom(grid: WalkGrid, from: Vec2): number[] {
 }
 
 /**
- * Plans a walk from `from` to `to` for the cat this grid was built for. A spot the cat cannot get to
- * (inside furniture, outside the house, behind a closed door) becomes the nearest spot it can, so the
- * cat never heads straight at somewhere it has no route to. Undefined if it can reach nowhere.
+ * Plans a walk to `to`, or to the nearest spot the cat can get to. Undefined if it can reach nowhere.
+ * Why: docs/DESIGN.md#tap-to-move
  */
 export function planWalk(grid: WalkGrid, from: Vec2, to: Vec2): WalkGoal | undefined {
   const reachable = reachableFrom(grid, from);

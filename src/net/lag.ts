@@ -1,14 +1,8 @@
 import type { MessageHandler, NetChannel, NetRoom } from "./room";
 
 /**
- * A pretend slow connection, for trying netcode with two tabs on one machine. `withLag` wraps any
- * `NetRoom` and holds each outgoing message for `latencyMs` plus a random share of `jitterMs`. Like a
- * reliable ordered channel, a message never overtakes an earlier one on the same channel: a message whose
- * delay ran out early waits for the one before it, so a slow message releases a bunch behind it, as real
- * connections do. Only outgoing traffic is delayed; when both tabs add lag, a round trip takes twice
- * `latencyMs`.
- *
- * Turn it on from the page address: `?lag=200&jitter=40` (see `lagFromUrl`).
+ * A pretend slow connection for testing, on outgoing messages only.
+ * How to use it: docs/multiplayer.md#testing-with-lag-on-one-computer
  */
 
 export interface LagOptions {

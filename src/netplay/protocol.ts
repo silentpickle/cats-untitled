@@ -2,10 +2,7 @@
 import type { GuestSession, HostSession } from "../net";
 import { isCatId, type CatId, type CatInput, type GameState } from "../sim/types";
 
-/**
- * Bump whenever GameState, CatInput or Welcome change shape, so a stale page and a fresh one refuse
- * each other with a clear message instead of misreading each other's snapshots.
- */
+/** Bump when GameState, CatInput or Welcome change shape: docs/multiplayer.md#design-choices-worth-keeping */
 export const PROTOCOL_VERSION = 4;
 
 /** Told to the guest on joining: which cat it plays. */

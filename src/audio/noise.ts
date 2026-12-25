@@ -17,10 +17,7 @@ function clampAll(samples: Float32Array<ArrayBuffer>): Float32Array<ArrayBuffer>
   return samples.map((value) => Math.min(1, Math.max(-1, value)));
 }
 
-/**
- * Tilts the buffer so its last sample equals its first. A looped buffer then has no step at the
- * seam, so it never ticks once per loop.
- */
+/** Tilts the buffer so its last sample equals its first, leaving no step where the loop restarts. */
 export function removeDrift(samples: Float32Array<ArrayBuffer>): Float32Array<ArrayBuffer> {
   const lastIndex = samples.length - 1;
   if (lastIndex < 1) return samples;

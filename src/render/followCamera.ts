@@ -3,10 +3,7 @@ import type { CameraSettings } from "../config";
 import { easeShare } from "../sim/geometry";
 import type { Rect, Vec2 } from "../sim/types";
 
-/**
- * On tall, narrow screens the camera backs off a little so more of the room fits across, but not so
- * far that the house becomes a small band in the middle of the screen.
- */
+/** Below this shape of screen the camera backs off. Why, and why only so far: docs/DESIGN.md#camera */
 const NARROW_ASPECT = 0.75;
 const MAX_PULL_BACK = 1.4;
 /** Share of the visible half-width or half-depth kept between the view centre and a wall. */

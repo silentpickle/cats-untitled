@@ -57,7 +57,7 @@ Messages from anyone but the partner are ignored on both sides.
 ```
 src/net/          Game-agnostic. Nothing here imports the game. Copy this folder to reuse it.
   room.ts           NetRoom / NetChannel / JoinRoom: the transport seam.
-  trysteroRoom.ts   The only file that imports Trystero.
+  trysteroRoom.ts   Joins a room through Trystero. This and trysteroErrors.ts are all that know about it.
   trysteroErrors.ts Trystero's room error codes -> what the player is told.
   memoryRoom.ts     An in-page NetRoom for tests (MemoryHub, settle).
   session.ts        HostSession / GuestSession: handshake, seats, status, decoding, input seq and acks.
@@ -89,7 +89,8 @@ host is a `HostMatch` wrapping a `LocalMatch` whose rival is the guest's input; 
 The renderer, HUD and sounds do not know which one they are looking at.
 
 Settings live in `config.toml` under `[net]`: the app id, room code length, the two send rates, the STUN
-servers, and the troubleshooting timings.
+servers, the troubleshooting timings, and the guest's smoothing (`interpolation_delay_seconds` and the three
+`prediction_*` values).
 
 ## Reusing it in another project
 
@@ -136,9 +137,18 @@ servers, and the troubleshooting timings.
 5. **Guest:**
 
    ```ts
-   import { GuestSession, normalizeRoomCode, roomFromUrl, trysteroJoiner, SendRate } from "./net";
+   import {
+     GuestSession,
+     normalizeRoomCode,
+     roomFromUrl,
+     SendRate,
+     SnapshotBuffer,
+     trysteroJoiner,
+   } from "./net";
 
+   const joinRoom = trysteroJoiner({ appId: "my-game" }); // the same app id as the host
    const code = roomFromUrl(location.href, 4) ?? normalizeRoomCode(typedText, 4);
+   if (code === null) throw new Error("ask for the code again");
    const guest = new GuestSession<MyState, MyInput, MyWelcome>({
      room: joinRoom(code),
      protocol: 1,
@@ -167,7 +177,8 @@ servers, and the troubleshooting timings.
    ```
 
 6. **Test without a network** using `MemoryHub`: each `hub.join(id)` is a separate browser, messages go
-   through JSON like the real wire, and `await settle()` delivers everything queued.
+   through JSON like the real wire and arrive a moment later, so code cannot come to depend on same-tick
+   delivery, and `await settle()` delivers everything queued.
    `hub.reportTrouble(id, trouble)` fakes a failed connection. See `src/net/session.test.ts` and
    `src/netplay/netplay.test.ts`.
 
@@ -175,7 +186,7 @@ servers, and the troubleshooting timings.
    list so the network check tests the same servers the game uses, then watch the room while it waits:
 
    ```ts
-   import { ConnectionWatch, advise, checkNetwork, formatReport } from "./net";
+   import { BLOCKED_NETWORK, ConnectionWatch, advise, checkNetwork, formatReport } from "./net";
 
    const stun = [{ urls: "stun:stun.l.google.com:19302" }];
    const joinRoom = trysteroJoiner({ appId: "my-game", stun });
@@ -183,7 +194,10 @@ servers, and the troubleshooting timings.
    const watch = new ConnectionWatch(room, { slowAfterSeconds: 20 });
    watch.onChange(() => showAdvice(advise(watch.facts())));
    // From a "Check my connection" button; rejects only if the browser blocks WebRTC.
-   checkNetwork(stun, 5000).then((check) => watch.noteNetwork(check));
+   checkNetwork(stun, 5000).then(
+     (check) => watch.noteNetwork(check),
+     () => watch.noteNetwork(BLOCKED_NETWORK),
+   );
    copyToClipboard(formatReport(watch.facts(), { role: "guest" }));
    ```
 
@@ -196,12 +210,27 @@ servers, and the troubleshooting timings.
   connection, and it removes a whole class of desync bugs. Switch to diffs only if snapshots get large.
 - **Carry events with the snapshot.** The host collects every event since the last snapshot and sends them
   together, so the guest hears every sound even though it sees fewer frames.
-- **Read input only when sending it.** A tap that lasts less than one send interval is held until the next
-  send instead of being read and dropped in between.
+- **Never lose a tap.** The guest reads input only when it is about to send it, so a tap shorter than one send
+  interval waits for the next send. Its prediction moves with that same input, so the two agree. Inputs can
+  reach the host bunched together, so `onInput` sees every one and the host holds an ability press until one
+  step of the rules has used it.
 - **Bump the protocol version** whenever the state, input or welcome shape changes. An old page and a new
   page then refuse each other with a clear message.
 - **Stamp snapshots with host time and inputs with a sequence number.** The guest can then play snapshots
-  back on a smooth clock, and knows which of its inputs a snapshot already includes.
+  back on a smooth clock, and knows which of its inputs a snapshot already includes. Anything late or out of
+  order is dropped. The host's stamp must keep rising across rounds (we use the page clock, not the round's),
+  or the guest would drop everything after a restart.
+- **A greeting is not a seat.** Two guests who join together are both greeted, and only the first to answer is
+  seated. The other gets `full` after it thought it was in, so a guest must handle `full` during a round.
+- **Send JSON text.** Any plain object can cross without fitting Trystero's own JSON type, and a malformed
+  message is caught in one place. A send to a peer that has just left fails; that is normal at the end of a
+  round and is ignored.
+- **Do not catch up on missed sends.** `SendRate` carries over at most one interval, so a stalled tab does not
+  burst out a backlog when it wakes.
+- **Codes are for reading aloud.** The alphabet leaves out look-alikes (0/O, 1/I). Random bytes that would make
+  some letters likelier than others are thrown away. A code only has to be unique among rooms open now.
+- **Tell players only what is about their friend.** Trystero errors about relays or its own plumbing are not
+  shown; the relay count already covers relays.
 - **Keep the transport behind `NetRoom`.** Trystero can be replaced (another Trystero strategy, PeerJS, a
   WebSocket server) by writing one function that returns a `NetRoom`; nothing else changes.
 
@@ -223,19 +252,29 @@ snapshot arrives {time, ack, state}
     under prediction_dead_zone_metres  -> ignore (input timing noise)
     over  prediction_snap_metres       -> jump (a swat, a new round)
     in between                         -> blend in at prediction_blend_per_second
-  while the host says my cat is stunned or fleeing, follow the host instead of predicting
+  while the host says my cat is stunned, fleeing or chasing the bird, follow the host instead of predicting
 ```
 
 - **Interpolation delay.** `interpolation_delay_seconds` (0.1, two snapshots at 20 a second) is the base;
   the buffer adds up to 0.25 s more when arrivals are uneven, and speeds its clock up or slows it down by at
-  most 10% to stay on target, so the picture never jumps back.
+  most 10% to stay on target, so small errors never make the picture jump. It does jump when it is more than
+  half a second off: the first snapshot, or after a long stall. Past the newest snapshot it holds that one
+  rather than guess ahead.
 - **Why a dead zone.** A snapshot that acks input `n` was taken after the host had used input `n` for up to
   one snapshot interval, so even a perfect prediction is off by up to speed × (1/20 + 1/30) s, about 0.25 m
   for Arwen. Smaller gaps are not real disagreements.
 - **The cost.** The other cat is shown about 0.3 s late at 200 ms latency (lag plus the delay), so a swat
   lands on where Arwen was, not where she looks. Fine for a casual game; competitive games add lag
   compensation on the host.
-- **Events play on arrival**, a little ahead of the blended picture. Nobody notices for sounds.
+- **What blends.** Positions, facings, the clock, nap meters and the bird. Everything else (scores, owners,
+  timers, treats) jumps to the newer snapshot's value. A meter blends only while the same cat holds and fills
+  it, and the bird only while it is in the house in both, or they would slide between unrelated states.
+- **Corrections do not cut corners.** A part-way correction that would put the cat inside furniture is
+  skipped and the whole correction lands at once, because its end is where the host put the cat.
+- **How far back it remembers.** The guest keeps its last 64 predictions, about two seconds of round trip. An
+  older ack is compared with where the cat is now.
+- **Events play on arrival**, a little ahead of the blended picture. Nobody notices for sounds. The end of the
+  round is the exception: the finished state is drawn at once, so the result and the board agree.
 
 Trystero 0.27 has no real-time features of its own (its `makeState` is for lobby-style shared values, at
 most 25 updates a second), and every message, ours included, goes over one reliable, ordered data channel.
@@ -245,7 +284,8 @@ channel opened beside Trystero's would remove the hold-ups; it is not worth the 
 ### Testing with lag on one computer
 
 Add `?lag=200&jitter=40` to the page address. Everything that page sends is held back 200 ms plus up to 40
-ms, keeping order like a real connection. The invite link keeps the parameter, so the friend's page lags too:
+ms. Like a real connection it keeps order: a slow message holds up the ones behind it and then releases them in
+a bunch. The invite link keeps the parameter, so the friend's page lags too:
 200 ms each way. The console says `net: simulating 200 ms lag, 40 ms jitter`.
 
 Measured this way (Trystero 0.27, real relays, guest page in an iframe so both pages stay visible):

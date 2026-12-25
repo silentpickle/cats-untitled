@@ -16,7 +16,7 @@ function stun(cat: CatState, settings: Settings): CatState {
  * Rule: the brother swats when asked and his cooldown is ready, whichever way he faces. A visible
  * sister in range is stunned and then flees, and he waits the full cooldown; otherwise the swat
  * misses and he only waits the short miss cooldown.
- * The effective input is already false while he is stunned and for the sister.
+ * Who may swat is already settled: docs/DESIGN.md#simulation-rule-order
  */
 export function applySwat(state: GameState, ctx: StepContext): GameState {
   const { brother, sister } = state.cats;

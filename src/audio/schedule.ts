@@ -1,7 +1,4 @@
-/**
- * Pure maths: turns a recipe into a flat list of voices with absolute automation points. Nothing
- * here touches Web Audio, so all of it is unit-testable.
- */
+/** Turns a recipe into a flat list of voices with absolute times. No Web Audio here: docs/DESIGN.md#sound-design */
 import type {
   Envelope,
   FilterKind,

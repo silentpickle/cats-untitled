@@ -53,10 +53,8 @@ function blendBetween(from: GameState, to: GameState, t: number): GameState {
 }
 
 /**
- * What to draw `t` of the way (clamped to 0..1) from one host snapshot to the next. Positions, facings,
- * the clock, nap meters and the bird blend; every discrete field (phase, timers, scores, owners, treats, knockables,
- * mischief) is `to`'s. At the ends (and for a NaN `t`, read as 0) it is exactly `from` or `to`.
- * `events` is always empty: events are played once, when their snapshot arrives.
+ * What to draw `t` of the way (clamped to 0..1; NaN is 0) from one host snapshot to the next. At the ends it is
+ * exactly `from` or `to`. `events` is always empty. What blends and why: docs/multiplayer.md#hiding-the-lag
  */
 export function interpolateState(from: GameState, to: GameState, t: number): GameState {
   if (!(t > 0)) return { ...from, events: [] };

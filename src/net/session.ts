@@ -1,23 +1,12 @@
 import type { NetRoom } from "./room";
 
 /**
- * A two-seat, host-authoritative session over any `NetRoom`.
+ * A two-seat session over any `NetRoom`: the host runs the game and sends `State` snapshots; the guest draws
+ * them and sends its `Input`. Generic over the game's types, which come with decoders for untrusted data.
  *
- * - The **host** runs the game. It sends `State` snapshots and reads the guest's latest `Input`.
- * - The **guest** draws the snapshots it receives and sends its `Input`.
- *
- * Handshake: when a peer appears, the host sends `hello` (protocol version and a `Welcome` such as which
- * character the guest plays). A guest that accepts replies `join`; only then are the two connected. A
- * third peer gets `full`. Messages from anyone but the partner are ignored, so a stray peer that guesses
- * the code cannot take control.
- *
- * Generic over the game's types: the game passes decoders that check what arrives off the network.
- *
- * Envelopes: each input travels as `{ seq, input }`, numbered 1, 2, 3… by the guest. Each snapshot travels
- * as `{ time, ack, state }`: the host's simulation clock and the `seq` of the newest input the host had
- * when it took the snapshot. A guest that predicts its own moves replays the inputs after `ack` on top of
- * the snapshot; a guest that interpolates places the snapshot on its timeline by `time`. Stale or
- * out-of-order envelopes are dropped on arrival, so both clocks only move forward.
+ * On the wire: inputs are `{ seq, input }`, numbered from 1. Snapshots are `{ time, ack, state }`: a host clock
+ * that keeps rising across rounds, and the `seq` of the newest input the host had.
+ * Handshake and reasons: docs/multiplayer.md#how-a-game-connects
  */
 
 /** Checks untrusted data; returns null when it is not a valid `T`. */
@@ -49,7 +38,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** What the guest learns about a snapshot besides the state itself. */
 export interface SnapshotInfo {
-  /** The host's simulation clock when it took the snapshot, in seconds. Rises within a session. */
+  /** The host's clock when it took the snapshot, in seconds. Keeps rising across rounds. */
   readonly time: number;
   /** The `seq` of the newest guest input the host had applied; 0 before any. */
   readonly ack: number;
@@ -186,8 +175,8 @@ export class HostSession<State, Input> {
   }
 
   /**
-   * Sends a snapshot to the guest, if one is connected, stamped with `time` (the game's simulation clock
-   * in seconds, rising within a session) and the `seq` of the latest input received.
+   * Sends a snapshot to the guest, if one is connected, stamped with `time` (seconds, on a clock that keeps
+   * rising across rounds) and the `seq` of the latest input received.
    */
   sendState(state: State, time: number): void {
     if (this.guest === null) {
@@ -325,7 +314,7 @@ export class GuestSession<State, Input, Welcome> {
       return;
     }
     if (control.kind === "full") {
-      // Even after a hello: two guests can be greeted together, and only the first to answer is seated.
+      // Can follow a hello: docs/multiplayer.md#design-choices-worth-keeping
       this.host = null;
       this.status.set("full");
       return;

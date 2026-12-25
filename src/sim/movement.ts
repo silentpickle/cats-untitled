@@ -35,10 +35,7 @@ export function overlapsAny(pos: Vec2, radius: number, rects: readonly Rect[]): 
   return rects.some((r) => circleOverlapsRect(pos, radius, r));
 }
 
-/**
- * Builds the body for a cat at `pos`. Obstacles the cat already overlaps are left out, so a cat placed
- * inside one (a bad spawn) can walk out instead of being frozen.
- */
+/** The body of a cat at `pos`, less any obstacle it already overlaps. Why: docs/DESIGN.md#movement-and-collision */
 function bodyAt(world: WorldDef, cat: CatId, radius: number, pos: Vec2): Body {
   const blockers = blockersFor(world, cat).filter((r) => !circleOverlapsRect(pos, radius, r));
   return { radius, bounds: world.bounds, blockers };
@@ -64,10 +61,7 @@ function moveAxis(pos: Vec2, delta: Vec2, body: Body): Vec2 {
   return contactPoint(pos, sub(target, pos), body);
 }
 
-/**
- * Moves a circle by `delta`, x then z, so a blocked axis does not stop the other (cats slide along
- * walls). Long moves are cut into substeps no longer than the radius so thin walls cannot be skipped.
- */
+/** Moves a circle by `delta`, x then z, in short substeps. Why: docs/DESIGN.md#movement-and-collision */
 export function moveCircle(pos: Vec2, delta: Vec2, body: Body): Vec2 {
   const substepLength = Math.max(body.radius, MIN_SUBSTEP_METRES);
   const substeps = Math.max(1, Math.ceil(length(delta) / substepLength));
@@ -80,10 +74,7 @@ export function moveCircle(pos: Vec2, delta: Vec2, body: Body): Vec2 {
   return at;
 }
 
-/**
- * Moves one cat by `move` (a direction, length clamped to 1) for `dt` seconds at its own speed, with the
- * same collision as every step. The host's rules and the guest's prediction of its own cat both use this.
- */
+/** Moves one cat by `move` (a direction, length clamped to 1) for `dt` seconds at its own speed. */
 export function moveOneCat(
   cat: CatState,
   move: Vec2,

@@ -5,9 +5,9 @@ import type { CatInput, GameEvent, GameState } from "../sim/types";
 import type { CatsHost } from "./protocol";
 
 /**
- * The other cat's input on the host: whatever the guest last sent. Before the first input it stands
- * still; once the guest has left, `fallback` (the computer) takes over so the round can finish.
- * Inputs can arrive bunched, so an ability press is held until one step has used it.
+ * The other cat's input on the host: whatever the guest last sent, with taps held until a step uses them.
+ * Before the first input it stands still; once the guest has left, `fallback` (the computer) takes over so
+ * the round can finish. Why: docs/multiplayer.md#design-choices-worth-keeping
  */
 export function remoteRival(link: CatsHost, fallback: RivalInput): RivalInput {
   let swat = false;
@@ -30,19 +30,12 @@ export function remoteRival(link: CatsHost, fallback: RivalInput): RivalInput {
 
 const MS_PER_SECOND = 1000;
 
-/**
- * The host's clock for stamping snapshots, in seconds. The page clock rather than the round's, because it
- * keeps rising across rounds: the guest drops any snapshot that is not newer than the last.
- */
+/** The host's clock for stamping snapshots. Why not the round's: docs/multiplayer.md#design-choices-worth-keeping */
 function pageSeconds(): number {
   return performance.now() / MS_PER_SECOND;
 }
 
-/**
- * Runs the round like a solo match and sends snapshots to the guest at a steady rate. A snapshot carries
- * every event since the last one, so the guest hears every capture and swat even though it sees fewer
- * frames than the host.
- */
+/** Runs the round like a solo match and sends snapshots, each with every event since the last one. */
 export class HostMatch implements Match {
   private pending: GameEvent[] = [];
   private readonly rate: SendRate;

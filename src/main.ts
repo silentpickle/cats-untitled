@@ -358,10 +358,7 @@ class Game implements GameHooks {
   }
 }
 
-/**
- * Testing aid: `?lag=200&jitter=40` delays everything this page sends, so two tabs on one computer behave
- * like a slow connection. The invite link keeps the parameter, so the friend's tab lags too.
- */
+/** Testing aid, on with `?lag=200`: docs/multiplayer.md#testing-with-lag-on-one-computer */
 function lagged(joiner: JoinRoom, lag: LagOptions | null): JoinRoom {
   if (lag === null) {
     return joiner;

@@ -2,11 +2,7 @@ import { getRelaySockets, joinRoom, type ActionError, type MessageAction } from 
 import type { JoinRoom, MessageHandler, NetChannel, NetRoom, NetTrouble, RelayCount } from "./room";
 import { troubleFor } from "./trysteroErrors";
 
-/**
- * The only file that knows about Trystero. Trystero finds the other browser through public Nostr relays
- * (no server of ours), then connects the two directly over WebRTC; after that, game traffic never touches
- * the relays.
- */
+/** A `NetRoom` over Trystero. How it connects: docs/multiplayer.md#how-a-game-connects */
 
 export interface TrysteroOptions {
   /** Namespaces room codes, so another app using the same code never lands in our room. */
@@ -23,10 +19,7 @@ export interface TrysteroOptions {
   readonly stun?: readonly RTCIceServer[];
 }
 
-/**
- * Messages travel as JSON text so any plain object can be sent without fitting Trystero's JSON type, and
- * so a malformed message is caught in one place.
- */
+/** Messages travel as JSON text. Why: docs/multiplayer.md#design-choices-worth-keeping */
 type Wire = MessageAction<string>;
 
 function parseWire(
@@ -48,10 +41,7 @@ function isActionError(error: unknown): error is ActionError {
   return error instanceof Error && "kind" in error;
 }
 
-/**
- * A send to a peer that has just left rejects; that is normal at the end of a round, so it is ignored.
- * Anything else is a real fault and is rethrown.
- */
+/** A send to a peer that has just left rejects, which is normal; anything else is a real fault. */
 function ignoreDeparted(error: unknown): void {
   if (isActionError(error) && error.kind === "disconnected") {
     return;
@@ -79,7 +69,10 @@ function wrapChannel(name: string, action: Wire): NetChannel {
   };
 }
 
-/** Every ICE server the game uses: what `checkNetwork` should test. Empty means Trystero's defaults. */
+/**
+ * Every ICE server passed in: what `checkNetwork` should test. Pass `stun` for that check to mean anything;
+ * without it Trystero uses its own list, which this cannot see.
+ */
 export function iceServers(options: TrysteroOptions): RTCIceServer[] {
   return [...(options.stun ?? []), ...(options.turn ?? [])];
 }
