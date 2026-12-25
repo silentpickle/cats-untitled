@@ -127,6 +127,11 @@ class Game implements GameHooks {
     this.openFriend = open;
   }
 
+  /** Browsers only start sound from a tap or click, and an online round starts from the network. */
+  unlockSound(): void {
+    this.sounds.unlock();
+  }
+
   /** Opens straight onto a screen other than the cat picker, such as the lobby from an invite link. */
   hideMenu(): void {
     this.screens.hideSelect();
@@ -377,9 +382,11 @@ function wireOnline(
   const lobby: Lobby = new Lobby(
     {
       onHost: (cat) => {
+        game.unlockSound();
         session.host(cat);
       },
       onJoin: (code) => {
+        game.unlockSound();
         session.join(code);
       },
       onBack: () => {
