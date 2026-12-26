@@ -9,6 +9,9 @@ each file came from.
 | `public/assets/furniture/*.glb` | kenney.nl, Furniture Kit 2.0                                              | Kenney     | CC0 (`public/assets/furniture/License.txt`)                |
 | `public/assets/sounds/*.wav`    | sound-sommelier library, generated with MOSS-SoundEffect v2.0 (see below) | generated  | generated-moss (commercial use and redistribution allowed) |
 
+Only the furniture the house uses is kept here. The whole kit (140 models) is in sight-sommelier, under
+`warehouse/models/kenney_furniture-kit`.
+
 The cat is recoloured to black at load time in `src/render/catTexture.ts`; the file itself is unmodified.
 
 ## Cat sounds
