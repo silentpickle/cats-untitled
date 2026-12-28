@@ -1,7 +1,8 @@
 # Asset credits
 
 Everything here is our own, made for the game or generated with tools whose licences put no limit on what they make. No
-attribution is required, but it is recorded so we know where each file came from.
+attribution is required, but it is recorded so we know where each file came from. All of it is released as
+[CC0](../public/assets/LICENSE); "own" below means we made it and gave it away.
 
 | File                                     | Source                                                                                                                                                        | Author          | Licence                                                    |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------- |

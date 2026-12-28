@@ -23,3 +23,9 @@ pnpm build    # static site in dist/
 
 Every tunable number (speeds, round length, scores, cooldowns) is in `config.toml`. The house layout is in
 `src/house/mainFloor.ts`.
+
+## Licence
+
+Copy anything here. The code is [MIT](LICENSE). The models, textures and sounds in `public/assets/` are
+[CC0](public/assets/LICENSE): public domain, no credit needed. [Asset credits](docs/credits.md) says how each was made.
+Versions from before 27 December 2026 held cat models under another licence; take the cats from a later one.
