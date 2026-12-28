@@ -402,6 +402,18 @@ function lagged(joiner: JoinRoom, lag: LagOptions | null): JoinRoom {
   return (code) => withLag(joiner(code), lag);
 }
 
+/** Leaving tells the friend and the relays at once; a page restored from the back-forward cache starts afresh. */
+function leaveWithThePage(session: Online): void {
+  window.addEventListener("pagehide", () => {
+    session.leave();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      window.location.reload();
+    }
+  });
+}
+
 /** Hooks up "Play with a friend": the lobby, rooms over Trystero, and invite links. */
 function wireOnline(
   game: Game,
@@ -431,11 +443,21 @@ function wireOnline(
     },
     net.roomCodeLength,
   );
-  const transport = { appId: net.appId, stun: stunServers(net) };
+  const transport = {
+    appId: net.appId,
+    password: net.roomPassword,
+    relayUrls: net.relayUrls,
+    stun: stunServers(net),
+  };
   // The network check tests every server the game uses, including TURN if one is added.
   const help = new Troubleshooter(lobby, net, iceServers(transport));
-  const joiner = lagged(trysteroJoiner(transport), lagFromUrl(window.location.href));
-  const session = new Online(net, online, joiner, lobby, game, help);
+  const lag = lagFromUrl(window.location.href);
+  const joiners = {
+    host: lagged(trysteroJoiner({ ...transport, passive: true }), lag),
+    guest: lagged(trysteroJoiner({ ...transport, passive: false }), lag),
+  };
+  const session = new Online(net, online, joiners, lobby, game, help);
+  leaveWithThePage(session);
   game.setFriendEntry(() => {
     lobby.open();
   });

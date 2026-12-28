@@ -212,3 +212,22 @@ The synthesized purr is looped brown noise, low-passed, pulsed at the rate of a 
 like breathing. Both purrs fade in and out so they never click, and the noise loop is tilted so its ends
 meet, or it would tick once a loop. See [the purr](../src/audio/purr.ts) and
 [the noise](../src/audio/noise.ts).
+
+## Matchmaking relays
+
+Ported from word-fight (`~/test_qwen/wordfighter`, docs/two-player.md#relays), which hit this first.
+
+- **A fixed relay list.** Trystero picks five relays from its built-in Nostr list, seeded by the app id, so
+  every page of one app always uses the same five. A probe on 2026-12-14 found 13 of the 29 built-in relays
+  dead, refusing or silent, which showed up as "WebSocket ... failed" and "rate-limited" noise and left two
+  browsers meeting through a shared relay by luck. `relay_urls` in `config.toml` lists relays that delivered
+  every round in two probes an hour apart, and every page uses all of them. Empty falls back to Trystero's
+  list. To check the list, run word-fight's `npm run probe-relays` (it probes any relay, not only its own).
+- **A room password.** `room_password` is passed to `joinRoom`, so a relay operator cannot rebuild the
+  handshake key from the app id and room code alone. It ships in the page, so it is not a secret. Changing
+  it splits players on the old page from those on the new one, as a protocol bump does.
+- **Passive host.** The host joins its room passively: it listens and announces nothing until the guest
+  announces, and falls quiet again after the guest leaves. A host waiting in the lobby sends the
+  volunteer relays nothing instead of an announcement to each relay every minute. The guest announces.
+- **Leave with the page.** On `pagehide` the open room is left, so the friend and the relays hear at once;
+  a page restored from the back-forward cache reloads instead of resuming a closed room.

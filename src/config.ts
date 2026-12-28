@@ -11,6 +11,10 @@ export interface CameraSettings {
 
 export interface NetSettings {
   readonly appId: string;
+  /** Encrypts the matchmaking handshake; host and guest must match. */
+  readonly roomPassword: string;
+  /** Nostr relays for matchmaking; empty means Trystero's built-in list. */
+  readonly relayUrls: readonly string[];
   readonly roomCodeLength: number;
   readonly snapshotsPerSecond: number;
   readonly inputsPerSecond: number;
@@ -88,10 +92,26 @@ function graphicsSettings(root: Table): GraphicsSettings {
   };
 }
 
+/** Every relay must be a secure WebSocket address. An empty list is allowed. */
+function relayList(parent: Table, key: string): string[] {
+  const value = parent[key];
+  if (Array.isArray(value) && value.length === 0) {
+    return [];
+  }
+  const urls = textList(parent, key);
+  const bad = urls.find((url) => !/^wss:\/\/\S+$/.test(url));
+  if (bad !== undefined) {
+    throw new Error(`config.toml: ${key} must list wss:// addresses, got "${bad}"`);
+  }
+  return urls;
+}
+
 function netSettings(root: Table): NetSettings {
   const net = table(root, "net");
   return {
     appId: text(net, "app_id"),
+    roomPassword: text(net, "room_password"),
+    relayUrls: relayList(net, "relay_urls"),
     roomCodeLength: num(net, "room_code_length"),
     snapshotsPerSecond: num(net, "snapshots_per_second"),
     inputsPerSecond: num(net, "inputs_per_second"),

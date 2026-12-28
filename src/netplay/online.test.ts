@@ -38,7 +38,8 @@ async function joinHostSaying(controls: readonly unknown[]) {
   });
   const { hooks, lobby, help } = fakes();
   const navs = buildNavs(world, sim);
-  const online = new Online(net, { world, sim, navs }, () => hub.join("guest"), lobby, hooks, help);
+  const joiners = { host: () => hub.join("host"), guest: () => hub.join("guest") };
+  const online = new Online(net, { world, sim, navs }, joiners, lobby, hooks, help);
   online.join("K7QX");
   await settle();
   return { hooks, lobby };
