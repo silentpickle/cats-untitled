@@ -227,7 +227,8 @@ Ported from word-fight (`~/test_qwen/wordfighter`, docs/two-player.md#relays), w
   every page of one app always uses the same five. A probe on 2026-12-14 found 13 of the 29 built-in relays
   dead, refusing or silent, which showed up as "WebSocket ... failed" and "rate-limited" noise and left two
   browsers meeting through a shared relay by luck. `relay_urls` in `config.toml` lists relays that delivered
-  every round in two probes an hour apart, and every page uses all of them. Empty falls back to Trystero's
+  every round in two probes an hour apart, and every page uses all of them. One of them is our own (`relay.footgun.games`,
+  `~/test_qwen/trystero_relay`); the others stay, because it is one server. Empty falls back to Trystero's
   list. To check the list, run word-fight's `npm run probe-relays` (it probes any relay, not only its own).
 - **A room password.** `room_password` is passed to `joinRoom`, so a relay operator cannot rebuild the
   handshake key from the app id and room code alone. It ships in the page, so it is not a secret. Changing
