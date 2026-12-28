@@ -235,8 +235,6 @@ export class Fur {
   private shell(height: number): THREE.SkinnedMesh {
     const mesh = new THREE.SkinnedMesh(this.body.geometry, shellMaterial(this.look, height));
     mesh.bind(this.body.skeleton, this.body.bindMatrix);
-    // The same list, not a copy: where a clip bulges the skin at a folded joint, the hair bulges with it.
-    mesh.morphTargetInfluences = this.body.morphTargetInfluences;
     mesh.position.copy(this.body.position);
     mesh.quaternion.copy(this.body.quaternion);
     mesh.scale.copy(this.body.scale);

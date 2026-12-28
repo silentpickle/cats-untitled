@@ -62,7 +62,7 @@ function pepper(sheet: Sheet, x: number, side: number): void {
 /** One face of the label; the tin has one at the front and one at the back. */
 function tinFace(sheet: Sheet, x: number): void {
   const { height } = sheet;
-  write(sheet, "DONGWON", TIN_TEXT.maker, TIN.yellow, x, height * TIN_TEXT.makerY);
+  write(sheet, "ARAGORN'S BEST", TIN_TEXT.maker, TIN.yellow, x, height * TIN_TEXT.makerY);
   write(sheet, "고추참치", TIN_TEXT.korean, TIN.white, x, height * TIN_TEXT.koreanY);
   write(sheet, "HOT PEPPER TUNA", TIN_TEXT.english, TIN.yellow, x, height * TIN_TEXT.englishY);
   pepper(sheet, x - TIN_TEXT.pepperOut, 1);

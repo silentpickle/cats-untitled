@@ -145,10 +145,10 @@ unbroken from one counter to the next. See [props](../src/render/props.ts).
 
 ## Cats and fur
 
-Both cats start from one hand-modelled, anatomically true house cat, reshaped by a single Blender script into a big
-tomcat and a small slim sister, so they share a skeleton and clip names and differ in build. Cats invented by
-script from round shapes kept coming out as toys; a real cat's skull, shoulders and hocks do not. Bones never
-stretch, and correcting shapes fill out the skin where a leg folds, so the game's own squash and stretch stays small.
+Both cats start from one realistic cat that we generated, rebuilt by script into a big tomcat and a small slim sister,
+so they share a skeleton and clip names and differ in build. Cats invented by script from round shapes kept coming out
+as toys; a real cat's skull, shoulders and hocks do not. Bones never stretch, so the game's own squash and stretch
+stays small.
 
 Fur is drawn by the game as shells: the body repeated a little further out each time and cut into fine hairs that
 lie along the coat. That gives a soft outline that bends with the skeleton, which fur cards or a texture would not.
@@ -157,6 +157,12 @@ gloss, so the light runs across the combed hair rather than off the body, plus a
 floor. Hairs thinner than a pixel would flicker, so with distance they gather and close into a smooth coat. Shells
 are hidden while a cat fades in stealth, because stacked see-through layers would add up to a solid cat.
 See [fur](../src/render/fur.ts) and [the cat view](../src/render/catView.ts).
+
+## Assets anyone may copy
+
+This repository and the web page both hand out the raw files, so an asset is only here if anyone may copy it: our own
+work, or a licence that allows passing on loose files. "Royalty free" usually does not; the first realistic cats were
+replaced for that reason. No real brand names on props either. Every file's origin is in [the credits](credits.md).
 
 ## Picture quality
 
