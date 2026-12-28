@@ -28,6 +28,7 @@ interface Pose {
   readonly pos: Vec2;
   readonly facing: number;
   readonly moving: boolean;
+  readonly zoom: number;
 }
 
 /** Where the prediction stood when an input was sent. */
@@ -37,7 +38,7 @@ interface SentInput {
 }
 
 function poseOf(cat: CatState): Pose {
-  return { pos: cat.pos, facing: cat.facing, moving: cat.moving };
+  return { pos: cat.pos, facing: cat.facing, moving: cat.moving, zoom: cat.zoom };
 }
 
 /** The host is steering this cat, so the guest's input does nothing and there is nothing to predict. */
@@ -94,7 +95,13 @@ export class OwnCatPredictor {
       ? this.follow(pose, frame, authoritative)
       : this.predict(pose, frame, move, authoritative);
     this.pose = next;
-    return { ...authoritative, pos: next.pos, facing: next.facing, moving: next.moving };
+    return {
+      ...authoritative,
+      pos: next.pos,
+      facing: next.facing,
+      moving: next.moving,
+      zoom: next.zoom,
+    };
   }
 
   /** A snapshot arrived saying the host had applied inputs up to `ack`, and where it put the cat. */
@@ -128,7 +135,13 @@ export class OwnCatPredictor {
   }
 
   private predict(pose: Pose, dt: number, move: Vec2, authoritative: CatState): Pose {
-    const start: CatState = { ...authoritative, id: this.cat, pos: pose.pos, facing: pose.facing };
+    const start: CatState = {
+      ...authoritative,
+      id: this.cat,
+      pos: pose.pos,
+      facing: pose.facing,
+      zoom: pose.zoom,
+    };
     this.pose = poseOf(moveOneCat(start, finiteVec(move), dt, this.world, this.settings));
     this.blendIn(dt);
     return this.pose;
@@ -149,7 +162,12 @@ export class OwnCatPredictor {
     const gap = sub(authoritative.pos, pose.pos);
     const glide = add(pose.pos, scale(gap, easeShare(this.options.blendPerSecond, dt)));
     const pos = length(gap) > this.options.snapMetres ? authoritative.pos : glide;
-    return { pos, facing: authoritative.facing, moving: authoritative.moving };
+    return {
+      pos,
+      facing: authoritative.facing,
+      moving: authoritative.moving,
+      zoom: authoritative.zoom,
+    };
   }
 
   /** Same body rules as movement: inside the house, clear of everything that stops this cat. */

@@ -31,6 +31,8 @@ export const TEST_SETTINGS: Settings = {
     },
     sister: { speed: 2.8, scale: 0.95, captureMultiplier: 1, radius: 0.2, computerNapSeconds: 2 },
   },
+  // No boost, so distances in tests are plain speed times time; zoom.test.ts sets its own.
+  zoom: { windupSeconds: 1, boost: 1 },
   swat: {
     range: 0.9,
     stunSeconds: 1.2,

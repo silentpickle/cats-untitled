@@ -5,14 +5,104 @@ import {
   fill,
   oval,
   pick,
+  soften,
   speckle,
   wrapped,
   type Sheet,
 } from "./canvasKit";
 
-/** Cloth from the photos: the faded rug, the plaid table cover, the curtains, the throws on the couch. */
+/** Cloth from the photos: the rugs and the curtains. */
 
 const HALF = 0.5;
+
+const DIAMONDS = {
+  base: "#33343a",
+  line: "#c9c6bd",
+  across: 7,
+  linePx: 9,
+  star: 0.2,
+  wear: { colors: ["#4a4b52", "#26272c", "#8a8881"], count: 14000, maxRadius: 4, alpha: 0.4 },
+} as const;
+
+/** Lines slanting one way across the whole sheet, meeting their own ends at its edges. */
+function lattice(sheet: Sheet, lean: number): void {
+  const { ctx, width, height } = sheet;
+  const step = width / DIAMONDS.across;
+  for (let k = -DIAMONDS.across; k <= DIAMONDS.across + DIAMONDS.across; k += 1) {
+    ctx.beginPath();
+    ctx.moveTo(k * step, 0);
+    ctx.lineTo(k * step + lean * width, height);
+    ctx.stroke();
+  }
+}
+
+/** The round rug under the dining table: charcoal with a worn cream diamond lattice and a star in each. */
+export function diamondRug(sheet: Sheet): void {
+  fill(sheet, DIAMONDS.base);
+  sheet.ctx.strokeStyle = DIAMONDS.line;
+  sheet.ctx.lineWidth = DIAMONDS.linePx;
+  lattice(sheet, 1);
+  lattice(sheet, -1);
+  const step = sheet.width / DIAMONDS.across;
+  const size = step * DIAMONDS.star;
+  sheet.ctx.fillStyle = DIAMONDS.line;
+  for (let col = 0; col <= DIAMONDS.across; col += 1) {
+    for (let row = 0; row <= DIAMONDS.across; row += 1) {
+      sheet.ctx.fillRect(col * step - size * HALF, (row + HALF) * step - size * HALF, size, size);
+    }
+  }
+  speckle(sheet, DIAMONDS.wear);
+}
+
+const SHAG = {
+  base: "#cfc6b6",
+  clumps: { colors: ["#e6dfd1", "#b5ab99", "#ded5c4"], count: 1500, maxRadius: 16, alpha: 0.35 },
+  strands: { colors: ["#f1ebdf", "#a59b89", "#d8cfbe"], count: 16000, maxRadius: 5, alpha: 0.5 },
+} as const;
+
+/** The thick cream shag rug by the front door. */
+export function shagRug(sheet: Sheet): void {
+  fill(sheet, SHAG.base);
+  soften(sheet, SHAG.clumps);
+  speckle(sheet, SHAG.strands);
+}
+
+const STARS = {
+  base: "#3d6aa8",
+  border: "#f2e6c4",
+  borderPx: 22,
+  star: "#f6d978",
+  count: 22,
+  points: 5,
+  outer: 26,
+  inner: 0.45,
+  pile: { colors: ["#335c96", "#4a79b8"], count: 9000, maxRadius: 4, alpha: 0.4 },
+} as const;
+
+function star(sheet: Sheet, x: number, y: number, spin: number): void {
+  const { ctx } = sheet;
+  const corners = STARS.points + STARS.points;
+  ctx.fillStyle = STARS.star;
+  ctx.beginPath();
+  for (let i = 0; i < corners; i += 1) {
+    const radius = STARS.outer * (i % (1 + 1) === 0 ? 1 : STARS.inner);
+    const angle = spin + (i / corners) * FULL_TURN;
+    ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+  }
+  ctx.fill();
+}
+
+/** The night-sky rug in the second bedroom. */
+export function starRug(sheet: Sheet): void {
+  fill(sheet, STARS.base);
+  speckle(sheet, STARS.pile);
+  for (let i = 0; i < STARS.count; i += 1) {
+    star(sheet, sheet.rand() * sheet.width, sheet.rand() * sheet.height, sheet.rand() * FULL_TURN);
+  }
+  sheet.ctx.strokeStyle = STARS.border;
+  sheet.ctx.lineWidth = STARS.borderPx;
+  sheet.ctx.strokeRect(0, 0, sheet.width, sheet.height);
+}
 
 const RUG = {
   base: "#6a7fa1",
@@ -49,39 +139,6 @@ export function vintageRug(sheet: Sheet): void {
   sheet.ctx.globalAlpha = 1;
   rugBorder(sheet);
   speckle(sheet, RUG.wear);
-}
-
-interface Stripe {
-  readonly color: string;
-  readonly at: number;
-  readonly width: number;
-}
-
-const PLAID = {
-  base: "#efe5cc",
-  alpha: 0.5,
-  stripes: [
-    { color: "#b5363a", at: 0, width: 26 },
-    { color: "#2f4f80", at: 40, width: 18 },
-    { color: "#6f9e86", at: 70, width: 22 },
-    { color: "#e1b94f", at: 100, width: 8 },
-    { color: "#b5363a", at: 122, width: 6 },
-    { color: "#2f4f80", at: 150, width: 30 },
-    { color: "#6f9e86", at: 196, width: 10 },
-    { color: "#e1b94f", at: 220, width: 16 },
-  ] satisfies Stripe[],
-} as const;
-
-/** The madras plaid cover on the bench by the fireplace. */
-export function plaid(sheet: Sheet): void {
-  fill(sheet, PLAID.base);
-  sheet.ctx.globalAlpha = PLAID.alpha;
-  for (const stripe of PLAID.stripes) {
-    sheet.ctx.fillStyle = stripe.color;
-    sheet.ctx.fillRect(stripe.at, 0, stripe.width, sheet.height);
-    sheet.ctx.fillRect(0, stripe.at, sheet.width, stripe.width);
-  }
-  sheet.ctx.globalAlpha = 1;
 }
 
 interface Flower {
@@ -142,125 +199,4 @@ const CURTAIN = {
 export function floralCurtain(sheet: Sheet): void {
   fill(sheet, CURTAIN.base);
   scatterFlowers(sheet, CURTAIN.count, CURTAIN.look);
-}
-
-const RUNNER = {
-  base: "#ece3cd",
-  count: 14,
-  look: {
-    petals: ["#c8844a", "#a9643a", "#d6b35a"],
-    middle: "#5c4632",
-    leaf: "#7d8f5a",
-    radius: 10,
-  },
-  hem: "#b49a76",
-  hemPx: 6,
-} as const;
-
-/** The flowered runner on the coffee table. */
-export function runner(sheet: Sheet): void {
-  fill(sheet, RUNNER.base);
-  scatterFlowers(sheet, RUNNER.count, RUNNER.look);
-  sheet.ctx.fillStyle = RUNNER.hem;
-  sheet.ctx.fillRect(0, 0, sheet.width, RUNNER.hemPx);
-  sheet.ctx.fillRect(0, sheet.height - RUNNER.hemPx, sheet.width, RUNNER.hemPx);
-}
-
-const QUILT = {
-  squares: 4,
-  colors: ["#25305a", "#334476", "#1d2647", "#3d4f85", "#5a3a5e"],
-  stitch: "#8c93b5",
-  zigzag: ["#a2324a", "#e8dcc4"],
-  zigzagPx: 16,
-} as const;
-
-function zigzagEdge(sheet: Sheet): void {
-  const { ctx } = sheet;
-  const bottom = sheet.height;
-  let i = 0;
-  for (let x = 0; x < sheet.width; x += QUILT.zigzagPx) {
-    ctx.fillStyle = QUILT.zigzag[i % QUILT.zigzag.length] ?? QUILT.stitch;
-    ctx.beginPath();
-    ctx.moveTo(x, bottom);
-    ctx.lineTo(x + QUILT.zigzagPx * HALF, bottom - QUILT.zigzagPx);
-    ctx.lineTo(x + QUILT.zigzagPx, bottom);
-    ctx.fill();
-    i += 1;
-  }
-}
-
-/** The navy patchwork quilt with the red and cream sawtooth edge, over the back of the couch. */
-export function quilt(sheet: Sheet): void {
-  const size = sheet.width / QUILT.squares;
-  for (let col = 0; col < QUILT.squares; col += 1) {
-    for (let row = 0; row < QUILT.squares; row += 1) {
-      sheet.ctx.fillStyle = pick(sheet.rand, QUILT.colors);
-      sheet.ctx.fillRect(col * size, row * size, size, size);
-    }
-  }
-  sheet.ctx.strokeStyle = QUILT.stitch;
-  sheet.ctx.setLineDash([QUILT.zigzagPx * HALF * HALF, QUILT.zigzagPx * HALF * HALF]);
-  for (let k = 0; k < QUILT.squares; k += 1) {
-    sheet.ctx.strokeRect(k * size, 0, size, sheet.height);
-  }
-  sheet.ctx.setLineDash([]);
-  zigzagEdge(sheet);
-}
-
-const PEACOCK = {
-  base: "#262a5a",
-  swirls: { colors: ["#c99a3a", "#5a4a8a", "#2f7f8f", "#e2d6b0", "#13153a"], count: 60 },
-  minRadius: 8,
-  maxRadius: 30,
-  ring: 0.55,
-} as const;
-
-/** The navy, purple and gold patterned throw over the long couch. */
-export function peacockThrow(sheet: Sheet): void {
-  fill(sheet, PEACOCK.base);
-  for (let i = 0; i < PEACOCK.swirls.count; i += 1) {
-    const x = sheet.rand() * sheet.width;
-    const y = sheet.rand() * sheet.height;
-    const radius = between(sheet.rand, PEACOCK.minRadius, PEACOCK.maxRadius);
-    const outer = pick(sheet.rand, PEACOCK.swirls.colors);
-    const inner = pick(sheet.rand, PEACOCK.swirls.colors);
-    const turn = sheet.rand() * Math.PI;
-    wrapped(sheet, x, y, (wx, wy) => {
-      oval(sheet, { x: wx, y: wy, rx: radius, ry: radius * HALF, turn }, outer);
-      oval(
-        sheet,
-        { x: wx, y: wy, rx: radius * PEACOCK.ring, ry: radius * HALF * PEACOCK.ring, turn },
-        inner,
-      );
-    });
-  }
-}
-
-const ORANGE_THROW = {
-  base: "#f05a1a",
-  ink: "#151110",
-  bands: [
-    { x: 0.08, y: 0.1, w: 0.84, h: 0.08 },
-    { x: 0.08, y: 0.1, w: 0.08, h: 0.8 },
-    { x: 0.84, y: 0.1, w: 0.08, h: 0.8 },
-    { x: 0.08, y: 0.82, w: 0.84, h: 0.08 },
-    { x: 0.28, y: 0.3, w: 0.1, h: 0.4 },
-    { x: 0.45, y: 0.3, w: 0.25, h: 0.1 },
-    { x: 0.6, y: 0.3, w: 0.1, h: 0.4 },
-    { x: 0.45, y: 0.6, w: 0.25, h: 0.1 },
-  ],
-} as const;
-
-/** The bright orange blanket with bold black lettering over the wicker rocker. */
-export function orangeThrow(sheet: Sheet): void {
-  fill(sheet, ORANGE_THROW.base);
-  sheet.ctx.fillStyle = ORANGE_THROW.ink;
-  for (const band of ORANGE_THROW.bands) {
-    sheet.ctx.fillRect(
-      band.x * sheet.width,
-      band.y * sheet.height,
-      band.w * sheet.width,
-      band.h * sheet.height,
-    );
-  }
 }

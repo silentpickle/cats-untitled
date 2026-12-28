@@ -1,5 +1,6 @@
 import { parse } from "smol-toml";
 import configText from "../config.toml?raw";
+import type { GraphicsSettings } from "./render/quality";
 import type { CatSettings, Settings } from "./sim/types";
 
 export interface CameraSettings {
@@ -25,6 +26,7 @@ export interface NetSettings {
 export interface AppSettings {
   readonly sim: Settings;
   readonly camera: CameraSettings;
+  readonly graphics: GraphicsSettings;
   readonly net: NetSettings;
 }
 
@@ -68,6 +70,24 @@ function textList(parent: Table, key: string): string[] {
   return strings;
 }
 
+const QUALITIES: readonly GraphicsSettings["quality"][] = ["auto", "high", "low"];
+
+function graphicsSettings(root: Table): GraphicsSettings {
+  const graphics = table(root, "graphics");
+  const wanted = text(graphics, "quality");
+  const quality = QUALITIES.find((name) => name === wanted);
+  if (quality === undefined) {
+    throw new Error(`config.toml: quality must be one of ${QUALITIES.join(", ")}`);
+  }
+  return {
+    quality,
+    minFps: num(graphics, "min_fps"),
+    watchSeconds: num(graphics, "watch_seconds"),
+    furShellsHigh: num(graphics, "fur_shells_high"),
+    furShellsLow: num(graphics, "fur_shells_low"),
+  };
+}
+
 function netSettings(root: Table): NetSettings {
   const net = table(root, "net");
   return {
@@ -99,6 +119,7 @@ function catSettings(cats: Table, key: string): CatSettings {
 function simSettings(root: Table): Settings {
   const capture = table(root, "capture");
   const cats = table(root, "cats");
+  const zoom = table(root, "zoom");
   const swat = table(root, "swat");
   const hide = table(root, "hide");
   const stealth = table(root, "stealth");
@@ -114,6 +135,7 @@ function simSettings(root: Table): Settings {
       claimSeconds: num(capture, "claim_seconds"),
     },
     cats: { brother: catSettings(cats, "brother"), sister: catSettings(cats, "sister") },
+    zoom: { windupSeconds: num(zoom, "windup_seconds"), boost: num(zoom, "boost") },
     swat: {
       range: num(swat, "range"),
       stunSeconds: num(swat, "stun_seconds"),
@@ -159,6 +181,7 @@ function parseSettings(text: string): AppSettings {
       distance: num(camera, "distance"),
       followLerp: num(camera, "follow_lerp"),
     },
+    graphics: graphicsSettings(root),
     net: netSettings(root),
   };
 }

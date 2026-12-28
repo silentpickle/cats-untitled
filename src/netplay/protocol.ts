@@ -3,7 +3,7 @@ import type { GuestSession, HostSession } from "../net";
 import { isCatId, type CatId, type CatInput, type GameState } from "../sim/types";
 
 /** Bump when GameState, CatInput or Welcome change shape: docs/multiplayer.md#design-choices-worth-keeping */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 
 /** Told to the guest on joining: which cat it plays. */
 export interface Welcome {

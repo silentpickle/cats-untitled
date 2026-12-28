@@ -9,6 +9,7 @@ function newCat(id: CatId, world: WorldDef): CatState {
     pos,
     facing: 0,
     moving: false,
+    zoom: 0,
     napping: false,
     hidden: isHidden(world, id, pos),
     stunnedFor: 0,

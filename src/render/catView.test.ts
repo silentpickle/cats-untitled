@@ -1,36 +1,53 @@
 import * as THREE from "three";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { loadSettings } from "../config";
 import { MAIN_FLOOR } from "../house/mainFloor";
 import { toWorld } from "../house/toWorld";
 import { SIM_STEP } from "../play/localMatch";
 import { createGame } from "../sim";
 import type { CatId, CatState } from "../sim/types";
+import { ACTS, POSES } from "./catClips";
 import { CatView } from "./catView";
 
 const { sim } = loadSettings();
 const { cats } = createGame(toWorld(MAIN_FLOOR), sim);
 const FRAME = SIM_STEP;
 const TWO_SECONDS_OF_FRAMES = 120;
-const POSES = ["Idle", "Walk", "Run", "Jump_Loop", "Headbutt"];
 /** Every clip holds the paw here; the model at rest has it at zero. */
 const PAW_LIFT = 1;
 const CLIP_SECONDS = 0.5;
 const PRECISION_DIGITS = 4;
 
+const FUR_SHELLS = 3;
+const BONES_PER_CORNER = 4;
+const FLOW_ATTRIBUTE = "_flow";
+
+/** The least a cat model needs: a furry skinned body, a head bone and a paw to watch. */
 function model() {
-  const map = new THREE.Texture({ width: 1, height: 1 });
-  const coat = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map }));
+  const geometry = new THREE.BoxGeometry();
+  geometry.setAttribute("color", geometry.getAttribute("position").clone());
+  geometry.setAttribute(FLOW_ATTRIBUTE, geometry.getAttribute("position").clone());
+  const corners = geometry.getAttribute("position").count;
+  const bones = new Uint16Array(corners * BONES_PER_CORNER);
+  const weights = new Float32Array(corners * BONES_PER_CORNER).map((_, i) =>
+    i % BONES_PER_CORNER === 0 ? 1 : 0,
+  );
+  geometry.setAttribute("skinIndex", new THREE.BufferAttribute(bones, BONES_PER_CORNER));
+  geometry.setAttribute("skinWeight", new THREE.BufferAttribute(weights, BONES_PER_CORNER));
+  const coat = new THREE.SkinnedMesh(geometry, new THREE.MeshStandardMaterial({ name: "fur" }));
+  const head = new THREE.Bone();
+  head.name = "Head";
+  coat.bind(new THREE.Skeleton([head]));
   const paw = new THREE.Object3D();
   paw.name = "paw";
   const root = new THREE.Group();
-  root.add(coat, paw);
+  root.add(head, coat, paw);
   return { root, coat, paw };
 }
 
-const CLIPS = POSES.map(
-  (pose) =>
-    new THREE.AnimationClip(`Cat|${pose}`, CLIP_SECONDS, [
+const CLIPS = [...POSES, ...ACTS.brother, ...ACTS.sister].map(
+  (name) =>
+    new THREE.AnimationClip(name, CLIP_SECONDS, [
       new THREE.NumberKeyframeTrack("paw.position[y]", [0, CLIP_SECONDS], [PAW_LIFT, PAW_LIFT]),
     ]),
 );
@@ -39,26 +56,13 @@ function setup(id: CatId) {
   const parts = model();
   const view = new CatView(id, parts.root, CLIPS, sim.cats[id]);
   const draw = (patch: Partial<CatState>, frames: number, ownView = false): void => {
-    for (let i = 0; i < frames; i += 1) view.update({ ...cats[id], ...patch }, 0, FRAME, ownView);
+    for (let i = 0; i < frames; i += 1)
+      view.update({ ...cats[id], ...patch }, () => 0, FRAME, ownView);
   };
   return { ...parts, view, draw };
 }
 
-function chestFleck(view: CatView): THREE.Object3D {
-  const fleck = view.object.children.find((child) => child instanceof THREE.Mesh);
-  if (fleck === undefined) throw new Error("the sister has no chest fleck");
-  return fleck;
-}
-
 describe("CatView", () => {
-  beforeEach(() => {
-    // No 2D canvas in Node, so the coat keeps its own texture.
-    vi.stubGlobal("document", { createElement: () => ({ getContext: () => null }) });
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it("vanished_cat_casts_no_shadow_for_her_hunter", () => {
     const { coat, draw } = setup("sister");
     draw({}, 1);
@@ -86,11 +90,21 @@ describe("CatView", () => {
     expect(Math.min(...heights)).toBeCloseTo(PAW_LIFT, PRECISION_DIGITS);
   });
 
-  it("chest_fleck_sinks_with_her_when_she_loafs", () => {
-    const { view, draw } = setup("sister");
-    draw({}, TWO_SECONDS_OF_FRAMES);
-    const standing = chestFleck(view).position.y;
-    draw({ napping: true }, TWO_SECONDS_OF_FRAMES);
-    expect(chestFleck(view).position.y).toBeLessThan(standing);
+  it("fur_shells_never_cast_a_shadow", () => {
+    const { root, coat, view, draw } = setup("sister");
+    view.setFurShells(FUR_SHELLS);
+    draw({}, 1);
+    const casters: THREE.Object3D[] = [];
+    root.traverse((part) => {
+      if (part.castShadow) casters.push(part);
+    });
+    expect(casters).toEqual([coat]);
+  });
+
+  it("vanished_winner_gets_her_shadow_back_for_the_victory_scene", () => {
+    const { coat, view, draw } = setup("sister");
+    draw({ stealthFor: 1 }, 1);
+    view.perform("peek", { x: 0, y: 0, z: 0, facing: 0 }, FRAME);
+    expect(coat.castShadow).toBe(true);
   });
 });

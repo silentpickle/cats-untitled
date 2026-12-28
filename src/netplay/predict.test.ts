@@ -104,7 +104,19 @@ describe("OwnCatPredictor", () => {
     const p = predictorAt(START);
     const host = hostCat(START, { score: LARGE_ERROR, swatCooldown: FOLLOW_GAP });
     const drawn = p.advance(FRAME, EAST, host);
-    expect({ ...drawn, pos: host.pos, facing: host.facing, moving: host.moving }).toEqual(host);
+    const { pos, facing, moving, zoom } = host;
+    expect({ ...drawn, pos, facing, moving, zoom }).toEqual(host);
+  });
+
+  it("zoom_builds_without_host", () => {
+    const p = predictorAt(START);
+    const drawn = Array.from({ length: FRAMES_OF_WALKING }, () =>
+      p.advance(FRAME, EAST, hostCat(START)),
+    ).at(-1);
+    let host = hostCat(START);
+    for (let i = 0; i < FRAMES_OF_WALKING; i++) host = moveOneCat(host, EAST, FRAME, world, sim);
+    expect(drawn?.zoom).toBeGreaterThan(0);
+    expect(drawn).toEqual(host);
   });
 
   it("host_agrees_no_correction", () => {

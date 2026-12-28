@@ -62,9 +62,12 @@ vi.mock("./render/stage", () => ({
     resize: () => undefined,
     render: () => undefined,
     warmUp: () => undefined,
+    onQuality: () => undefined,
   }),
 }));
-vi.mock("./render/houseView", () => ({ buildHouse: () => Promise.resolve({}) }));
+vi.mock("./render/houseView", () => ({
+  buildHouse: () => Promise.resolve({ object: {}, update: () => undefined }),
+}));
 vi.mock("./render/catView", () => {
   const view = { object: {}, update: () => undefined, playSwat: () => undefined };
   return { loadCatViews: () => Promise.resolve({ brother: view, sister: view }) };
@@ -76,9 +79,8 @@ vi.mock("./render/birdView", () => ({
   },
 }));
 vi.mock("./render/knockableViews", () => ({
-  KnockableViews: class {
-    readonly object = {};
-    readonly update = () => undefined;
+  KnockableViews: {
+    load: () => Promise.resolve({ object: {}, update: () => undefined }),
   },
 }));
 vi.mock("./render/followCamera", () => ({
@@ -87,12 +89,27 @@ vi.mock("./render/followCamera", () => ({
   },
 }));
 vi.mock("./render/markers", () => ({
-  Markers: class {
-    readonly object = {};
-    readonly update = () => undefined;
-    readonly setGoal = (goal: Vec2 | null) => {
-      page.goal = goal;
-    };
+  Markers: {
+    load: () =>
+      Promise.resolve({
+        object: {},
+        update: () => undefined,
+        setGoal: (goal: Vec2 | null) => {
+          page.goal = goal;
+        },
+      }),
+  },
+}));
+vi.mock("./victory/show", () => ({
+  VictoryShow: {
+    load: () =>
+      Promise.resolve({
+        object: {},
+        playing: false,
+        begin: () => undefined,
+        end: () => undefined,
+        update: () => null,
+      }),
   },
 }));
 /** The screen is the floor seen from straight above: a tap at (x, y) lands on floor spot (x, z). */

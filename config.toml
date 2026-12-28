@@ -14,18 +14,24 @@ claim_seconds = 35.0
 # computer_nap_seconds: how long the computer, playing this cat, sleeps after each claim. This is the
 # difficulty; lower is harder. Why: docs/DESIGN.md#a-beatable-computer
 [cats.brother]
-speed = 2.0
+speed = 2.6
 scale = 1.25
 capture_multiplier = 1.36
 radius = 0.28
 computer_nap_seconds = 6.0
 
 [cats.sister]
-speed = 3.0
+speed = 3.6
 scale = 0.95
-capture_multiplier = 1.3
+capture_multiplier = 1.42
 radius = 0.2
 computer_nap_seconds = 3.0
+
+[zoom]
+# The zoomies: a cat that keeps running builds up to boost x its own speed over windup_seconds, and
+# loses it all when it stops. Keep sister speed x boost under 6, or she can run past a tapped spot.
+windup_seconds = 0.7
+boost = 1.6
 
 [swat]
 # Aragorn's swat hits Arwen anywhere within range, whichever way he faces.
@@ -65,14 +71,24 @@ reset_seconds = 25.0
 # seconds: how long it stays in. speed: metres a second, quicker than he runs. It moves to the next perch
 # when he comes within scare_radius. cooldown_seconds: wait after one leaves before another can come in.
 seconds = 9.0
-speed = 3.2
+speed = 5.0
 scare_radius = 1.1
 cooldown_seconds = 40.0
 
 [camera]
 height = 9.0
 distance = 7.0
-follow_lerp = 4.0
+follow_lerp = 5.5
+
+[graphics]
+# quality: "high", "low", or "auto": high on computers, low on phones and tablets, and a drop to low when the
+# picture averages under min_fps over watch_seconds. fur_shells: layers of fur on each cat; more is softer
+# but slower.
+quality = "auto"
+min_fps = 40
+watch_seconds = 2.5
+fur_shells_high = 20
+fur_shells_low = 8
 
 [net]
 # Two-player online play: docs/multiplayer.md. app_id keeps our rooms apart from other apps'.
@@ -97,8 +113,8 @@ slow_join_seconds = 20
 interpolation_delay_seconds = 0.1
 # Corrections to the guest's own cat: ignored under the dead zone, a jump over the snap distance, blended in at
 # this rate in between.
-prediction_dead_zone_metres = 0.3
-prediction_snap_metres = 1.5
+prediction_dead_zone_metres = 0.5
+prediction_snap_metres = 2.0
 prediction_blend_per_second = 8
 
 [secrets]
